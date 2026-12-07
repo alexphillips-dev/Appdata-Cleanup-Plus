@@ -1,5 +1,7 @@
 <?php
 
+require_once(__DIR__ . "/compose.php");
+
 function appdataCleanupPlusDockerClientPath() {
   $override = trim((string)getenv("APPDATA_CLEANUP_PLUS_DOCKER_CLIENT_PATH"));
 
@@ -366,11 +368,6 @@ function appdataCleanupPlusCurrentOwnershipLockReason($path, $settings, &$diagno
   return "";
 }
 
-function appdataCleanupPlusComposeProjectsDir() {
-  $override = trim((string)getenv("APPDATA_CLEANUP_PLUS_COMPOSE_PROJECTS_DIR"));
-  return $override !== "" ? $override : "/boot/config/plugins/compose.manager/projects";
-}
-
 function appdataCleanupPlusParseEnvFileIntoMap($path, &$env) {
   if ( ! file_exists($path) && ! is_link($path) ) return true;
   if ( ! is_file($path) || ! is_readable($path) ) return false;
@@ -437,18 +434,23 @@ function appdataCleanupPlusExpandComposeEnv($text, $env) {
 
 function appdataCleanupPlusComposeFileListForProject($projectDir) {
   $baseDir = $projectDir;
-  $uncertain = false;
+  $invalid = $projectDir . "/indirect.invalid";
+  $uncertain = file_exists($invalid) || is_link($invalid);
   $requiredFile = "";
   $files = array();
 
   $indirectPath = $projectDir . "/indirect";
   if ( file_exists($indirectPath) || is_link($indirectPath) ) {
-    $indirect = is_file($indirectPath) ? trim((string)@file_get_contents($indirectPath)) : "";
+    $indirect = is_file($indirectPath) ? trim((string)@file_get_contents($indirectPath, false, null, 0, 4097)) : "";
+    if (strlen($indirect) > 4096 || !appdataCleanupPlusComposeAbsolutePath($indirect)) {
+      $uncertain = true;
+      $indirect = "";
+    }
     $modePath = $projectDir . "/indirect_mode";
     $mode = "";
     if ( file_exists($modePath) || is_link($modePath) ) {
-      $mode = is_file($modePath) ? strtolower(trim((string)@file_get_contents($modePath))) : "";
-      $uncertain = ! in_array($mode, array("file", "folder"), true);
+      $mode = is_file($modePath) ? strtolower(trim((string)@file_get_contents($modePath, false, null, 0, 64))) : "";
+      $uncertain = $uncertain || ! in_array($mode, array("file", "folder"), true);
     }
 
     // Older projects may have no mode marker. A selected file is mandatory,
@@ -472,10 +474,14 @@ function appdataCleanupPlusComposeFileListForProject($projectDir) {
     foreach ( array("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml") as $name ) $files[] = $baseDir . "/" . $name;
   }
 
+  $inputs = appdataCleanupPlusComposeProjectInputs($projectDir, $baseDir, $uncertain);
   return array(
     "baseDir" => $baseDir,
     "uncertain" => $uncertain,
     "requiredFile" => $requiredFile,
+    "envFile" => $inputs["envFile"],
+    "env" => $inputs["env"],
+    "envComplete" => $inputs["envComplete"],
     "files" => array_values(array_unique(array_merge($files, array(
       $baseDir . "/compose.override.yaml",
       $baseDir . "/compose.override.yml",
@@ -485,7 +491,7 @@ function appdataCleanupPlusComposeFileListForProject($projectDir) {
       $projectDir . "/compose.override.yml",
       $projectDir . "/docker-compose.override.yaml",
       $projectDir . "/docker-compose.override.yml"
-    ))))
+    ), $inputs["files"])))
   );
 }
 
@@ -525,14 +531,14 @@ function appdataCleanupPlusComposeBindHosts($contents, &$uncertain, $baseDir="")
     // supported subset. Preserve uncertainty instead of certifying no owner.
     $flowStructure = preg_replace('/\{\s*\}|\[\s*\]/', '', $structure);
     if (preg_match('/[\[{]/', $flowStructure) || preg_match('/^\s*(?:-\s*)?["\x27](?:volumes|source|include|extends)["\x27]\s*:/', $line) || preg_match('/^\s*(?:source|volumes)\s*:\s*[|>]/', $line)) $uncertain = true;
-    if ( preg_match('/^\s*source\s*:\s*(.+)$/', $line, $match) ) {
+    if ( preg_match('/^\s*(?:-\s+)?source\s*:\s*(.+)$/', $line, $match) ) {
       $value = trim($match[1]);
       if ( preg_match('/^(["\'])(.*?)\1\s*(?:#.*)?$/', $value, $quoted) ) $value = $quoted[2];
       else $value = preg_replace('/\s+#.*$/', '', $value);
     } elseif ( preg_match('/^\s*-\s*["\']?([\/.$][^\r\n]*?):\//', $line, $match) ) {
       $value = $match[1];
     }
-    if ( preg_match('/^\s*(?:include|extends)\s*:|^\s*volumes\s*:\s*[\[{]\s*[^\s\]}]/', $line) ) $uncertain = true;
+    if ( preg_match('/^\s*(?:include|extends|device|env_file|build|secrets|configs)\s*:|^\s*volumes\s*:\s*[\[{]\s*[^\s\]}]/', $line) ) $uncertain = true;
     if ( $value === null ) continue;
     if ( preg_match('/[\x00-\x1f\x7f$]/', $value) || preg_match('#(^|/)\.\.(/|$)#', $value) ) {
       $uncertain = true;
@@ -562,7 +568,7 @@ function appdataCleanupPlusComposeBindHosts($contents, &$uncertain, $baseDir="")
 
 function appdataCleanupPlusComposeReferencedPaths($settings=null, &$meta=null) {
   $protected = array();
-  $projectsDir = appdataCleanupPlusComposeProjectsDir();
+  $projectsDir = appdataCleanupPlusComposeProjectsDir($projectsRequired);
   $sourceRoots = getAppdataCleanupPlusConfiguredSourceRoots($settings);
   $pattern = appdataCleanupPlusBuildComposeRootPattern($sourceRoots);
   $projectCount = 0;
@@ -574,11 +580,12 @@ function appdataCleanupPlusComposeReferencedPaths($settings=null, &$meta=null) {
     "projectCount" => 0,
     "fileCount" => 0,
     "protectedCount" => 0,
-    "uncertain" => false
+    "uncertain" => false,
+    "unverifiedProjects" => array()
   );
 
-  if ( ! is_dir($projectsDir) || $pattern === "" ) {
-    $meta["uncertain"] = (file_exists($projectsDir) || is_link($projectsDir)) && !is_dir($projectsDir);
+  if ($projectsDir === null || !is_dir($projectsDir)) {
+    $meta["uncertain"] = $projectsDir === null || $projectsRequired || file_exists($projectsDir) || is_link($projectsDir);
     return array();
   }
   if ( ! is_readable($projectsDir) ) {
@@ -586,41 +593,49 @@ function appdataCleanupPlusComposeReferencedPaths($settings=null, &$meta=null) {
     return array();
   }
 
-  $projectDirs = glob($projectsDir . "/*", GLOB_ONLYDIR);
-  if ( $projectDirs === false ) {
+  $entries = @scandir($projectsDir);
+  if ($entries === false) {
     $meta["uncertain"] = true;
     return array();
   }
-  foreach ( $projectDirs as $projectDir ) {
+  $deadline = microtime(true) + 15;
+  appdataCleanupPlusComposeProtectProjectPath($projectsDir, $sourceRoots, $protected);
+  foreach ($entries as $entry) {
+    if ($entry[0] === ".") continue;
+    $projectDir = $projectsDir . "/" . $entry;
+    if (!is_dir($projectDir) && !is_link($projectDir)) continue;
     $projectCount++;
     $fileInfo = appdataCleanupPlusComposeFileListForProject($projectDir);
-    if ( ! empty($fileInfo["uncertain"]) ) $uncertain = true;
+    $inputsUncertain = $fileInfo["uncertain"] || !is_dir($projectDir) || !is_readable($projectDir);
     $baseDir = isset($fileInfo["baseDir"]) ? (string)$fileInfo["baseDir"] : $projectDir;
+    $fallbackUncertain = !$fileInfo["envComplete"];
+    $readFiles = array();
     $env = array();
-
-    if ( $projectDir !== $baseDir && ! appdataCleanupPlusParseEnvFileIntoMap($projectDir . "/.env", $env) ) {
-      $uncertain = true;
+    if ($fileInfo["envFile"] !== "") {
+      $env = $fileInfo["env"];
+      appdataCleanupPlusComposeProtectProjectPath($fileInfo["envFile"], $sourceRoots, $protected);
+    } elseif ($projectDir !== $baseDir && !appdataCleanupPlusParseEnvFileIntoMap($projectDir . "/.env", $env)) {
+      $fallbackUncertain = true;
     }
-
-    if ( ! appdataCleanupPlusParseEnvFileIntoMap($baseDir . "/.env", $env) ) {
-      $uncertain = true;
-    }
+    foreach (array($projectDir, $baseDir) as $directory) appdataCleanupPlusComposeProtectProjectPath($directory, $sourceRoots, $protected);
 
     foreach ( isset($fileInfo["files"]) ? (array)$fileInfo["files"] : array() as $composeFile ) {
       if ( ! is_file($composeFile) ) {
-        if ( $composeFile === $fileInfo["requiredFile"] || file_exists($composeFile) || is_link($composeFile) ) $uncertain = true;
+        if ( $composeFile === $fileInfo["requiredFile"] || file_exists($composeFile) || is_link($composeFile) ) $inputsUncertain = true;
         continue;
       }
 
       $contents = @file_get_contents($composeFile, false, null, 0, 2097153);
       if ( ! is_string($contents) || strlen($contents) > 2097152 ) {
-        $uncertain = true;
+        $inputsUncertain = true;
         continue;
       }
 
       $fileCount++;
+      $readFiles[$composeFile] = $contents;
+      appdataCleanupPlusComposeProtectProjectPath($composeFile, $sourceRoots, $protected);
       $contents = appdataCleanupPlusExpandComposeEnv($contents, $env);
-      foreach ( appdataCleanupPlusComposeBindHosts($contents, $uncertain, $baseDir) as $host ) {
+      foreach ( appdataCleanupPlusComposeBindHosts($contents, $fallbackUncertain, $baseDir) as $host ) {
         // Stale templates can nominate folders outside discovery roots.
         // Retain the exact supported bind for action-time ownership there too.
         foreach ( appdataCleanupPlusPathComparisonVariants($host) as $variant ) $protected[$variant] = true;
@@ -630,7 +645,7 @@ function appdataCleanupPlusComposeReferencedPaths($settings=null, &$meta=null) {
         preg_match('#^[ \t]*-[ \t]*["\']?[^\n:=]*\$\{?[A-Za-z_][^\n:]*:/#m', $contents) ||
         preg_match('#^[ \t]*source[ \t]*:[ \t]*["\']?[^\n]*\$[A-Za-z_{]#m', $contents)
       ) {
-        $uncertain = true;
+        $fallbackUncertain = true;
       }
 
       if ( preg_match_all($pattern, $contents, $matches, PREG_SET_ORDER) ) {
@@ -643,7 +658,7 @@ function appdataCleanupPlusComposeReferencedPaths($settings=null, &$meta=null) {
           }
 
           if ( preg_match('#(^|/)\.\.(/|$)#', $match[2]) ) {
-            $uncertain = true;
+            $fallbackUncertain = true;
             continue;
           }
           $fullPath = appdataCleanupPlusCanonicalizePath(preg_replace('#/+(?:\./+)*#', '/', $match[1] . "/" . $firstSegment));
@@ -668,6 +683,22 @@ function appdataCleanupPlusComposeReferencedPaths($settings=null, &$meta=null) {
             }
           }
         }
+      }
+    }
+    $resolved = !$inputsUncertain && $readFiles
+      ? appdataCleanupPlusComposeResolvedPaths($fileInfo, array_keys($readFiles), $deadline)
+      : null;
+    if (is_array($resolved)) {
+      foreach ($resolved as $host) {
+        foreach (appdataCleanupPlusPathComparisonVariants($host) as $variant) $protected[$variant] = true;
+      }
+      $inputsUncertain = !appdataCleanupPlusComposeProtectLocalInputs($readFiles, $env, $sourceRoots, $protected);
+    }
+    if ($inputsUncertain || $resolved === false || ($resolved === null && $fallbackUncertain)) {
+      $uncertain = true;
+      if (count($meta["unverifiedProjects"]) < 12) {
+        $name = substr(preg_replace('/[\x00-\x1f\x7f]/', '?', $entry), 0, 120);
+        if (preg_match('//u', $name)) $meta["unverifiedProjects"][] = $name;
       }
     }
   }

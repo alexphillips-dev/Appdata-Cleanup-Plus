@@ -10,7 +10,11 @@ $cases = array(
   array(0, '<? function &acpReference() {} acpReference();'),
   array(0, '<?php $a = Thing::class; function appdataCleanupPlusThing() {} appdataCleanupPlusThing();'),
   array(1, '<?php $x = new class((function(){})()) { function acpMethod() {} }; acpMethod();'),
-  array(0, '<?php function acpGood() {} /* acpMissing(); */ $text="acpMissing()"; \\acpGood();')
+  array(0, '<?php function acpGood() {} /* acpMissing(); */ $text="acpMissing()"; \\acpGood();'),
+  array(1, '<?php array_map("appdataCleanupPlusMissingCallback", array("fixture"));'),
+  array(0, '<?php function acpPresent($value) { return $value; } array_map("ACPPresent", array("fixture"));'),
+  array(1, '<?php array_filter(array("acpAStateKey"), "acpMissingCallback");'),
+  array(0, '<?php array_key_exists("appdataCleanupPlusRuntimeFlag", $GLOBALS);')
 );
 try {
   foreach ($cases as $i=>$case) {

@@ -164,7 +164,7 @@ async function createFixture(browser, {locale = 'en_US', version = '7.3', theme 
   for (const file of ['appdata.cleanup.plus.shared.js','appdata.cleanup.plus.panels.js']) await page.addScriptTag({path:path.join(plugin, 'scripts', file)});
   const source = fs.readFileSync(path.join(plugin, 'scripts/appdata.cleanup.plus.js'), 'utf8');
   assert.equal(source.split('$(init);').length, 2);
-  const hook = 'window.exportFixture={state,openRowDetailsModal,renderOpenRowDetailsModal,renderResults,openHelpModal,openAppdataSourcesModal,openRecoveredOperation,openToolsModal,openQuarantineManagerModal,openZfsPathMappingsModal,renderToolsModal,runFixtureManagerAction,resetDashboardState,exportDiagnostics,completeDiagnosticsExport,buildDiagnosticsPayload,recordDiagnosticsFailure,installDiagnosticsErrorCapture,recordDiagnosticsActivity,buildDiagnosticsActivity,getExportState:function(){return diagnosticsExportState;},buildHelpModalHtml}; cacheElements(); bindEvents(); installDiagnosticsErrorCapture(); var testOriginalBrowserCollector=buildDiagnosticsPayload; exportFixture.failBrowserCollector=function(enabled){buildDiagnosticsPayload=enabled?function(){throw new Error("Synthetic private collector failure");}:testOriginalBrowserCollector;}; loadScan=function(){window.scanRefreshes=(window.scanRefreshes||0)+1;}; loadRecentOperations=function(){};';
+  const hook = 'window.exportFixture={state,openRowDetailsModal,renderOpenRowDetailsModal,renderResults,renderDashboardForTest:renderAll,openHelpModal,openAppdataSourcesModal,openRecoveredOperation,openToolsModal,openQuarantineManagerModal,openZfsPathMappingsModal,renderToolsModal,runFixtureManagerAction,resetDashboardState,exportDiagnostics,completeDiagnosticsExport,buildDiagnosticsPayload,recordDiagnosticsFailure,installDiagnosticsErrorCapture,recordDiagnosticsActivity,buildDiagnosticsActivity,getExportState:function(){return diagnosticsExportState;},buildHelpModalHtml}; cacheElements(); bindEvents(); installDiagnosticsErrorCapture(); var testOriginalBrowserCollector=buildDiagnosticsPayload; exportFixture.failBrowserCollector=function(enabled){buildDiagnosticsPayload=enabled?function(){throw new Error("Synthetic private collector failure");}:testOriginalBrowserCollector;}; loadScan=function(){window.scanRefreshes=(window.scanRefreshes||0)+1;}; loadRecentOperations=function(){};';
   await page.addScriptTag({content:source.replace('$(init);', hook)});
   await page.evaluate(() => {
     AppdataCleanupPlus.applyThemeState($('#acp-app'));
@@ -461,6 +461,14 @@ async function activityCase(browser) {
 async function finalPrivacyCase(browser) {
   const {page,errors}=await createFixture(browser);
   try {
+    await page.evaluate(() => {
+      exportFixture.state.scanWarningMessage='Verification incomplete.';
+      exportFixture.state.composeUnverifiedProjects=['SyntheticComposePrivate <img src=x onerror=alert(1)>'];
+      exportFixture.renderDashboardForTest();
+    });
+    const notice=page.locator('.acp-notice-message').filter({hasText:'SyntheticComposePrivate'});
+    assert.equal(await notice.count(),1,'The local warning identifies the affected stack.');
+    assert.equal(await notice.locator('img').count(),0,'Stack names render as text.');
     await openTools(page);await beginExport(page);
     await page.evaluate(() => {
       const bundle=makeExportBundle();
@@ -481,6 +489,7 @@ async function finalPrivacyCase(browser) {
     const text=await page.evaluate(async () => exportBlobs.at(-1).text());
     for(const canary of ['SyntheticPrivateLabel','SyntheticPrivateFile','SyntheticPrivateName','SyntheticOtherBranch','Synthetic Private Label','Synthetic Private File','Synthetic Private Person','Synthetic Private Directory','SyntheticKeyName','SyntheticKeyBranch'])assert.ok(!text.includes(canary),`Final downloaded JSON excludes ${canary}`);
     assert.ok(text.includes('read failed'),'Useful failure context survives redaction');
+    assert.ok(!text.includes('SyntheticComposePrivate'),'Local Compose stack names stay out of exports.');
     const payload=JSON.parse(text);assert.equal(payload.redaction.version,3);
     await expandSummary(page);
     assert.equal(await page.locator('.acp-diagnostics-summary img,.acp-diagnostics-summary script,.acp-diagnostics-summary [onerror],.acp-diagnostics-summary [onload]').count(),0,'Server finding markup remains escaped text in the readable summary');

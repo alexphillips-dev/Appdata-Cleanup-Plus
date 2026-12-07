@@ -28,10 +28,10 @@ function appdataCleanupPlusDecodeMountInfoPath($path) {
   );
 }
 
-function appdataCleanupPlusReadMountInfoPaths(&$reasonCode=null) {
+function appdataCleanupPlusReadMountInfoRecords(&$reasonCode=null) {
   $reasonCode = "mount_inventory_unavailable";
   $contents = false;
-  $mountPaths = array();
+  $records = array();
 
   if ( array_key_exists("APPDATA_CLEANUP_PLUS_TEST_MOUNTINFO", $GLOBALS) ) {
     $contents = $GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNTINFO"];
@@ -47,15 +47,32 @@ function appdataCleanupPlusReadMountInfoPaths(&$reasonCode=null) {
   foreach ( preg_split('/\r\n|\r|\n/', $contents) as $line ) {
     $fields = preg_split('/\s+/', trim((string)$line));
     if ( trim((string)$line) === "" ) continue;
-    if ( ! is_array($fields) || count($fields) < 10 || ! ctype_digit($fields[0]) || ! in_array("-", $fields, true) ) return null;
+    $separator = array_search("-", $fields, true);
+    if ( count($fields) < 10 || !ctype_digit($fields[0]) || $separator === false ||
+         $separator < 6 || count($fields) !== $separator + 4 ) return null;
+    $mountPath = appdataCleanupPlusDecodeMountInfoPath($fields[4]);
+    if ( $mountPath === "" || $mountPath[0] !== "/" ) return null;
+    $records[] = array("id" => $fields[0], "path" => $mountPath, "root" => appdataCleanupPlusDecodeMountInfoPath($fields[3]),
+      "type" => $fields[$separator+1], "source" => appdataCleanupPlusDecodeMountInfoPath($fields[$separator+2]));
+  }
+  $reasonCode = "verified";
+  return $records;
+}
 
-    $mountPath = appdataCleanupPlusCanonicalizePath(appdataCleanupPlusDecodeMountInfoPath($fields[4]));
-    if ( $mountPath === "" ) return null;
+function appdataCleanupPlusReadMountInfoPaths(&$reasonCode=null) {
+  $records = appdataCleanupPlusReadMountInfoRecords($reasonCode);
+  if ($records === null) return null;
+  $mountPaths = array();
+  foreach ($records as $record) {
+    $mountPath = appdataCleanupPlusCanonicalizePath($record["path"]);
+    if ($mountPath === "") {
+      $reasonCode = "mount_inventory_invalid";
+      return null;
+    }
     // A stacked mount cannot be identified from its path alone.
-    $mountPaths[$mountPath] = isset($mountPaths[$mountPath]) ? false : $fields[0];
+    $mountPaths[$mountPath] = isset($mountPaths[$mountPath]) ? false : $record["id"];
   }
 
-  $reasonCode = "verified";
   return $mountPaths;
 }
 

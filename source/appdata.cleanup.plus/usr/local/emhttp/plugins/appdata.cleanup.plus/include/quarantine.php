@@ -1813,7 +1813,8 @@ function resolveCandidateForAction($candidate, $settings, $baseOperation) {
   $classification = classifyAppdataCandidate($candidatePath, $settings);
   $displayPath = resolveExistingPath($classification);
   $currentRealPath = @realpath($displayPath);
-  $storageMeta = appdataCleanupPlusResolveStorageForPath($displayPath, $settings);
+  $refreshZfs = $snapshotDatasetName !== "" || preg_match('#^/mnt/(?:user|user0)(?:/|$)#', $displayPath);
+  $storageMeta = appdataCleanupPlusResolveStorageForPath($displayPath, $settings, $refreshZfs);
 
   if ( ! is_dir($displayPath) ) {
     return array(

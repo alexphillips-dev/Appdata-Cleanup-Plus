@@ -1840,7 +1840,7 @@ function buildDashboardPayload() {
   $finalScanMetrics = appdataCleanupPlusFinalizeScanMetrics($scanMetrics);
   appdataCleanupPlusPersistLatestScanMetrics($finalScanMetrics);
 
-  return appdataCleanupPlusBuildDashboardPayload(
+  $dashboard = appdataCleanupPlusBuildDashboardPayload(
     $dockerRunning,
     $settings,
     $rows,
@@ -1849,6 +1849,9 @@ function buildDashboardPayload() {
     $scanWarningMessage,
     $finalScanMetrics
   );
+  // Local UI details. Keep stack names out of persistent metrics and exports.
+  $dashboard["payload"]["composeUnverifiedProjects"] = $composeMeta["unverifiedProjects"];
+  return $dashboard;
 }
 
 function handleGetOrphanAppdata() {

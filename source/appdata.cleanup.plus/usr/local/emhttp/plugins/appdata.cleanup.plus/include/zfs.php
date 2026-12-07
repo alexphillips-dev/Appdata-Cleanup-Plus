@@ -325,7 +325,7 @@ function appdataCleanupPlusGetZfsDatasetMountMap($refresh=false) {
     return $cache;
   }
 
-  $commandResult = appdataCleanupPlusRunZfsCommand(array("list", "-H", "-o", "name,mountpoint", "-t", "filesystem"));
+  $commandResult = appdataCleanupPlusRunZfsCommand(array("list", "-H", "-o", "name,mounted,mountpoint", "-t", "filesystem"));
   if ( ! $commandResult["ok"] ) {
     $cache = array(
       "ok" => false,
@@ -336,29 +336,58 @@ function appdataCleanupPlusGetZfsDatasetMountMap($refresh=false) {
     return $cache;
   }
 
+  $live = appdataCleanupPlusLiveZfsMounts();
+  $invalid = array("ok" => false, "message" => "The ZFS dataset could not be destroyed safely.");
+  if ($live === null) return $cache = $invalid;
+
+  $unverified = $live["paths"];
+  $listed = array();
+  $claimedMounts = array();
   foreach ( $commandResult["output"] as $line ) {
     if ( count($commandResult["output"]) === 1 && $line === "no datasets available" ) break;
     $parts = explode("\t", $line);
-    if ( count($parts) !== 2 || $parts[0] === "" ) {
-      $cache = array("ok" => false, "message" => "The ZFS dataset could not be destroyed safely.");
-      return $cache;
-    }
-    list($datasetName, $mountpoint) = $parts;
+    if (count($parts) !== 3 || $parts[0] === "" || isset($listed[$parts[0]]) ||
+        !in_array($parts[1], array("yes", "no"), true)) return $cache = $invalid;
+    list($datasetName, $mounted, $mountpoint) = $parts;
+    $listed[$datasetName] = true;
+    if ($mounted === "no" && !isset($live["datasets"][$datasetName])) continue;
     if ( in_array($mountpoint, array("none", "legacy", "-"), true) ) continue;
-    $mountpoint = appdataCleanupPlusCanonicalizeZfsPath($mountpoint);
-    if ( ! appdataCleanupPlusIsAbsoluteZfsPath($mountpoint) || isset($mountMap[$mountpoint]) ) {
-      $cache = array("ok" => false, "message" => "The ZFS dataset could not be destroyed safely.");
-      return $cache;
+    $canonical = appdataCleanupPlusCanonicalizeZfsPath($mountpoint);
+    if (!appdataCleanupPlusIsAbsoluteZfsPath($canonical) || isset($claimedMounts[$canonical])) return $cache = $invalid;
+    $claimedMounts[$canonical] = true;
+    if ($mounted !== "yes" || $canonical !== $mountpoint || ($live["datasets"][$datasetName] ?? array()) !== array($mountpoint) ||
+        ($live["paths"][$mountpoint] ?? null) !== $datasetName) {
+      $unverified[$canonical] = false;
+      continue;
     }
-
     $mountMap[$mountpoint] = $datasetName;
+    unset($unverified[$mountpoint]);
   }
 
   $cache = array(
     "ok" => true,
-    "mountMap" => $mountMap
+    "mountMap" => $mountMap,
+    "unverifiedMounts" => array_keys($unverified)
   );
   return $cache;
+}
+
+function appdataCleanupPlusLiveZfsMounts() {
+  $records = appdataCleanupPlusReadMountInfoRecords();
+  if ($records === null) return null;
+  $paths = $datasets = $seen = $mountIds = array();
+  foreach ($records as $record) {
+    $path = $record["path"];
+    $seen[$path] = ($seen[$path] ?? 0) + 1;
+    if ($record["type"] !== "zfs") continue;
+    $paths[$path] = $record["root"] === "/" ? $record["source"] : false;
+    $datasets[$record["source"]][] = $path;
+    $mountIds[$path] = $record["id"];
+  }
+  foreach ($paths as $path => $name) {
+    if ($seen[$path] !== 1) $paths[$path] = false;
+  }
+  return array("paths" => $paths, "datasets" => $datasets, "mountIds" => $mountIds);
 }
 
 function appdataCleanupPlusFindMatchingZfsMappingsForVariants($variants, $settings=null) {
@@ -514,6 +543,18 @@ function appdataCleanupPlusResolveStorageForPath($path, $settings=null, $refresh
     return $cache[$cacheKey];
   }
 
+  foreach ($datasetMap["unverifiedMounts"] as $mountpoint) {
+    foreach ($variants as $variant) {
+      $match = $sharePath
+        ? appdataCleanupPlusPathMatchesZfsRoot(appdataCleanupPlusShareLikeComparisonPath($mountpoint), appdataCleanupPlusShareLikeComparisonPath($variant))
+        : appdataCleanupPlusPathMatchesZfsRoot($mountpoint, $variant);
+      if (!$match) continue;
+      $cache[$cacheKey]["kind"] = $cache[$cacheKey]["resolutionKind"] = "zfs_unavailable";
+      $cache[$cacheKey]["label"] = "ZFS unavailable";
+      $cache[$cacheKey]["lockReason"] = $cache[$cacheKey]["resolutionDetail"] = "ZFS dataset mapping changed since the last scan. Rescan before continuing.";
+      return $cache[$cacheKey];
+    }
+  }
   $matchedMounts = array_intersect_key($datasetMap["mountMap"], array_fill_keys($variants, true));
   if (count(array_unique(array_values($matchedMounts))) > 1) {
     $cache[$cacheKey]["kind"] = "zfs_unavailable";
@@ -572,6 +613,8 @@ function appdataCleanupPlusReadZfsDestroyScope($datasetName, $recursive) {
     "list", "-H", "-p", "-o", "name,type,mountpoint,guid,mounted", "-t", "filesystem,volume,snapshot", "-r", $datasetName
   ));
   if (!$result["ok"] || !$result["output"] || count($result["output"]) > 10000) return null;
+  $live = appdataCleanupPlusLiveZfsMounts();
+  if ($live === null) return null;
 
   $filesystems = array();
   $snapshots = array();
@@ -593,12 +636,21 @@ function appdataCleanupPlusReadZfsDestroyScope($datasetName, $recursive) {
     if ($type !== "filesystem" || $mounted !== "yes" || strpos($name, "@") !== false ||
         appdataCleanupPlusPathContainsUnsafeSegments($mountpoint) ||
         !appdataCleanupPlusIsAbsoluteZfsPath($mountpoint)) return null;
-    $mountpoint = appdataCleanupPlusCanonicalizeZfsPath($mountpoint);
+    if (appdataCleanupPlusCanonicalizeZfsPath($mountpoint) !== $mountpoint ||
+        ($live["datasets"][$name] ?? array()) !== array($mountpoint) ||
+        ($live["paths"][$mountpoint] ?? null) !== $name) return null;
     if (isset($mountpoints[$mountpoint])) return null;
     $mountpoints[$mountpoint] = true;
-    $filesystems[$name] = array("mountpoint" => $mountpoint, "guid" => $guid);
+    $filesystems[$name] = array("mountpoint" => $mountpoint, "guid" => $guid, "mountId" => $live["mountIds"][$mountpoint]);
   }
   if (!isset($filesystems[$datasetName]) || (!$recursive && (count($filesystems) !== 1 || $snapshots))) return null;
+  $rootMount = $filesystems[$datasetName]["mountpoint"];
+  foreach ($live["datasets"] as $name => $paths) {
+    if (strpos($name, $datasetName . "/") === 0 && !isset($filesystems[$name])) return null;
+  }
+  foreach ($filesystems as $name => $filesystem) {
+    if ($name !== $datasetName && strpos($filesystem["mountpoint"], rtrim($rootMount, "/") . "/") !== 0) return null;
+  }
   foreach ($snapshots as $name => $guid) {
     if (!isset($filesystems[explode("@", $name, 2)[0]])) return null;
   }
@@ -632,7 +684,7 @@ function appdataCleanupPlusZfsDestroyScopeLockReason($scope, $settings) {
     }
   }
 
-  // Inspect each physical tree once, including disjoint descendant mountpoints.
+  // Inspect the verified physical trees once.
   // A nested mount outside the verified destroy scope is never traversed.
   foreach ($paths as $path) {
     foreach ($paths as $otherPath) {

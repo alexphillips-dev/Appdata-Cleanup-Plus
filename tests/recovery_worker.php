@@ -4,7 +4,9 @@ putenv("APPDATA_CLEANUP_PLUS_STATE_ROOT=" . $argv[1]);
 putenv("APPDATA_CLEANUP_PLUS_DOCKER_RUNTIME_PATH=" . $argv[1]);
 putenv("APPDATA_CLEANUP_PLUS_DOCKER_CONFIG_PATH=" . $argv[1] . "/docker.cfg");
 putenv("APPDATA_CLEANUP_PLUS_VM_CONFIG_PATH=" . $argv[1] . "/vm.cfg");
-putenv("APPDATA_CLEANUP_PLUS_COMPOSE_PROJECTS_DIR=" . $argv[1] . "/no-projects");
+$projects = $argv[1] . "/no-projects";
+if (!is_dir($projects)) mkdir($projects, 0700);
+putenv("APPDATA_CLEANUP_PLUS_COMPOSE_PROJECTS_DIR=" . $projects);
 file_put_contents($argv[1] . "/docker.cfg", "");
 file_put_contents($argv[1] . "/vm.cfg", "");
 // Model a verified empty daemon; never fall back to a real host Docker client.

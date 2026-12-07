@@ -48,6 +48,7 @@
     templateManager: { loading: false, status: null, message: "", selected: null },
     deferredDataRequestToken: "",
     scanWarningMessage: "",
+    composeUnverifiedProjects: [],
     scanVerification: "not_checked",
     scanMetrics: {},
     settings: ACP.defaultSafetySettings(),
@@ -1270,6 +1271,7 @@
     state.fixtureTools = { loading: false, ok: null, message: "", status: null };
     state.deferredDataRequestToken = "";
     state.scanWarningMessage = "";
+    state.composeUnverifiedProjects = [];
     // A failed scan says nothing about persisted settings. Retain the last
     // authoritative values; initial defaults remain explicitly unconfirmed.
     state.appdataSourceBrowser = defaultAppdataSourceBrowserState();
@@ -1322,6 +1324,7 @@
       state.auditHistoryHasMore = false;
       state.auditHistoryRequestToken = "";
       state.scanWarningMessage = String(response.scanWarningMessage || "");
+      state.composeUnverifiedProjects = $.isArray(response.composeUnverifiedProjects) ? response.composeUnverifiedProjects : [];
       state.scanVerification = response.scanVerification === "incomplete" ? "incomplete" : "verified";
       state.scanMetrics = $.extend(true, {}, response.scanMetrics || {});
       state.settings = $.extend({}, ACP.defaultSafetySettings(), response.settings || {});
@@ -2813,6 +2816,9 @@
         title: !state.scanToken ? ACP.t(strings, "scanReadOnlyTitle", "Read-only scan")
           : (state.scanVerification === "incomplete" ? ACP.tr("Verification incomplete") : ACP.tr("Scan warning")),
         message: state.scanWarningMessage,
+        messageHtml: state.composeUnverifiedProjects.length
+          ? ACP.escapeHtml(state.scanWarningMessage) + "<br>" + ACP.escapeHtml(state.composeUnverifiedProjects.join(", "))
+          : "",
         action: $.grep((state.scanMetrics || {}).phases || [], function(phase) { return phase.name === "filesystem_discovery" && phase.rootMounted; }).length ? "review-container-mounts" : "",
         actionLabel: ACP.tr("Review container mounts")
       });

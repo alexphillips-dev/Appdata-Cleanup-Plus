@@ -2,6 +2,7 @@
 
 require_once(__DIR__ . "/i18n.php");
 require_once(__DIR__ . "/zfs.php");
+require_once(__DIR__ . "/pathUtils.php");
 
 if ( ! function_exists("appdataCleanupPlusParseIniFile") ) {
   function appdataCleanupPlusParseIniFile($file,$mode=false,$scanner_mode=INI_SCANNER_NORMAL) {
@@ -306,23 +307,20 @@ function appdataCleanupPlusBuildManagedSystemLockReason($path) {
   return appdataCleanupPlusBuildDockerManagedLockReason($path);
 }
 
-function getAppdataShareName() {
-  static $shareName = null;
-
-  if ( $shareName !== null && $shareName !== "" ) {
-    return $shareName;
-  }
-
+function appdataCleanupPlusConfiguredDockerAppdataPath() {
   $dockerOptions = @appdataCleanupPlusParseIniFile(appdataCleanupPlusDockerConfigPath());
-  $defaultShareName = isset($dockerOptions['DOCKER_APP_CONFIG_PATH']) ? basename($dockerOptions['DOCKER_APP_CONFIG_PATH']) : "";
-  $shareName = str_replace("/mnt/user/","",$defaultShareName);
-  $shareName = str_replace("/mnt/cache/","",$shareName);
+  $raw = $dockerOptions['DOCKER_APP_CONFIG_PATH'] ?? "";
+  if (!is_string($raw) || preg_match('/[\x00-\x1f\x7f\\\\]/', $raw) || $raw !== trim($raw)) return "";
+  $path = appdataCleanupPlusCanonicalizePath($raw);
+  if (!preg_match('#^/mnt/([^/]+)/[^/]+(?:/.*)?$#D', $path, $parts) ||
+      in_array($parts[1], array("disks", "remotes", "rootsharecache", "addons"), true)) return "";
+  return $path;
+}
 
-  if ( $shareName && ! is_file(appdataCleanupPlusShareConfigDir() . "/$shareName.cfg") ) {
-    $shareName = "";
-  }
-
-  return $shareName;
+function getAppdataShareName() {
+  $segments = explode("/", appdataCleanupPlusConfiguredDockerAppdataPath());
+  $share = $segments[3] ?? "";
+  return $share !== "" && is_file(appdataCleanupPlusShareConfigDir() . "/$share.cfg") ? $share : "";
 }
 
 function getAppdataShareUserPath() {
@@ -332,7 +330,7 @@ function getAppdataShareUserPath() {
     return "";
   }
 
-  return "/mnt/user/" . $shareName;
+  return preg_replace('#^/mnt/[^/]+/#', '/mnt/user/', appdataCleanupPlusConfiguredDockerAppdataPath());
 }
 
 function getAppdataShareCachePath() {
@@ -342,7 +340,7 @@ function getAppdataShareCachePath() {
     return "";
   }
 
-  return "/mnt/cache/" . $shareName;
+  return preg_replace('#^/mnt/[^/]+/#', '/mnt/cache/', appdataCleanupPlusConfiguredDockerAppdataPath());
 }
 
 function appdataCleanupPlusCanonicalizePath($path) {
@@ -445,6 +443,15 @@ function appdataCleanupPlusPathMatchesOrIsDescendantByVariants($parentPath, $chi
 }
 
 function getDefaultAppdataCleanupPlusSourceRoot() {
+  $configured = appdataCleanupPlusConfiguredDockerAppdataPath();
+  if ($configured !== "" && is_dir($configured) && !pathHasSymlinkSegment($configured)) {
+    $segments = explode("/", $configured);
+    $mountRoot = "/mnt/" . $segments[2];
+    if ((in_array($segments[2], array("user", "user0", "cache"), true) && getAppdataShareName() !== "") ||
+        !empty(appdataCleanupPlusReadMountInfoPaths()[$mountRoot])) {
+      return $configured;
+    }
+  }
   $userRoot = getAppdataShareUserPath();
 
   if ( $userRoot && is_dir($userRoot) ) {

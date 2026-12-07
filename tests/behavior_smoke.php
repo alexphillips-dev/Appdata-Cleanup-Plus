@@ -146,6 +146,7 @@ behaviorSmokeAssertTrue(ensureAppdataCleanupPlusConfigDir(), "State root should 
 // Purge revalidates current ownership too. Establish a real, verified synthetic
 // inventory and final managed-path configuration before its early lifecycle cases.
 ensureAppdataCleanupPlusDirectory($stateRoot . "/docker-runtime");
+ensureAppdataCleanupPlusDirectory($composeProjectsFixtureDir);
 ensureAppdataCleanupPlusDirectory(dirname($dockerConfigFixture));
 ensureAppdataCleanupPlusDirectory($shareConfigFixtureDir);
 file_put_contents($dockerConfigFixture, "DOCKER_APP_CONFIG_PATH=\"" . $appdataShareRoot . "\"\nDOCKER_IMAGE_FILE=\"" . $appdataShareRoot . "/docker-system/docker.img\"\n");
@@ -1022,6 +1023,12 @@ behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($manualCustomOrphanPat
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($zfsDatasetRoot . "/templated-orphan"), "ZFS dataset templated orphan fixture should be created.");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($zfsDatasetRoot . "/Sonarr"), "ZFS dataset case-sensitive fixture should be created.");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($zfsDatasetRoot . "/Sonarr/library"), "Recursive child mountpoint fixture should exist.");
+require_once __DIR__ . '/fixtures/mountinfo.php';
+$baseZfsMounts = array();
+foreach (array("templated-orphan", "Sonarr", "Sonarr/library", "Busy") as $dataset) {
+  $baseZfsMounts[$zfsDatasetRoot . "/" . $dataset] = "docker_vm_nvme/" . $appdataShareName . "/" . $dataset;
+}
+$GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNTINFO"] = acpFixtureMountInfo($baseZfsMounts);
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($zfsDatasetRoot . "/Busy"), "Busy ZFS dataset fixture should be created.");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($vmDomainTemplatePath), "VM domains fixture should be created.");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($vmIsosPath), "VM ISO fixture should be created.");
@@ -1629,7 +1636,7 @@ foreach ($unsafeInventories as $inventory) {
   file_put_contents($inventoryFile, json_encode($inventory));
   foreach (array("preview_delete", "delete") as $operation) {
     $attempt = executeCandidateOperation(array($recursiveCandidate), getAppdataCleanupPlusSafetySettings(), $operation);
-    behaviorSmokeAssertSame("error", $attempt["results"][0]["status"], "Unsafe or unverifiable recursive children must block preview and deletion.");
+    behaviorSmokeAssertTrue(in_array($attempt["results"][0]["status"], array("error", "blocked"), true), "Unsafe or unverifiable recursive children must block preview and deletion.");
   }
   behaviorSmokeAssertSame(false, appdataCleanupPlusDestroyZfsDataset($recursiveDataset, true, getAppdataCleanupPlusSafetySettings(), $zfsCaseSensitivePath, $zfsDatasetRoot . "/Sonarr")["ok"], "The final destroy boundary must independently revalidate descendants.");
   behaviorSmokeAssertSame(false, is_file($destroyLog), "Blocked recursion must never invoke the destructive ZFS command.");
@@ -1637,6 +1644,12 @@ foreach ($unsafeInventories as $inventory) {
 }
 // A previously safe preview must not authorize a child newly owned at confirmation.
 file_put_contents($inventoryFile, json_encode($parentInventory));
+$scopeMounts = array_diff_key($baseZfsMounts, array($zfsDatasetRoot . "/Sonarr/library" => true));
+foreach ($parentInventory as $line) {
+  list($name, , $mount) = explode("\t", $line);
+  $scopeMounts[$mount] = $name;
+}
+$GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNTINFO"] = acpFixtureMountInfo($scopeMounts);
 $verifiedScope = appdataCleanupPlusPreviewZfsDatasetDestroy($recursiveDataset);
 behaviorSmokeAssertSame(true, $verifiedScope["ok"], "Verified unowned children remain previewable.");
 $GLOBALS["acpTestDockerRecords"][] = array("Id" => "late-owner", "Names" => array("/late-owner"), "Mounts" => array(array("Type" => "bind", "Source" => $zfsDatasetRoot . "/Sonarr/child-4", "Destination" => "/config")));
@@ -1645,6 +1658,7 @@ behaviorSmokeAssertSame(false, is_file($destroyLog), "Late ownership must preven
 array_pop($GLOBALS["acpTestDockerRecords"]);
 putenv("APPDATA_CLEANUP_PLUS_TEST_ZFS_INVENTORY_FILE");
 putenv("APPDATA_CLEANUP_PLUS_TEST_ZFS_DESTROY_LOG");
+$GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNTINFO"] = acpFixtureMountInfo($baseZfsMounts);
 $zfsRecursiveDeleteExecution = executeCandidateOperation(array(array(
   "id" => "sonarr-zfs",
   "name" => "Sonarr",

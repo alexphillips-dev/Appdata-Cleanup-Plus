@@ -7,10 +7,11 @@ if (($argv[1] ?? '') === '--zfs-fixture') {
   if (!$real || dirname($real) !== realpath(sys_get_temp_dir()) || strpos(basename($real), 'acp-discovery-') !== 0) exit(2);
   $args = array_slice($argv, 3);
   $state = json_decode(file_get_contents($real . '/zfs.json'), true);
-  if ($args === array('list', '-H', '-o', 'name,mountpoint', '-t', 'filesystem')) {
+  if ($args === array('list', '-H', '-o', 'name,mounted,mountpoint', '-t', 'filesystem')) {
     if (!empty($state['fail'])) exit(1);
     if (!empty($state['malformed'])) echo "incomplete inventory\n";
-    foreach ($state['map'] as $mount => $name) echo $name . "\t" . $mount . "\n";
+    foreach ($state['map'] as $mount => $name) echo $name . "\tyes\t" . $mount . "\n";
+    foreach ($state['unmounted'] ?? array() as $mount => $name) echo $name . "\tno\t" . $mount . "\n";
     exit(0);
   }
   if (($args[0] ?? '') === 'list' && in_array('name,type,mountpoint,guid,mounted', $args, true)) {
@@ -82,6 +83,7 @@ foreach (array('STATE_ROOT'=>'state', 'RUNTIME_ROOT'=>'runtime', 'DOCKER_RUNTIME
 putenv('APPDATA_CLEANUP_PLUS_ZFS_CLIENT_COMMAND=' . escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__FILE__) . ' --zfs-fixture ' . escapeshellarg($root));
 $include = dirname(__DIR__) . '/source/appdata.cleanup.plus/usr/local/emhttp/plugins/appdata.cleanup.plus/include/';
 foreach (array('helpers.php', 'pathUtils.php', 'dashboard.php', 'quarantine.php') as $file) require_once $include . $file;
+require_once __DIR__ . '/fixtures/mountinfo.php';
 $GLOBALS['APPDATA_CLEANUP_PLUS_TEST_MOUNT_POINTS'] = array();
 try {
   $settings = getDefaultAppdataCleanupPlusSafetySettings();
@@ -89,11 +91,18 @@ try {
   $settings['enablePermanentDelete'] = true;
   $writeMap = function($map, $extra=array()) use ($root) {
     file_put_contents($root . '/zfs.json', json_encode(array_merge(array('map'=>$map), $extra)));
+    $GLOBALS['APPDATA_CLEANUP_PLUS_TEST_MOUNTINFO'] = acpFixtureMountInfo($extra['live'] ?? $map);
   };
   // Virtual /mnt spellings exercise Unraid's share-collapsing comparison
   // without ever creating or changing a real /mnt directory.
   $physicalA = '/mnt/audit-pool-a/appdata/db';
   $physicalB = '/mnt/audit-pool-b/appdata/db';
+  $writeMap(array(), array('unmounted'=>array($physicalA=>'audit-pool-a/replica')));
+  discoveryCheck(appdataCleanupPlusResolveStorageForPath($physicalA, $settings, true)['kind'] === 'filesystem', 'An unmounted replica is never the owner of its configured mountpoint.');
+  $writeMap(array($physicalA=>'audit-pool-a/db'), array('live'=>array($physicalB=>'audit-pool-a/db')));
+  foreach (array($physicalA, $physicalB, '/mnt/user/appdata/db') as $path) {
+    discoveryCheck(appdataCleanupPlusResolveStorageForPath($path, $settings, true)['kind'] === 'zfs_unavailable', 'An inconsistent property and live mount must block the physical paths and their share view.');
+  }
   $writeMap(array($physicalB=>'poolB/db'));
   discoveryCheck(appdataCleanupPlusResolveStorageForPath($physicalA, $settings, true)['kind'] === 'filesystem', 'AUD-01: share-relative equality cannot identify a different physical pool.');
   discoveryCheck(!appdataCleanupPlusDestroyZfsDataset('poolB/db', false, $settings, $physicalA, $physicalB)['ok'] && !file_exists($root . '/destroy.log'), 'Wrong physical identity must never reach destructive dispatch.');
@@ -138,12 +147,15 @@ try {
   $result = executeCandidateOperation($batch, $settings, 'delete', array('zfsReviewScopes'=>$review['zfsReviewScopes']));
   discoveryCheck(($result['results'][0]['status'] ?? '') === 'deleted', 'Unchanged first batch identity must dispatch: ' . json_encode($result));
   discoveryCheck(($result['results'][1]['status'] ?? '') !== 'deleted', 'AUD-02: stale second identity must not dispatch.');
-  discoveryCheck(strpos($result['results'][1]['message'] ?? '', 'ZFS dataset mapping changed since the last scan.') !== false, 'Actual stale deletion targets retain the distinct rescan warning.');
+  discoveryCheck(strpos($result['results'][1]['message'] ?? '', 'ZFS dataset mapping changed since the last scan.') !== false, 'Actual stale deletion targets retain the distinct rescan warning: ' . json_encode($result['results'][1]));
   discoveryCheck(trim(file_get_contents($root . '/destroy.log')) === 'pool/warm', 'Only the freshly authorized dataset may reach the fake CLI.');
   $writeMap($map);
   $dbScope = $review['zfsReviewScopes']['db'];
   discoveryCheck(appdataCleanupPlusDestroyZfsDataset('pool/db', false, $settings, $root . '/source/db', $root . '/source/db', $dbScope)['ok'], 'An unchanged fresh identity must still dispatch.');
   $before = file_get_contents($root . '/destroy.log');
+  $writeMap($map, array('live'=>array($root . '/source/warm'=>'pool/warm', $root . '/elsewhere/db'=>'pool/db')));
+  discoveryCheck(!appdataCleanupPlusDestroyZfsDataset('pool/db', false, $settings, $root . '/source/db', $root . '/source/db', $dbScope)['ok'] && file_get_contents($root . '/destroy.log') === $before, 'A changed live kernel mount after preview must prevent dispatch even with an unchanged property.');
+  $writeMap($map);
   DockerClient::$records = array(array('Id'=>'new-owner', 'Names'=>array('/new-owner'), 'Mounts'=>array(array('Type'=>'bind', 'Source'=>$root . '/source/db', 'Destination'=>'/config'))));
   discoveryCheck(!appdataCleanupPlusDestroyZfsDataset('pool/db', false, $settings, $root . '/source/db', $root . '/source/db', $dbScope)['ok'] && file_get_contents($root . '/destroy.log') === $before, 'A new specific owner blocks the final boundary even with unchanged dataset identity.');
   DockerClient::$records = array();

@@ -79,7 +79,19 @@ if ( $args[0] === "list" ) {
   }
 
   foreach ( $datasets as $childName => $mode ) {
-    echo zfsFixtureDatasetName($datasetRoot, $childName) . "\t" . zfsFixtureDeletePath($datasetRoot, $childName) . PHP_EOL;
+    echo zfsFixtureDatasetName($datasetRoot, $childName) . "\tyes\t" . zfsFixtureDeletePath($datasetRoot, $childName) . PHP_EOL;
+  }
+  $inventoryFile = getenv("APPDATA_CLEANUP_PLUS_TEST_ZFS_INVENTORY_FILE");
+  if ($inventoryFile) {
+    foreach ((array)json_decode(file_get_contents($inventoryFile), true) as $line) {
+      $parts = explode("\t", $line);
+      if (count($parts) === 3 && $parts[1] === "filesystem" && substr($parts[2], 0, 1) === "/" &&
+          strpos($parts[0], zfsFixtureDatasetName($datasetRoot, "Sonarr") . "/") === 0) {
+        echo $parts[0] . "\tyes\t" . $parts[2] . PHP_EOL;
+      }
+    }
+  } else {
+    echo zfsFixtureDatasetName($datasetRoot, "Sonarr/library") . "\tyes\t" . zfsFixtureDeletePath($datasetRoot, "Sonarr/library") . PHP_EOL;
   }
   exit(0);
 }
