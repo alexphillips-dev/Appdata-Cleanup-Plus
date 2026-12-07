@@ -464,6 +464,12 @@ async function finalPrivacyCase(browser) {
     await page.evaluate(() => {
       exportFixture.state.scanWarningMessage='Verification incomplete.';
       exportFixture.state.composeUnverifiedProjects=['SyntheticComposePrivate <img src=x onerror=alert(1)>'];
+      exportFixture.state.scanBrowserTiming={requestMs:92,applyResponseMs:6};
+      exportFixture.state.scanMetrics={
+        totalMs:75,
+        phases:[{name:'row_build',durationMs:31,pathClassificationMs:7,storageResolutionMs:5,pathSafetyMs:8,folderStatsMs:1,mountEvidenceMs:9}],
+        pathComparisonCache:{hitCount:75,missCount:14,entryCount:14,capacityReached:false,entries:{'/unfamiliar/SyntheticCacheKey':'SyntheticCachePath'}}
+      };
       exportFixture.renderDashboardForTest();
     });
     const notice=page.locator('.acp-notice-message').filter({hasText:'SyntheticComposePrivate'});
@@ -491,6 +497,10 @@ async function finalPrivacyCase(browser) {
     assert.ok(text.includes('read failed'),'Useful failure context survives redaction');
     assert.ok(!text.includes('SyntheticComposePrivate'),'Local Compose stack names stay out of exports.');
     const payload=JSON.parse(text);assert.equal(payload.redaction.version,3);
+    assert.deepEqual(payload.scan.browserTiming,{requestMs:92,applyResponseMs:6});
+    assert.deepEqual(payload.scan.metrics.phases,[{name:'row_build',durationMs:31,pathClassificationMs:7,storageResolutionMs:5,pathSafetyMs:8,folderStatsMs:1,mountEvidenceMs:9}]);
+    assert.deepEqual(payload.scan.metrics.pathComparisonCache,{hitCount:75,missCount:14,entryCount:14,capacityReached:false});
+    assert.ok(!/SyntheticCacheKey|SyntheticCachePath/.test(text),'Final JSON excludes raw cache entries.');
     await expandSummary(page);
     assert.equal(await page.locator('.acp-diagnostics-summary img,.acp-diagnostics-summary script,.acp-diagnostics-summary [onerror],.acp-diagnostics-summary [onload]').count(),0,'Server finding markup remains escaped text in the readable summary');
     assert.ok((await page.locator('.acp-diagnostics-summary').textContent()).includes('<img src=x onerror=alert(1)>'),'Useful finding text survives without becoming HTML');

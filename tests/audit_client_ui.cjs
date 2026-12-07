@@ -276,11 +276,26 @@ async function details(page) {
   assert.equal(await page.locator('#acp-selection-summary').textContent(),'0 folders selected','Fresh protection updates selection count');
 }
 async function scanGeneration(page) {
-  await page.evaluate(()=>{client.loadScan();client.loadScan();const scans=requests.filter(r=>r.data.action==='getOrphanAppdata');scans[1].deferred.resolve({scanToken:'new-scan',settings:{},rows:[row('new')],summary:{total:1}});scans[0].deferred.resolve({scanToken:'old-scan',settings:{enablePermanentDelete:true},rows:[row('old')],summary:{total:1}});});
+  const timing = await page.evaluate(()=>{
+    client.loadScan();
+    client.loadScan();
+    pending('getOrphanAppdata').deferred.resolve({scanToken:'new-scan',settings:{},rows:[row('new')],summary:{total:1},scanMetrics:{totalMs:10}});
+    return client.state.scanBrowserTiming;
+  });
+  assert.ok(Number.isInteger(timing.requestMs) && timing.requestMs >= 0, 'Accepted scan measures request wait.');
+  assert.ok(Number.isInteger(timing.applyResponseMs) && timing.applyResponseMs >= 0, 'Accepted scan measures synchronous response application.');
+  await page.evaluate(()=>pending('getOrphanAppdata').deferred.resolve({scanToken:'old-scan',settings:{enablePermanentDelete:true},rows:[row('old')],summary:{total:1},scanMetrics:{totalMs:20}}));
   assert.equal(await page.evaluate(()=>client.state.scanToken),'new-scan','Superseded scan never replaces latest scan');
+  assert.deepEqual(await page.evaluate(()=>({browser:client.state.scanBrowserTiming,server:client.state.scanMetrics})),{browser:timing,server:{totalMs:10}},'Superseded scan never replaces the accepted timing pair.');
   await page.evaluate(()=>{client.state.rows=[row('a',{storageKind:'zfs'})];client.openRowDetailsModal(client.state.rows[0]);client.loadScan();pending('getOrphanAppdata').deferred.resolve({scanToken:'third-scan',settings:{},rows:[row('a',{storageKind:'zfs',canDelete:false})],summary:{total:1}});pending('getCandidateDetails').deferred.resolve({row:row('a',{storageKind:'zfs',name:'Stale preview',canDelete:true})});});
   assert.equal(await page.evaluate(()=>client.state.rows[0].name),'Synthetic a','AUD-15/16: old scan Details never updates matching new ID');
   assert.equal(await page.evaluate(()=>client.state.rows[0].canDelete),false);
+  const failed = await page.evaluate(()=>{
+    client.loadScan();
+    pending('getOrphanAppdata').deferred.reject({status:503});
+    return {browser:client.state.scanBrowserTiming,server:client.state.scanMetrics};
+  });
+  assert.deepEqual(failed,{browser:null,server:{}},'Failed scans clear timing attached to the previous dashboard response.');
 }
 async function hydration(page) {
   for(const fails of [false,true]) {

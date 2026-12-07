@@ -1721,9 +1721,13 @@ function applySafetyPolicyToRow($row, $settings) {
   return $row;
 }
 
-function buildCandidateRows($availableVolumes, $dockerRunning, $settings, $includeHeavyStats=true) {
+function buildCandidateRows($availableVolumes, $dockerRunning, $settings, $includeHeavyStats=true, &$timing=null) {
   $rows = array();
   $ignoredCandidates = getIgnoredAppdataCleanupPlusCandidates();
+  $profile = is_array($timing);
+  if ($profile) {
+    $timing = array("pathClassificationMs" => 0, "storageResolutionMs" => 0, "pathSafetyMs" => 0, "folderStatsMs" => 0);
+  }
 
   foreach ( $availableVolumes as $volume ) {
     try {
@@ -1742,8 +1746,10 @@ function buildCandidateRows($availableVolumes, $dockerRunning, $settings, $inclu
       $sourceNames = array_values($sourceNames);
       $targetPaths = array_values($targetPaths);
 
+      if ($profile) $started = microtime(true);
       $classification = classifyAppdataCandidate($volume["HostDir"]);
       $resolvedPath = resolveExistingPath($classification);
+      if ($profile) $timing["pathClassificationMs"] += (microtime(true) - $started) * 1000;
       $folderName = basename(rtrim($resolvedPath, "/"));
       $sourceSummary = summarizeCandidateValues($sourceNames);
       $sourceDisplay = isset($volume["SourceDisplay"]) ? trim((string)$volume["SourceDisplay"]) : "";
@@ -1751,14 +1757,26 @@ function buildCandidateRows($availableVolumes, $dockerRunning, $settings, $inclu
       $candidateKey = appdataCleanupPlusCandidateKey($resolvedPath);
       $ignoredEntry = isset($ignoredCandidates[$candidateKey]) && is_array($ignoredCandidates[$candidateKey]) ? $ignoredCandidates[$candidateKey] : null;
       $ignoredAt = $ignoredEntry && ! empty($ignoredEntry["ignoredAt"]) ? strtotime((string)$ignoredEntry["ignoredAt"]) : 0;
+      if ($profile) $started = microtime(true);
       $storageMeta = appdataCleanupPlusResolveStorageForPath($resolvedPath, $settings);
+      if ($profile) $timing["storageResolutionMs"] += (microtime(true) - $started) * 1000;
       $zfsMappingMatched = ! empty($storageMeta["mappingMatched"]);
       $zfsResolutionMessage = "";
       $zfsResolutionDetail = isset($storageMeta["resolutionDetail"]) ? trim((string)$storageMeta["resolutionDetail"]) : "";
       $matchedZfsMapping = isset($storageMeta["matchedMapping"]) && is_array($storageMeta["matchedMapping"]) ? $storageMeta["matchedMapping"] : array();
+      if ($profile) $started = microtime(true);
       $securityLockReason = buildPathSecurityLockReason($resolvedPath, $settings, $storageMeta, $mountReasonCode);
+      if ($profile) {
+        $timing["pathSafetyMs"] += (microtime(true) - $started) * 1000;
+        $started = microtime(true);
+      }
       $pathStats = buildCandidatePathStats($resolvedPath, $classification, $securityLockReason, $includeHeavyStats);
+      if ($profile) {
+        $timing["folderStatsMs"] += (microtime(true) - $started) * 1000;
+        $started = microtime(true);
+      }
       $realPath = @realpath($resolvedPath);
+      if ($profile) $timing["pathSafetyMs"] += (microtime(true) - $started) * 1000;
 
       if ( $zfsMappingMatched && (! isset($storageMeta["kind"]) || $storageMeta["kind"] !== "zfs") ) {
         $zfsResolutionMessage = $zfsResolutionDetail !== ""

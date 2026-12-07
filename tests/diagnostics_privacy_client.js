@@ -12,9 +12,12 @@ const startMarker = "  function buildDiagnosticsRedactor()";
 const endMarker = "  function sanitizeDiagnosticsSettings(";
 const start = source.indexOf(startMarker);
 const end = source.indexOf(endMarker, start);
+const boundedStart = source.indexOf("  function diagnosticsBoundedNumber(");
+const boundedEnd = source.indexOf("\n  }", boundedStart);
 
 assert.notStrictEqual(start, -1, "diagnostics redactor functions should exist");
 assert.notStrictEqual(end, -1, "diagnostics redactor extraction boundary should exist");
+assert.ok(boundedStart >= 0 && boundedEnd > boundedStart, "diagnostic numeric bounds helper should exist");
 
 const jquery = {
   trim(value) {
@@ -43,7 +46,7 @@ const jquery = {
 
 const context = { $: jquery };
 vm.runInNewContext(
-  source.slice(start, end) + "\nthis.privacy = { buildDiagnosticsDecision, buildDiagnosticsRedactor, sanitizeDiagnosticsFreeText, diagnosticsKeyLooksLikePath, sanitizeDiagnosticsValue, sanitizeDiagnosticsPath, sanitizeDiagnosticsTemplateRefs, sanitizeDiagnosticsRow, sanitizeDiagnosticsScanMetrics, sanitizeDiagnosticsAuditHistory };",
+  source.slice(boundedStart, boundedEnd + "\n  }".length) + "\n" + source.slice(start, end) + "\nthis.privacy = { buildDiagnosticsDecision, buildDiagnosticsRedactor, sanitizeDiagnosticsFreeText, diagnosticsKeyLooksLikePath, sanitizeDiagnosticsValue, sanitizeDiagnosticsPath, sanitizeDiagnosticsTemplateRefs, sanitizeDiagnosticsRow, sanitizeDiagnosticsScanMetrics, sanitizeDiagnosticsAuditHistory };",
   context,
   { filename: sourcePath }
 );
@@ -349,4 +352,21 @@ assert.equal(telemetry.phases.length,1);
 assert.ok(!JSON.stringify(telemetry).includes('private-canary'),'Browser telemetry must drop unknown fields, phase names and issue codes');
 collisionRedactor.replacements.push({raw:'incomplete_inventory',sanitized:'<app-4>'});
 assert.equal(privacy.sanitizeDiagnosticsValue({dockerInventory:telemetry.dockerInventory},collisionRedactor,'').dockerInventory.reasonCode,'incomplete_inventory','Allowlisted support codes must remain stable');
+assert.ok(!Object.hasOwn(telemetry, 'pathComparisonCache'), 'Older telemetry has no cache observations.');
+const scanTiming = privacy.sanitizeDiagnosticsScanMetrics({
+  phases: [
+    {name:'docker_query', mountEvidenceMs:4},
+    {name:'row_build', pathClassificationMs:4, storageResolutionMs:'3', pathSafetyMs:-5, folderStatsMs:2, mountEvidenceMs:100000001, raw:'private-canary'},
+    {name:'fallback_heavy_row_build', folderStatsMs:10}
+  ],
+  pathComparisonCache:{hitCount:80, missCount:'not-numeric', entryCount:9, capacityReached:false, entries:{'/mnt/user/private-canary':9}}
+});
+collisionRedactor.replacements.push({raw:'pathComparisonCache',sanitized:'<app-5>'},{raw:'mountEvidenceMs',sanitized:'<app-6>'});
+const scrubbedTiming = privacy.sanitizeDiagnosticsValue(scanTiming,collisionRedactor,'');
+assert.deepEqual(JSON.parse(JSON.stringify(scrubbedTiming.phases)),[
+  {name:'docker_query'},
+  {name:'row_build', pathClassificationMs:4, pathSafetyMs:0, folderStatsMs:2, mountEvidenceMs:100000000},
+  {name:'fallback_heavy_row_build', folderStatsMs:10}
+]);
+assert.deepEqual(JSON.parse(JSON.stringify(scrubbedTiming.pathComparisonCache)),{hitCount:80, entryCount:9, capacityReached:false});
 console.log("diagnostics_privacy_client: executable client redaction checks passed.");

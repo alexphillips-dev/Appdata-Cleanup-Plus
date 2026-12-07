@@ -82,7 +82,7 @@ file_put_contents($root . '/shares/appdata.cfg', "shareName=\"appdata\"\n");
 foreach (array('STATE_ROOT'=>'state', 'RUNTIME_ROOT'=>'runtime', 'DOCKER_RUNTIME_PATH'=>'source', 'DOCKER_CONFIG_PATH'=>'docker.cfg', 'VM_CONFIG_PATH'=>'vm.cfg', 'SHARE_CONFIG_DIR'=>'shares', 'DOCKER_TEMPLATE_DIR'=>'templates', 'COMPOSE_PROJECTS_DIR'=>'projects') as $key=>$value) putenv('APPDATA_CLEANUP_PLUS_' . $key . '=' . $root . '/' . $value);
 putenv('APPDATA_CLEANUP_PLUS_ZFS_CLIENT_COMMAND=' . escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__FILE__) . ' --zfs-fixture ' . escapeshellarg($root));
 $include = dirname(__DIR__) . '/source/appdata.cleanup.plus/usr/local/emhttp/plugins/appdata.cleanup.plus/include/';
-foreach (array('helpers.php', 'pathUtils.php', 'dashboard.php', 'quarantine.php') as $file) require_once $include . $file;
+foreach (array('helpers.php', 'pathUtils.php', 'dashboard.php', 'quarantine.php', 'api.php') as $file) require_once $include . $file;
 require_once __DIR__ . '/fixtures/mountinfo.php';
 $GLOBALS['APPDATA_CLEANUP_PLUS_TEST_MOUNT_POINTS'] = array();
 try {
@@ -294,8 +294,64 @@ try {
     }
     discoveryCheck(resolveCandidateForAction(array('path'=>$root . '/linked-source/ordinary'), $linked, 'quarantine')['ok'], 'Ordinary configured source links retain intended support.');
   } else echo "audit_discovery: SKIP POSIX source-link integration\n";
+  // The scan should reuse repeated path comparisons without carrying a mount
+  // alias forward to a live ownership check or to the next scan.
+  $alias = $root . '/owner-alias';
+  $candidate = $root . '/source/warm';
+  discoveryCheck(symlink($root . '/elsewhere/db', $alias), 'Seed a Docker bind to an unrelated folder.');
+  DockerClient::$records = array(array('Id'=>'synthetic-cache-owner', 'Names'=>array('/fixture-owner'), 'Mounts'=>array(array('Type'=>'bind', 'Source'=>$alias, 'Destination'=>'/config'))));
+  $writeMap(array());
+  $settings['manualAppdataSources'] = array($root . '/source');
+  discoveryCheck(setAppdataCleanupPlusSafetySettings($settings), 'Persist the scan fixture source.');
+  discoveryCheck(mkdir($root . '/sessions', 0700), 'Create a private session directory.');
+  session_save_path($root . '/sessions');
+  session_id('synthetic-discovery');
+  discoveryCheck(session_start(), 'Open a private scan session.');
+  session_write_close();
+
+  $scan = buildDashboardPayload()['payload'];
+  $rows = array_column($scan['rows'], null, 'path');
+  discoveryCheck(!empty($scan['scanToken']) && !empty($rows[$candidate]['canDelete']), 'An unrelated Docker bind leaves the candidate available in a verified snapshot.');
+  $cacheMetrics = $scan['scanMetrics']['pathComparisonCache'];
+  $phases = array_column($scan['scanMetrics']['phases'], null, 'name');
+  discoveryCheck($cacheMetrics['hitCount'] > 0 && $cacheMetrics['entryCount'] > 0 && !$cacheMetrics['capacityReached'], 'Repeated scan comparisons hit the bounded cache.');
+  foreach (array('pathClassificationMs', 'storageResolutionMs', 'pathSafetyMs', 'folderStatsMs', 'mountEvidenceMs') as $field) {
+    discoveryCheck(is_int($phases['row_build'][$field] ?? null) && $phases['row_build'][$field] >= 0, 'The scan reports each row-build timing.');
+  }
+  $store =& appdataCleanupPlusRuntimeStore();
+  discoveryCheck(!isset($store['scanPathComparison']), 'The scan comparison cache ends with the scan.');
+  $selection = resolveSnapshotCandidates($scan['scanToken'], array($rows[$candidate]['id']));
+  discoveryCheck($selection['ok'], 'Resolve the previously actionable candidate from its snapshot.');
+  discoveryCheck(unlink($alias) && symlink($candidate, $alias), 'Retarget the Docker alias between discovery and action.');
+  foreach (array('delete', 'quarantine') as $operation) {
+    $revalidated = resolveCandidateForAction($selection['candidates'][0], $settings, $operation);
+    discoveryCheck(!$revalidated['ok'] && strpos($revalidated['message'], 'installed container now mounts') !== false, 'Live action revalidation blocks the new mount target.');
+  }
+  $scan = buildDashboardPayload()['payload'];
+  $rows = array_column($scan['rows'], null, 'path');
+  discoveryCheck(!empty($scan['scanToken']) && empty($rows[$candidate]['canDelete']), 'A new scan protects the newly mounted directory.');
+
+  $snapshotDir = appdataCleanupPlusSnapshotStorageDir();
+  discoveryCheck(strpos($snapshotDir, $root . '/') === 0, 'Snapshot fault injection stays inside the temporary fixture.');
+  discoveryCheck(rename($snapshotDir, $root . '/held-snapshots') && file_put_contents($snapshotDir, 'blocked') !== false, 'Make the fixture snapshot location unwritable.');
+  $fallback = buildDashboardPayload()['payload'];
+  $phases = array_column($fallback['scanMetrics']['phases'], null, 'name');
+  discoveryCheck($fallback['scanToken'] === '' && $phases['snapshot_write']['snapshotWritten'] === false, 'Failed snapshot writes still return a read-only dashboard.');
+  discoveryCheck(isset($phases['fallback_heavy_row_build']['folderStatsMs'], $phases['fallback_heavy_row_build']['mountEvidenceMs']), 'The fallback scan reports its own timing breakdown.');
+  discoveryCheck(!isset($store['scanPathComparison']), 'The cache also ends after a snapshot-write failure.');
+
+  $store['scanPathComparison'] = array('entries'=>array(), 'hitCount'=>0, 'missCount'=>0, 'estimatedBytes'=>0, 'capacityReached'=>false);
+  try {
+    for ($i=0; $i<=2048; $i++) {
+      $path = $root . '/comparison-missing-' . $i;
+      discoveryCheck(appdataCleanupPlusPathComparisonVariants($path) === array($path), 'Comparison results stay correct at cache capacity.');
+    }
+    discoveryCheck(count($store['scanPathComparison']['entries']) === 2048 && $store['scanPathComparison']['capacityReached'], 'The scan cache stops retaining new entries at its limit.');
+  } finally {
+    unset($store['scanPathComparison']);
+  }
   discoveryCheck(file_get_contents($root . '/source/db/keep.txt') === 'untouched', 'All canaries remain unchanged.');
-  echo "audit_discovery: OK (exact ZFS identity, fresh batch dispatch, Compose certainty, bounded mappings, canonical managed aliases)\n";
+  echo "audit_discovery: OK (ZFS identity, fresh dispatch, Compose certainty, bounded mappings, managed aliases, scan path reuse and timing)\n";
 } finally {
   releaseAllAppdataCleanupPlusRuntimeLocks();
   discoveryRemoveFixture($root);

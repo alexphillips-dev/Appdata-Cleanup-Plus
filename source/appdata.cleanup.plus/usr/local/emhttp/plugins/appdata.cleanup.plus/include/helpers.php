@@ -383,6 +383,18 @@ function appdataCleanupPlusShareLikeComparisonPath($path) {
 }
 
 function appdataCleanupPlusPathComparisonVariants($path) {
+  $store =& appdataCleanupPlusRuntimeStore();
+  $cacheActive = isset($store["scanPathComparison"]);
+  if ($cacheActive) {
+    $cache =& $store["scanPathComparison"];
+    $key = (string)$path;
+    if (isset($cache["entries"][$key])) {
+      $cache["hitCount"]++;
+      return $cache["entries"][$key];
+    }
+    $cache["missCount"]++;
+  }
+
   $variants = array();
   $normalized = appdataCleanupPlusCanonicalizePath($path);
 
@@ -397,7 +409,19 @@ function appdataCleanupPlusPathComparisonVariants($path) {
     $variants[appdataCleanupPlusShareLikeComparisonPath($variant)] = true;
   }
 
-  return array_values(array_filter(array_keys($variants), "strlen"));
+  $variants = array_values(array_filter(array_keys($variants), "strlen"));
+  if ($cacheActive) {
+    // Include an allowance for PHP array and string overhead in the budget.
+    $cost = 256 + strlen($key);
+    foreach ($variants as $variant) $cost += 128 + strlen($variant);
+    if (count($cache["entries"]) < 2048 && $cache["estimatedBytes"] + $cost <= 2097152) {
+      $cache["entries"][$key] = $variants;
+      $cache["estimatedBytes"] += $cost;
+    } else {
+      $cache["capacityReached"] = true;
+    }
+  }
+  return $variants;
 }
 
 function appdataCleanupPlusPathComparisonKey($path) {

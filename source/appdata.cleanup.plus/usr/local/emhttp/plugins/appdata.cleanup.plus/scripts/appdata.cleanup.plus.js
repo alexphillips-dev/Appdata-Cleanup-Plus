@@ -51,6 +51,7 @@
     composeUnverifiedProjects: [],
     scanVerification: "not_checked",
     scanMetrics: {},
+    scanBrowserTiming: null,
     settings: ACP.defaultSafetySettings(),
     settingsLoaded: false,
     appdataSources: {
@@ -1272,6 +1273,9 @@
     state.deferredDataRequestToken = "";
     state.scanWarningMessage = "";
     state.composeUnverifiedProjects = [];
+    state.scanVerification = "not_checked";
+    state.scanMetrics = {};
+    state.scanBrowserTiming = null;
     // A failed scan says nothing about persisted settings. Retain the last
     // authoritative values; initial defaults remain explicitly unconfirmed.
     state.appdataSourceBrowser = defaultAppdataSourceBrowserState();
@@ -1308,10 +1312,13 @@
       renderZfsPathMappingsModal();
     }
 
+    var clock = window.performance && typeof window.performance.now === "function" ? window.performance.now.bind(window.performance) : Date.now;
+    var requestStartedAt = clock();
     apiPost({
       action: "getOrphanAppdata"
     }).done(function(response) {
       if (requestVersion !== scanRequestVersion) return;
+      var responseReceivedAt = clock();
       state.rowDetails.cache = {};
       state.rowDetails.requestToken = "";
       state.rows = $.isArray(response.rows) ? response.rows : [];
@@ -1340,6 +1347,10 @@
       reconcileSelection();
       shouldHydrate = hasPendingRowStats();
       renderAll();
+      state.scanBrowserTiming = {
+        requestMs: Math.round(responseReceivedAt - requestStartedAt),
+        applyResponseMs: Math.round(clock() - responseReceivedAt)
+      };
       if (isAppdataSourcesModalVisible()) {
         renderAppdataSourcesModal();
       }
@@ -3699,7 +3710,7 @@
     // Fixed schema keys are metadata, not user values. Unknown/path-based keys
     // still go through the full scrub. A folder named "data" must not rename
     // datasetName or appdataSources and make support exports unreadable.
-    return ("schemaVersion generatedAt pluginVersion redaction sanitized enabled version strategy hostTheme name themeClass uiState searchActive searchLength sortMode busy scan dockerRunning scanTokenPresent scanWarningMessage scanVerification summary metrics insights visibleRowCount selectedRowCount pendingStatCount settings appdataSources quarantine notices auditHistory rows visibleRowIds selectedRowIds serverDiagnostics troubleshooting ok runtime state logs collector data path exists readable count limit total safe review blocked deletable ignored id sourceKind sourceLabel sourceDisplay sourceRoot sourceNames sourceSummary sourceCount targetPaths targetSummary targetCount templateRefs storageKind storageLabel storageDetail datasetName datasetMountpoint zfsMappingMatched zfsResolutionKind zfsResolutionMessage zfsResolutionDetail zfsMatchedShareRoot zfsMatchedDatasetRoot zfsResolutionVariants displayPath realPath risk riskLabel riskReason reason status statusLabel canDelete insideDefaultShare insideConfiguredSource shareName depth sizeBytes sizeLabel lastModified lastModifiedIso lastModifiedLabel lastModifiedExact statsPending securityLockReason policyLocked policyReason ignoredAt ignoredAtLabel ignoredReason scanVerificationLocked securityReasonCode policyReasonCode zfsImpactSummary zfsChildDatasets zfsSnapshots zfsPreviewError enablePermanentDelete enableZfsDatasetDelete quarantineRoot defaultQuarantinePurgeDays manualAppdataSources zfsPathMappings startedAt totalMs phases durationMs elapsedMs templateFileCount containerCount engineReachable templateVolumeCount projectCount fileCount protectedPathCount uncertain filesystemVolumeCount directChildDirectoryCount truncated rootMounted beforeCount afterCount rowCount dockerInventoryUnverified composeInventoryUncertain snapshotWritten dockerInventory verified querySucceeded reasonCode receivedCount acceptedCount rejectedCount deadCount unnamedDeadCount nullMountCount inspectCount recoveredCount inspectLimit responseByteLimit issues verification ageSeconds phaseCount slowestPhase warningFlags snapshot verificationLocks protectionLocks").split(" ").indexOf(String(key)) !== -1;
+    return ("schemaVersion generatedAt pluginVersion redaction sanitized enabled version strategy hostTheme name themeClass uiState searchActive searchLength sortMode busy scan dockerRunning scanTokenPresent scanWarningMessage scanVerification summary metrics insights visibleRowCount selectedRowCount pendingStatCount settings appdataSources quarantine notices auditHistory rows visibleRowIds selectedRowIds serverDiagnostics troubleshooting ok runtime state logs collector data path exists readable count limit total safe review blocked deletable ignored id sourceKind sourceLabel sourceDisplay sourceRoot sourceNames sourceSummary sourceCount targetPaths targetSummary targetCount templateRefs storageKind storageLabel storageDetail datasetName datasetMountpoint zfsMappingMatched zfsResolutionKind zfsResolutionMessage zfsResolutionDetail zfsMatchedShareRoot zfsMatchedDatasetRoot zfsResolutionVariants displayPath realPath risk riskLabel riskReason reason status statusLabel canDelete insideDefaultShare insideConfiguredSource shareName depth sizeBytes sizeLabel lastModified lastModifiedIso lastModifiedLabel lastModifiedExact statsPending securityLockReason policyLocked policyReason ignoredAt ignoredAtLabel ignoredReason scanVerificationLocked securityReasonCode policyReasonCode zfsImpactSummary zfsChildDatasets zfsSnapshots zfsPreviewError enablePermanentDelete enableZfsDatasetDelete quarantineRoot defaultQuarantinePurgeDays manualAppdataSources zfsPathMappings startedAt totalMs phases durationMs elapsedMs templateFileCount containerCount engineReachable templateVolumeCount projectCount fileCount protectedPathCount uncertain filesystemVolumeCount directChildDirectoryCount truncated rootMounted beforeCount afterCount rowCount dockerInventoryUnverified composeInventoryUncertain snapshotWritten dockerInventory verified querySucceeded reasonCode receivedCount acceptedCount rejectedCount deadCount unnamedDeadCount nullMountCount inspectCount recoveredCount inspectLimit responseByteLimit issues verification ageSeconds phaseCount slowestPhase warningFlags snapshot verificationLocks protectionLocks pathComparisonCache hitCount missCount entryCount capacityReached pathClassificationMs storageResolutionMs pathSafetyMs folderStatsMs mountEvidenceMs browserTiming requestMs applyResponseMs").split(" ").indexOf(String(key)) !== -1;
   }
 
   function sanitizeDiagnosticsDockerInventory(value) {
@@ -3737,6 +3748,14 @@
     var names = "settings template_glob docker_state docker_query template_scan compose_scan filesystem_discovery candidate_filtering row_build snapshot_write fallback_heavy_row_build filter_installed filter_compose filter_existing filter_parent filter_parent_mounts filter_vm".split(" ");
     var result = {startedAt:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(value.startedAt || "") ? value.startedAt : "",totalMs:Math.max(0, Math.min(100000000, Number(value.totalMs) || 0)),phases:[],dockerInventory:sanitizeDiagnosticsDockerInventory(value.dockerInventory)};
     result.mountInspection = sanitizeDiagnosticsMountInspection(value.mountInspection);
+    if ($.isPlainObject(value.pathComparisonCache)) {
+      result.pathComparisonCache = {};
+      ["hitCount", "missCount", "entryCount"].forEach(function(key) {
+        var count = value.pathComparisonCache[key];
+        if (typeof count === "number" && isFinite(count)) result.pathComparisonCache[key] = diagnosticsBoundedNumber(count, 100000000);
+      });
+      if (typeof value.pathComparisonCache.capacityReached === "boolean") result.pathComparisonCache.capacityReached = value.pathComparisonCache.capacityReached;
+    }
     (Array.isArray(value.phases) ? value.phases : []).slice(0,32).forEach(function(phase) {
       if (!phase || names.indexOf(phase.name) === -1) return;
       var next = {name:phase.name};
@@ -3746,6 +3765,11 @@
       "dockerRunning engineReachable truncated rootMounted uncertain dockerInventoryUnverified composeInventoryUncertain snapshotWritten".split(" ").forEach(function(key) {
         if (typeof phase[key] === "boolean") next[key] = phase[key];
       });
+      if (phase.name === "row_build" || phase.name === "fallback_heavy_row_build") {
+        ["pathClassificationMs", "storageResolutionMs", "pathSafetyMs", "folderStatsMs", "mountEvidenceMs"].forEach(function(key) {
+          if (typeof phase[key] === "number" && isFinite(phase[key])) next[key] = diagnosticsBoundedNumber(phase[key], 100000000);
+        });
+      }
       result.phases.push(next);
     });
     return result;
@@ -4084,6 +4108,10 @@
         protectionLocks: (state.rows || []).filter(function(row) { return !!row.securityLockReason; }).length,
         summary: $.extend({}, state.summary || {}),
         metrics: sanitizeDiagnosticsScanMetrics(state.scanMetrics),
+        browserTiming: state.scanBrowserTiming ? {
+          requestMs: diagnosticsBoundedNumber(state.scanBrowserTiming.requestMs, 86400000),
+          applyResponseMs: diagnosticsBoundedNumber(state.scanBrowserTiming.applyResponseMs, 86400000)
+        } : null,
         insights: sanitizedInsights,
         visibleRowCount: visibleRows.length,
         selectedRowCount: selectedRows.length,

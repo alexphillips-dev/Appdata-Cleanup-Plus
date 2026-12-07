@@ -94,7 +94,19 @@ try {
     }
   }
   file_put_contents($settingsPath, json_encode(array('quarantineRoot' => $root . '/quarantine', 'manualAppdataSources' => array())));
-  file_put_contents($metricsPath, json_encode(array('startedAt' => '2020-01-01T00:00:00Z', 'phases' => array(array('name' => 'row_build', 'durationMs' => 3)))));
+  $olderMetrics = appdataCleanupPlusSanitizeScanMetrics(array('phases' => array(array('name' => 'row_build', 'durationMs' => 3))));
+  diagnosticCheck(!isset($olderMetrics['pathComparisonCache']) && $olderMetrics['phases'][0] === array('name' => 'row_build', 'durationMs' => 3), 'Older scan records must not imply new observations.');
+  file_put_contents($metricsPath, json_encode(array(
+    'startedAt' => '2020-01-01T00:00:00Z',
+    'phases' => array(
+      array('name' => 'docker_query', 'mountEvidenceMs' => 10),
+      array('name' => 'row_build', 'durationMs' => 40, 'pathClassificationMs' => 3, 'storageResolutionMs' => '12',
+        'pathSafetyMs' => -2, 'folderStatsMs' => 6, 'mountEvidenceMs' => 8, '/home/SyntheticPrivateHome/path' => 15),
+      array('name' => 'fallback_heavy_row_build', 'folderStatsMs' => 23)
+    ),
+    'pathComparisonCache' => array('hitCount' => 40, 'missCount' => '2', 'entryCount' => 2, 'capacityReached' => false,
+      'entries' => array('/boot/SyntheticPrivateBoot' => 'SyntheticPrivateFile'))
+  )));
 
   $records = array('invalid-record');
   $ignored = array('invalid-record');
@@ -163,6 +175,13 @@ try {
   diagnosticCheck(diagnosticFixtureHashes($root) === $before && !file_exists($root . '/runtime'), 'Complete diagnostics collection must not modify files or create runtime storage.');
   diagnosticCheck($bundle['schemaVersion'] === 5 && $bundle['redaction']['version'] === 3, 'The existing schema is retained with an updated privacy revision.');
   diagnosticCheck($bundle['troubleshooting']['latestScan']['ageSeconds'] > 0 && $bundle['troubleshooting']['latestScan']['evidenceScope'] === 'latest_persisted_scan', 'Persisted scan evidence retains age and historical scope.');
+  $exportedMetrics = $bundle['state']['latestScanMetrics']['data'];
+  diagnosticCheck($exportedMetrics['phases'] === array(
+    array('name' => 'docker_query'),
+    array('name' => 'row_build', 'durationMs' => 40, 'pathClassificationMs' => 3, 'pathSafetyMs' => 0, 'folderStatsMs' => 6, 'mountEvidenceMs' => 8),
+    array('name' => 'fallback_heavy_row_build', 'folderStatsMs' => 23)
+  ), 'Server export accepts only allowed bounded numeric row timings.');
+  diagnosticCheck($exportedMetrics['pathComparisonCache'] === array('hitCount' => 40, 'entryCount' => 2, 'capacityReached' => false), 'Server export carries counters without exposing cached paths or injected fields.');
   $json = json_encode($bundle);
   foreach ($private as $canary) diagnosticCheck(strpos($json, $canary) === false, 'The complete server bundle must exclude private path canaries.');
   diagnosticCheck(strpos($json, $token) === false && strpos($json, $scope) === false, 'Current-scan tokens and stable session scope identifiers must not be exported.');

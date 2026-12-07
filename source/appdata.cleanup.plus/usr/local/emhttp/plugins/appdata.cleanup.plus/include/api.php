@@ -59,13 +59,19 @@ function appdataCleanupPlusFinalizeScanMetrics($metrics) {
   $started = isset($metrics["startedMicrotime"]) ? (float)$metrics["startedMicrotime"] : $now;
   $phases = isset($metrics["phases"]) && is_array($metrics["phases"]) ? $metrics["phases"] : array();
 
-  return array(
+  $result = array(
     "startedAt" => isset($metrics["startedAt"]) ? (string)$metrics["startedAt"] : "",
     "totalMs" => (int)round(($now - $started) * 1000),
     "phases" => $phases,
     "dockerInventory" => appdataCleanupPlusSanitizeDockerDiagnostics($metrics["dockerInventory"] ?? array()),
     "mountInspection" => $mountInspection
   );
+  if (isset($store["scanPathComparison"])) {
+    $cache = $store["scanPathComparison"];
+    $result["pathComparisonCache"] = array("hitCount" => $cache["hitCount"], "missCount" => $cache["missCount"],
+      "entryCount" => count($cache["entries"]), "capacityReached" => $cache["capacityReached"]);
+  }
+  return $result;
 }
 
 function appdataCleanupPlusScanVerification($metrics) {
@@ -91,7 +97,20 @@ function appdataCleanupPlusSanitizeScanMetrics($metrics) {
     $next = array("name" => $phase["name"]);
     foreach ($counts as $key) if (isset($phase[$key]) && is_numeric($phase[$key])) $next[$key] = max(0, min(100000000, (int)$phase[$key]));
     foreach ($flags as $key) if (isset($phase[$key]) && is_bool($phase[$key])) $next[$key] = $phase[$key];
+    if (in_array($phase["name"], array("row_build", "fallback_heavy_row_build"), true)) {
+      foreach (array("pathClassificationMs", "storageResolutionMs", "pathSafetyMs", "folderStatsMs", "mountEvidenceMs") as $key) {
+        if (is_int($phase[$key] ?? null)) $next[$key] = max(0, min(100000000, $phase[$key]));
+      }
+    }
     $out["phases"][] = $next;
+  }
+  if (is_array($metrics["pathComparisonCache"] ?? null)) {
+    $cache = $metrics["pathComparisonCache"];
+    $out["pathComparisonCache"] = array();
+    foreach (array("hitCount", "missCount", "entryCount") as $key) {
+      if (is_int($cache[$key] ?? null)) $out["pathComparisonCache"][$key] = max(0, min(100000000, $cache[$key]));
+    }
+    if (is_bool($cache["capacityReached"] ?? null)) $out["pathComparisonCache"]["capacityReached"] = $cache["capacityReached"];
   }
   $out["dockerInventory"] = appdataCleanupPlusSanitizeDockerDiagnostics($metrics["dockerInventory"] ?? array());
   $out["mountInspection"] = appdataCleanupPlusSanitizeMountInspection($metrics["mountInspection"] ?? array());
@@ -1711,6 +1730,27 @@ function resolveSnapshotCandidates($token, $candidateIds) {
 }
 
 function buildDashboardPayload() {
+  $store =& appdataCleanupPlusRuntimeStore();
+  $store["scanPathComparison"] = array("entries" => array(), "hitCount" => 0, "missCount" => 0,
+    "estimatedBytes" => 0, "capacityReached" => false);
+  try {
+    return appdataCleanupPlusBuildDashboardScan();
+  } finally {
+    unset($store["scanPathComparison"], $store["scanMountInspection"]);
+  }
+}
+
+function appdataCleanupPlusBuildProfiledScanRows($volumes, $containers, $dockerRunning, $settings, $includeHeavyStats, &$timing) {
+  $timing = array();
+  $rows = buildCandidateRows($volumes, $dockerRunning, $settings, $includeHeavyStats, $timing);
+  $started = microtime(true);
+  $rows = appdataCleanupPlusApplyMountEvidence($rows, $containers, $settings);
+  $timing["mountEvidenceMs"] = (microtime(true) - $started) * 1000;
+  $timing = array_map(function($value) { return (int)round($value); }, $timing);
+  return $rows;
+}
+
+function appdataCleanupPlusBuildDashboardScan() {
   $scanMetrics = appdataCleanupPlusCreateScanMetrics();
   $filesystemDiscoveryMeta = array();
   $composeMeta = array();
@@ -1782,8 +1822,7 @@ function buildDashboardPayload() {
     "afterCount" => count($availableVolumes)
   ));
 
-  $rows = buildCandidateRows($availableVolumes, $dockerRunning, $settings, false);
-  $rows = appdataCleanupPlusApplyMountEvidence($rows, $containers, $settings);
+  $rows = appdataCleanupPlusBuildProfiledScanRows($availableVolumes, $containers, $dockerRunning, $settings, false, $rowTiming);
   if ( $dockerInventoryUnverified ) {
     $rows = appdataCleanupPlusApplyDockerInventorySafetyToRows($rows);
   }
@@ -1795,7 +1834,7 @@ function buildDashboardPayload() {
     "rowCount" => count($rows),
     "dockerInventoryUnverified" => $dockerInventoryUnverified,
     "composeInventoryUncertain" => ! empty($composeMeta["uncertain"])
-  ));
+  ) + $rowTiming);
 
   $snapshot = writeAppdataCleanupPlusSnapshot(buildSnapshotCandidateMap($rows));
   appdataCleanupPlusMarkScanPhase($scanMetrics, "snapshot_write", array(
@@ -1822,8 +1861,7 @@ function buildDashboardPayload() {
 
   if ( ! $snapshot ) {
     error_log("Appdata Cleanup Plus could not persist a scan snapshot. Returning read-only dashboard payload.");
-    $rows = buildCandidateRows($availableVolumes, $dockerRunning, $settings, true);
-    $rows = appdataCleanupPlusApplyMountEvidence($rows, $containers, $settings);
+    $rows = appdataCleanupPlusBuildProfiledScanRows($availableVolumes, $containers, $dockerRunning, $settings, true, $rowTiming);
     if ( $dockerInventoryUnverified ) {
       $rows = appdataCleanupPlusApplyDockerInventorySafetyToRows($rows);
     }
@@ -1834,7 +1872,7 @@ function buildDashboardPayload() {
     $scanWarningMessage = acpJoinMessages(array($scanWarningMessage, "Scan results loaded, but actions are disabled because a secure snapshot could not be created right now."));
     appdataCleanupPlusMarkScanPhase($scanMetrics, "fallback_heavy_row_build", array(
       "rowCount" => count($rows)
-    ));
+    ) + $rowTiming);
   }
 
   $finalScanMetrics = appdataCleanupPlusFinalizeScanMetrics($scanMetrics);

@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "appdata.cleanup.plus">
 <!ENTITY author    "alexphillips-dev">
-<!ENTITY version "2026.12.07.03">
-<!ENTITY md5 "b77feb8a7625ffbe94c5276c76bbb3ed">
+<!ENTITY version "2026.12.07.04">
+<!ENTITY md5 "699a5f3d39efa118e6cc9076ec6a179d">
 <!ENTITY launch    "Settings/AppdataCleanupPlus">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github    "alexphillips-dev/Appdata-Cleanup-Plus">
@@ -13,6 +13,10 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" min="7.0.0" launch="&launch;" pluginURL="&pluginURL;" icon="appdata.cleanup.plus.png" support="https://forums.unraid.net/topic/197975-plugin-appdata-cleanup-plus/">
 
 <CHANGES>
+###2026.12.07.04
+- Speed up dashboard scans by reusing path comparisons while the scan runs. Cleanup still checks current ownership before acting.
+- Add browser request and dashboard rendering timings, detailed server row timings, and aggregate cache counters to sanitized diagnostics exports.
+
 ###2026.12.07.03
 - Run up to four Compose project checks concurrently to shorten the initial appdata scan while preserving ownership checks and timeouts.
 - Show the scan status as soon as the Settings page loads.
