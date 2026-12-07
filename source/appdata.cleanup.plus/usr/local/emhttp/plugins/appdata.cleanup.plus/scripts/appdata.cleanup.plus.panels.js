@@ -181,6 +181,7 @@
         '<span class="acp-simple-pill acp-quarantine-selected-summary">' + ACP.escapeHtml(selectedSummary) + "</span>"
       ),
       '<p class="acp-simple-modal-copyline">' + ACP.escapeHtml(ACP.tr("Restore moves folders back. Purge permanently deletes them. Quarantine normally does not free space.")) + "</p>",
+      summary.recoveryPending ? '<p class="acp-simple-modal-copyline" role="status">' + ACP.escapeHtml(ACP.tr("Quarantine recovery is incomplete. Refresh to continue scanning.")) + "</p>" : "",
       buildSimpleModalCard(
         ACP.t(strings, "quarantineActionsTitle", "Actions"),
         '<div class="acp-simple-modal-actions">' + bulkActions + "</div>" +
@@ -205,7 +206,7 @@
         var missing = entry.restoreStatus === "missing";
         var restoreBlocked = missing || entry.restoreStatus === "blocked";
         var restoreLabel = missing ? ACP.tr("Missing from storage") : (entry.restoreStatus === "conflict" ? ACP.tr("Restore destination conflict") : (restoreBlocked ? ACP.tr("Restore blocked") : ACP.tr("Ready to restore")));
-        var restoreHelp = missing ? ACP.tr("Check that quarantine storage is mounted and available, then refresh. The tracking record is retained.") : (entry.restoreStatus === "conflict" ? ACP.tr("The original location exists. Restore lets you skip it or choose another name without overwriting it.") : (restoreBlocked ? ACP.tr("The restore path is protected. Review the original location before restoring.") : ACP.tr("The original location is available. Safety checks run again when you restore.")));
+        var restoreHelp = missing ? ACP.tr("Check that quarantine storage is mounted and available, then refresh. The tracking record is retained.") : (entry.restoreStatus === "conflict" ? ACP.tr("The original location exists. Restore lets you skip it or choose another name without overwriting it.") : (restoreBlocked ? (entry.restoreLockReason || ACP.tr("The restore path is protected. Review the original location before restoring.")) : ACP.tr("The original location is available. Safety checks run again when you restore.")));
         html.push('<li class="acp-simple-list-item acp-quarantine-entry' + (isSelected ? ' is-selected' : "") + '" data-entry-id="' + ACP.escapeHtml(entryId) + '">');
         html.push('<div class="acp-simple-list-main">');
         html.push('<label class="acp-quarantine-entry-check acp-simple-list-check">');

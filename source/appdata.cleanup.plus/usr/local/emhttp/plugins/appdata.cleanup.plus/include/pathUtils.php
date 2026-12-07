@@ -112,7 +112,7 @@ function appdataCleanupPlusMountStatus($path, &$reasonCode=null) {
   return $status;
 }
 
-function appdataCleanupPlusInspectMountStatus($path, &$reasonCode=null) {
+function appdataCleanupPlusInspectMountStatus($path, &$reasonCode=null, $mountInfoPaths=null) {
   $reasonCode = "filesystem_metadata_failed";
   $path = appdataCleanupPlusCanonicalizePath($path);
   clearstatcache(true, $path);
@@ -126,7 +126,7 @@ function appdataCleanupPlusInspectMountStatus($path, &$reasonCode=null) {
     return $reasonCode;
   }
 
-  $mountInfoPaths = appdataCleanupPlusReadMountInfoPaths($reasonCode);
+  if ( $mountInfoPaths === null ) $mountInfoPaths = appdataCleanupPlusReadMountInfoPaths($reasonCode);
   if ( $mountInfoPaths === null ) return "unknown";
   if ( isset($mountInfoPaths[$path]) ) {
     $reasonCode = "mount";
@@ -255,6 +255,8 @@ function pathHasSymlinkSegment($path) {
 
 function inspectDirectoryTreeForUnsafeEntries($path, $options=array()) {
   $allowSymlinkEntries = ! empty($options["allowSymlinkEntries"]);
+  $protectQuarantine = ! empty($options["protectQuarantine"]);
+  $allowedMounts = array_fill_keys($options["allowedMounts"] ?? array(), true);
 
   if ( @is_link($path) ) {
     return buildSymlinkLockReason($path, "Folder");
@@ -264,8 +266,12 @@ function inspectDirectoryTreeForUnsafeEntries($path, $options=array()) {
     return "Path no longer exists.";
   }
 
-  $mountReason = appdataCleanupPlusMountSafetyReason($path);
-  if ( $mountReason !== "" ) return $mountReason;
+  $mountInfoPaths = isset($GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNT_POINTS"])
+    ? array() : appdataCleanupPlusReadMountInfoPaths();
+  if ( $mountInfoPaths === null ) return "Folder contents could not be inspected safely.";
+  $rootStatus = appdataCleanupPlusInspectMountStatus($path, $mountReasonCode, $mountInfoPaths);
+  if ( $rootStatus === "unknown" ) return "Folder contents could not be inspected safely.";
+  if ( $rootStatus === "mount" && empty($options["allowRootMount"]) ) return "Mount-point folders are locked for safety.";
 
   try {
     $iterator = new RecursiveIteratorIterator(
@@ -276,14 +282,23 @@ function inspectDirectoryTreeForUnsafeEntries($path, $options=array()) {
     foreach ( $iterator as $item ) {
       $itemPath = $item->getPathname();
 
-      if ( $item->isLink() && ! $allowSymlinkEntries ) {
-        return buildSymlinkLockReason($itemPath, "Folder entry");
+      if ( $protectQuarantine ) {
+        $name = $item->getFilename();
+        $rootMarkerAllowed = !empty($options["allowRootQuarantineMarker"]) && dirname($itemPath) === $path;
+        if ($name === ".appdata-cleanup-plus-quarantine" || ($name === ".appdata-cleanup-plus-entry.json" && !$rootMarkerAllowed)) {
+          return "Quarantine folders cannot be acted on here.";
+        }
+      }
+
+      if ( $item->isLink() ) {
+        if ( ! $allowSymlinkEntries ) return buildSymlinkLockReason($itemPath, "Folder entry");
+        continue;
       }
 
       if ( $item->isDir() ) {
-        $mountStatus = appdataCleanupPlusMountStatus($itemPath);
+        $mountStatus = appdataCleanupPlusInspectMountStatus($itemPath, $mountReasonCode, $mountInfoPaths);
         if ( $mountStatus === "unknown" ) return "Folder contents could not be inspected safely.";
-        if ( $mountStatus === "mount" ) return "Folders containing nested mount points are locked for safety.";
+        if ( $mountStatus === "mount" && !isset($allowedMounts[$itemPath]) ) return "Folders containing nested mount points are locked for safety.";
       }
 
       if ( ! $item->isDir() && ! $item->isFile() ) {

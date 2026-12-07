@@ -9,13 +9,32 @@ if (($argv[1] ?? '') === '--zfs-fixture') {
   $state = json_decode(file_get_contents($real . '/zfs.json'), true);
   if ($args === array('list', '-H', '-o', 'name,mountpoint', '-t', 'filesystem')) {
     if (!empty($state['fail'])) exit(1);
+    if (!empty($state['malformed'])) echo "incomplete inventory\n";
     foreach ($state['map'] as $mount => $name) echo $name . "\t" . $mount . "\n";
     exit(0);
   }
+  if (($args[0] ?? '') === 'list' && in_array('name,type,mountpoint,guid,mounted', $args, true)) {
+    if (!empty($state['failScope'])) exit(1);
+    $target = end($args);
+    foreach ($state['map'] as $mount => $name) {
+      if ($name !== $target && strpos($name, $target . '/') !== 0) continue;
+      $guid = $state['guids'][$name] ?? sprintf('%u', crc32($name));
+      echo "$name\tfilesystem\t$mount\t$guid\tyes\n";
+    }
+    foreach ($state['snapshots'] ?? array() as $name => $guid) {
+      if (strpos($name, $target . '@') !== 0 && strpos($name, $target . '/') !== 0) continue;
+      echo "$name\tsnapshot\t-\t$guid\t-\n";
+    }
+    exit(0);
+  }
   if (($args[0] ?? '') !== 'destroy') exit(2);
-  if (in_array('-nvp', $args, true)) exit(0);
-  if (count($args) !== 2) exit(2);
-  file_put_contents($real . '/destroy.log', $args[1] . "\n", FILE_APPEND);
+  if (in_array('-nvp', $args, true)) {
+    if (!empty($state['recursive'])) { echo "filesystem has children or snapshots\n"; exit(1); }
+    exit(0);
+  }
+  if (in_array('-nrvp', $args, true)) exit(0);
+  if (count($args) !== 2 && $args[1] !== '-r') exit(2);
+  file_put_contents($real . '/destroy.log', end($args) . "\n", FILE_APPEND);
   if (!empty($state['afterFirst'])) {
     $state['map'] = $state['afterFirst'];
     unset($state['afterFirst']);
@@ -111,23 +130,55 @@ try {
   $map = array($root . '/source/warm'=>'pool/warm', $root . '/source/db'=>'pool/db');
   $writeMap($map, array('afterFirst'=>array($root . '/source/warm'=>'pool/warm', $root . '/elsewhere/db'=>'pool/db', $root . '/source/db'=>'replacement/db')));
   appdataCleanupPlusGetZfsDatasetMountMap(true);
-  $result = executeCandidateOperation(array(
-    array('path'=>$root . '/source/warm', 'realPath'=>realpath($root . '/source/warm'), 'datasetName'=>'pool/warm'),
-    array('path'=>$root . '/source/db', 'realPath'=>realpath($root . '/source/db'), 'datasetName'=>'pool/db')
-  ), $settings, 'delete');
+  $batch = array(
+    array('id'=>'warm', 'path'=>$root . '/source/warm', 'realPath'=>realpath($root . '/source/warm'), 'datasetName'=>'pool/warm'),
+    array('id'=>'db', 'path'=>$root . '/source/db', 'realPath'=>realpath($root . '/source/db'), 'datasetName'=>'pool/db')
+  );
+  $review = executeCandidateOperation($batch, $settings, 'preview_delete');
+  $result = executeCandidateOperation($batch, $settings, 'delete', array('zfsReviewScopes'=>$review['zfsReviewScopes']));
   discoveryCheck(($result['results'][0]['status'] ?? '') === 'deleted', 'Unchanged first batch identity must dispatch: ' . json_encode($result));
   discoveryCheck(($result['results'][1]['status'] ?? '') !== 'deleted', 'AUD-02: stale second identity must not dispatch.');
   discoveryCheck(strpos($result['results'][1]['message'] ?? '', 'ZFS dataset mapping changed since the last scan.') !== false, 'Actual stale deletion targets retain the distinct rescan warning.');
   discoveryCheck(trim(file_get_contents($root . '/destroy.log')) === 'pool/warm', 'Only the freshly authorized dataset may reach the fake CLI.');
   $writeMap($map);
-  discoveryCheck(appdataCleanupPlusDestroyZfsDataset('pool/db', false, $settings, $root . '/source/db', $root . '/source/db')['ok'], 'An unchanged fresh identity must still dispatch.');
+  $dbScope = $review['zfsReviewScopes']['db'];
+  discoveryCheck(appdataCleanupPlusDestroyZfsDataset('pool/db', false, $settings, $root . '/source/db', $root . '/source/db', $dbScope)['ok'], 'An unchanged fresh identity must still dispatch.');
   $before = file_get_contents($root . '/destroy.log');
   DockerClient::$records = array(array('Id'=>'new-owner', 'Names'=>array('/new-owner'), 'Mounts'=>array(array('Type'=>'bind', 'Source'=>$root . '/source/db', 'Destination'=>'/config'))));
-  discoveryCheck(!appdataCleanupPlusDestroyZfsDataset('pool/db', false, $settings, $root . '/source/db', $root . '/source/db')['ok'] && file_get_contents($root . '/destroy.log') === $before, 'A new specific owner blocks the final boundary even with unchanged dataset identity.');
+  discoveryCheck(!appdataCleanupPlusDestroyZfsDataset('pool/db', false, $settings, $root . '/source/db', $root . '/source/db', $dbScope)['ok'] && file_get_contents($root . '/destroy.log') === $before, 'A new specific owner blocks the final boundary even with unchanged dataset identity.');
   DockerClient::$records = array();
   discoveryCheck(!appdataCleanupPlusDestroyZfsDataset('pool/db', false, $settings)['ok'], 'A name alone never authorizes destruction.');
   $writeMap($map, array('fail'=>true));
-  discoveryCheck(!appdataCleanupPlusDestroyZfsDataset('pool/db', false, $settings, $root . '/source/db', $root . '/source/db')['ok'], 'Failed final inventory must block.');
+  discoveryCheck(!appdataCleanupPlusDestroyZfsDataset('pool/db', false, $settings, $root . '/source/db', $root . '/source/db', $dbScope)['ok'], 'Failed final inventory must block.');
+  foreach (array('fail', 'malformed') as $failure) {
+    $writeMap($map, array($failure=>true));
+    foreach (array('/mnt/user/appdata/db', '/mnt/user0/appdata/db') as $sharePath) {
+      $unknown = appdataCleanupPlusResolveStorageForPath($sharePath, $settings, true);
+      discoveryCheck($unknown['kind'] === 'zfs_unavailable' && $unknown['lockReason'] !== '', 'Failed or malformed ZFS inventory must lock unmapped user-share paths.');
+    }
+    discoveryCheck(appdataCleanupPlusResolveStorageForPath($root . '/source/db', $settings, true)['kind'] === 'filesystem', 'An ordinary physical path retains filesystem classification.');
+  }
+
+  mkdir($root . '/source/db/new-child');
+  $recursiveMap = $map + array($root . '/source/db/new-child'=>'pool/db/new-child');
+  $snapshots = array();
+  for ($i = 1; $i <= 5; $i++) $snapshots['pool/db@save-' . $i] = (string)$i;
+  $writeMap($recursiveMap, array('recursive'=>true, 'snapshots'=>$snapshots));
+  appdataCleanupPlusResolveStorageForPath($root . '/source/db', $settings, true);
+  $recursiveReview = executeCandidateOperation(array($batch[1]), $settings, 'preview_delete');
+  discoveryCheck($recursiveReview['results'][0]['zfsChildDatasetCount'] === 1 && $recursiveReview['results'][0]['zfsSnapshotCount'] === 5, 'The review must count the full recursive scope.');
+  $result = executeCandidateOperation(array($batch[1]), $settings, 'delete', array('zfsReviewScopes'=>$review['zfsReviewScopes']));
+  discoveryCheck($result['results'][0]['status'] === 'error' && file_get_contents($root . '/destroy.log') === $before, 'A standard review cannot authorize a newly recursive delete.');
+  $snapshots['pool/db@save-5'] = '999';
+  $writeMap($recursiveMap, array('recursive'=>true, 'snapshots'=>$snapshots));
+  $result = executeCandidateOperation(array($batch[1]), $settings, 'delete', array('zfsReviewScopes'=>$recursiveReview['zfsReviewScopes']));
+  discoveryCheck($result['results'][0]['status'] === 'error' && file_get_contents($root . '/destroy.log') === $before, 'A same-name replacement beyond the visible snapshot preview must require a fresh review.');
+  $writeMap($recursiveMap, array('recursive'=>true, 'failScope'=>true));
+  discoveryCheck(executeCandidateOperation(array($batch[1]), $settings, 'preview_delete')['results'][0]['status'] === 'error', 'An unreadable scope must never publish a successful review.');
+  $writeMap($recursiveMap, array('recursive'=>true, 'snapshots'=>$snapshots));
+  $freshReview = executeCandidateOperation(array($batch[1]), $settings, 'preview_delete');
+  $result = executeCandidateOperation(array($batch[1]), $settings, 'delete', array('zfsReviewScopes'=>$freshReview['zfsReviewScopes']));
+  discoveryCheck($result['results'][0]['status'] === 'deleted' && file_get_contents($root . '/destroy.log') === $before . "pool/db\n", 'A freshly reviewed recursive scope may reach the recording CLI.');
   $writeMap(array());
 
   // AUD-03: omitted valid layouts must block every operation, with a supported
@@ -156,6 +207,24 @@ try {
   file_put_contents($root . '/source/compose.yml', "services:\n  app:\n    volumes:\n      - ./db:/config\n");
   $protected = appdataCleanupPlusComposeReferencedPaths($settings, $meta);
   discoveryCheck(!$meta['uncertain'] && in_array($root . '/source/db', $protected, true), 'Supported relative block binds remain verified and protective.');
+  file_put_contents($root . '/source/compose.yml', "services:\n  app:\n    volumes:\n      - " . '${DATA_ROOT}/db:/config' . "\n");
+  foreach (array($root . '/source # runner comment', '"' . $root . '/source" # quoted comment') as $value) {
+    file_put_contents($root . '/source/.env', 'DATA_ROOT=' . $value . "\nLITERAL=value#tag\n");
+    $protected = appdataCleanupPlusComposeReferencedPaths($settings, $meta);
+    discoveryCheck(!$meta['uncertain'] && in_array($root . '/source/db', $protected, true), 'A valid inline comment must preserve the exact Compose bind.');
+    discoveryCheck(appdataCleanupPlusCurrentOwnershipLockReason($root . '/source/db', $settings) !== '', 'The detected Compose bind must block current cleanup.');
+    $env = array();
+    discoveryCheck(appdataCleanupPlusParseEnvFileIntoMap($root . '/source/.env', $env) && $env['LITERAL'] === 'value#tag', 'An attached hash is literal.');
+  }
+  file_put_contents($root . '/source/.env', "DATA_ROOT='unclosed\n");
+  appdataCleanupPlusComposeReferencedPaths($settings, $meta);
+  discoveryCheck($meta['uncertain'], 'An unsupported dotenv value must retain uncertainty.');
+  file_put_contents($root . '/source/.env', 'DATA_ROOT="' . $root . '/source # literal"' . "\n");
+  appdataCleanupPlusComposeReferencedPaths($settings, $meta);
+  discoveryCheck($meta['uncertain'], 'A literal space-prefixed hash introduced by interpolation cannot be mistaken for a YAML comment.');
+  unlink($root . '/source/.env');
+  file_put_contents($root . '/source/compose.yml', "services:\n  app:\n    volumes:\n      - " . $root . "/elsewhere/db:/config\n");
+  discoveryCheck(appdataCleanupPlusCurrentOwnershipLockReason($root . '/elsewhere/db', $settings) !== '', 'A supported bind outside scan roots still protects a template-nominated candidate.');
   $uncertain = false;
   appdataCleanupPlusComposeBindHosts("# volumes: [example]\n# \"source\": ./db\nservices:\n  app:\n    environment:\n      TEXT: 'volumes: [./db:/config] source: *literal example \"source\": ./db'\n", $uncertain, $root . '/source');
   discoveryCheck(!$uncertain, 'Comments and quoted environment strings must not become structural uncertainty.');

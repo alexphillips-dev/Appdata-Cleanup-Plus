@@ -54,35 +54,26 @@ if ( empty($args) ) {
 }
 
 if ( $args[0] === "list" ) {
-  if (in_array("name,type,mountpoint", $args, true)) {
+  if (in_array("name,type,mountpoint,guid,mounted", $args, true)) {
     $inventoryFile = getenv("APPDATA_CLEANUP_PLUS_TEST_ZFS_INVENTORY_FILE");
     if ($inventoryFile) {
       $inventory = json_decode(file_get_contents($inventoryFile), true);
       if (!is_array($inventory)) exit(1);
-      foreach ($inventory as $line) echo $line . PHP_EOL;
+      foreach ($inventory as $line) {
+        $parts = explode("\t", $line);
+        if (count($parts) === 3) $line .= "\t" . sprintf("%u", crc32($parts[0])) . "\t" . (substr($parts[2], 0, 1) === "/" ? "yes" : "no");
+        echo $line . PHP_EOL;
+      }
       exit(0);
     }
     $name = $args[count($args) - 1];
     $mount = zfsFixtureDeletePath($datasetRoot, basename($name));
-    echo $name . "\tfilesystem\t" . $mount . PHP_EOL;
-    if (basename($name) === "Sonarr") echo $name . "/library\tfilesystem\t" . $mount . "/library" . PHP_EOL;
-    exit(0);
-  }
-  if ( in_array("-r", $args, true) && in_array("filesystem,snapshot", $args, true) ) {
-    $datasetName = trim((string)$args[count($args) - 1]);
-    $childName = basename($datasetName);
-    $mode = isset($datasets[$childName]) ? $datasets[$childName] : "";
-
-    if ( $mode === "" ) {
-      fwrite(STDERR, "unknown dataset\n");
-      exit(1);
-    }
-
-    echo $datasetName . PHP_EOL;
-    if ( $mode === "recursive" ) {
-      echo $datasetName . "@keep" . PHP_EOL;
-      echo $datasetName . "/library" . PHP_EOL;
-      echo $datasetName . "/library@keep" . PHP_EOL;
+    echo $name . "\tfilesystem\t" . $mount . "\t" . sprintf("%u", crc32($name)) . "\tyes\n";
+    if (basename($name) === "Sonarr") {
+      foreach (array($name . "@keep", $name . "/library@keep") as $snapshot) {
+        echo $snapshot . "\tsnapshot\t-\t" . sprintf("%u", crc32($snapshot)) . "\t-\n";
+      }
+      echo $name . "/library\tfilesystem\t" . $mount . "/library\t" . sprintf("%u", crc32($name . "/library")) . "\tyes\n";
     }
     exit(0);
   }

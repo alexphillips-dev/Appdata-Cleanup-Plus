@@ -372,39 +372,46 @@ function appdataCleanupPlusComposeProjectsDir() {
 }
 
 function appdataCleanupPlusParseEnvFileIntoMap($path, &$env) {
-  if ( ! file_exists($path) ) return true;
+  if ( ! file_exists($path) && ! is_link($path) ) return true;
   if ( ! is_file($path) || ! is_readable($path) ) return false;
 
-  $lines = @file($path, FILE_IGNORE_NEW_LINES);
-  if ( ! is_array($lines) ) {
-    return false;
-  }
+  $contents = @file_get_contents($path, false, null, 0, 1048577);
+  if ( ! is_string($contents) || strlen($contents) > 1048576 ) return false;
+  $complete = true;
 
-  foreach ( $lines as $line ) {
-    $line = trim((string)$line);
-    if ( $line === "" || strpos($line, "#") === 0 ) {
+  foreach ( preg_split('/\r\n|\r|\n/', $contents) as $line ) {
+    if ( trim($line) === "" || strpos(ltrim($line), "#") === 0 ) continue;
+    if ( ! preg_match('/^[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*[=:](.*)$/D', $line, $entry) ) {
+      $complete = false;
       continue;
     }
 
-    $line = preg_replace('/^export[ \t]+/', "", $line);
-    $equals = strpos($line, "=");
-    if ( $equals === false ) {
-      continue;
+    $key = $entry[1];
+    $rawValue = ltrim($entry[2], " \t");
+    if ( $rawValue !== "" && ($rawValue[0] === '"' || $rawValue[0] === "'") ) {
+      if ( ! preg_match('/^(["\x27])(.*?)\1[ \t]*(?:#.*)?$/D', $rawValue, $quoted) ||
+           strpos($quoted[2], "\\") !== false ||
+           ($quoted[1] === "'" && strpos($quoted[2], '$') !== false) ) {
+        // Escaped/multiline values and literal dollars cannot be safely
+        // substituted by the line-oriented Compose scanner.
+        unset($env[$key]);
+        $complete = false;
+        continue;
+      }
+      $value = $quoted[2];
+      // Substitution occurs before the line parser. A literal comment marker
+      // preceded by space could otherwise turn an interpolated bind into a
+      // different path when the parser interprets it as a YAML comment.
+      if ( preg_match('/[ \t]#/', $value) ) $complete = false;
+    } else {
+      // Keep a literal '#' unless horizontal whitespace starts a comment.
+      $value = trim(preg_replace('/[ \t]+#.*$/D', "", $entry[2]));
     }
 
-    $key = trim(substr($line, 0, $equals));
-    $value = trim(substr($line, $equals + 1));
-
-    if ( strlen($value) >= 2 && ($value[0] === '"' || $value[0] === "'") && substr($value, -1) === $value[0] ) {
-      $value = substr($value, 1, -1);
-    }
-
-    if ( preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $key) && ! isset($env[$key]) ) {
-      $env[$key] = $value;
-    }
+    $env[$key] = $value;
   }
 
-  return true;
+  return $complete;
 }
 
 function appdataCleanupPlusExpandComposeEnv($text, $env) {
@@ -571,6 +578,7 @@ function appdataCleanupPlusComposeReferencedPaths($settings=null, &$meta=null) {
   );
 
   if ( ! is_dir($projectsDir) || $pattern === "" ) {
+    $meta["uncertain"] = (file_exists($projectsDir) || is_link($projectsDir)) && !is_dir($projectsDir);
     return array();
   }
   if ( ! is_readable($projectsDir) ) {
@@ -578,29 +586,34 @@ function appdataCleanupPlusComposeReferencedPaths($settings=null, &$meta=null) {
     return array();
   }
 
-  foreach ( (array)glob($projectsDir . "/*", GLOB_ONLYDIR) as $projectDir ) {
+  $projectDirs = glob($projectsDir . "/*", GLOB_ONLYDIR);
+  if ( $projectDirs === false ) {
+    $meta["uncertain"] = true;
+    return array();
+  }
+  foreach ( $projectDirs as $projectDir ) {
     $projectCount++;
     $fileInfo = appdataCleanupPlusComposeFileListForProject($projectDir);
     if ( ! empty($fileInfo["uncertain"]) ) $uncertain = true;
     $baseDir = isset($fileInfo["baseDir"]) ? (string)$fileInfo["baseDir"] : $projectDir;
     $env = array();
 
-    if ( ! appdataCleanupPlusParseEnvFileIntoMap($baseDir . "/.env", $env) ) {
+    if ( $projectDir !== $baseDir && ! appdataCleanupPlusParseEnvFileIntoMap($projectDir . "/.env", $env) ) {
       $uncertain = true;
     }
 
-    if ( ! appdataCleanupPlusParseEnvFileIntoMap($projectDir . "/.env", $env) ) {
+    if ( ! appdataCleanupPlusParseEnvFileIntoMap($baseDir . "/.env", $env) ) {
       $uncertain = true;
     }
 
     foreach ( isset($fileInfo["files"]) ? (array)$fileInfo["files"] : array() as $composeFile ) {
       if ( ! is_file($composeFile) ) {
-        if ( $composeFile === $fileInfo["requiredFile"] ) $uncertain = true;
+        if ( $composeFile === $fileInfo["requiredFile"] || file_exists($composeFile) || is_link($composeFile) ) $uncertain = true;
         continue;
       }
 
-      $contents = @file_get_contents($composeFile);
-      if ( ! is_string($contents) ) {
+      $contents = @file_get_contents($composeFile, false, null, 0, 2097153);
+      if ( ! is_string($contents) || strlen($contents) > 2097152 ) {
         $uncertain = true;
         continue;
       }
@@ -608,11 +621,9 @@ function appdataCleanupPlusComposeReferencedPaths($settings=null, &$meta=null) {
       $fileCount++;
       $contents = appdataCleanupPlusExpandComposeEnv($contents, $env);
       foreach ( appdataCleanupPlusComposeBindHosts($contents, $uncertain, $baseDir) as $host ) {
-        foreach ( $sourceRoots as $sourceRoot ) {
-          if ( ! appdataCleanupPlusPathsOverlap($sourceRoot, $host) ) continue;
-          // Retain whole-root references and the complete path, including spaces.
-          foreach ( appdataCleanupPlusPathComparisonVariants($host) as $variant ) $protected[$variant] = true;
-        }
+        // Stale templates can nominate folders outside discovery roots.
+        // Retain the exact supported bind for action-time ownership there too.
+        foreach ( appdataCleanupPlusPathComparisonVariants($host) as $variant ) $protected[$variant] = true;
       }
 
       if (

@@ -31,11 +31,16 @@ if ! git merge --ff-only "${DEV_REF}"; then
 fi
 
 if git merge-base --is-ancestor "${MAIN_REF}" "${DEV_BRANCH}"; then
-    echo "Dev already includes main. Nothing to sync."
-    exit 0
-fi
-
-if ! git merge --ff-only "${MAIN_REF}"; then
+    if grep -Fq '<!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/dev/plugins/&name;.plg">' "${PLG_FILE}"; then
+        echo "Dev already includes main with dev-channel metadata."
+        exit 0
+    fi
+    if [ "$(git rev-parse HEAD)" != "$(git rev-parse "${MAIN_REF}")" ]; then
+        echo "ERROR: Dev contains main with unexpected channel metadata. Review the branch before continuing." >&2
+        exit 1
+    fi
+    echo "Resuming dev-channel metadata after the fast-forward."
+elif ! git merge --ff-only "${MAIN_REF}"; then
     echo "ERROR: Dev cannot be fast-forwarded to main; refusing to create a merge commit." >&2
     echo "Reconcile the branch histories explicitly, then rerun this script." >&2
     exit 1
@@ -55,7 +60,7 @@ fi
 APPDATA_CLEANUP_PLUS_VERSION_OVERRIDE="${VERSION}" \
     bash "${PKG_BUILD_SCRIPT}" --branch "${DEV_BRANCH}" --replace-current
 
-git add archive plugins/appdata.cleanup.plus.plg appdata.cleanup.plus.xml
+git add "archive/appdata.cleanup.plus-${VERSION}-x86_64-1.txz" plugins/appdata.cleanup.plus.plg appdata.cleanup.plus.xml
 
 if git diff --cached --quiet; then
     echo "Dev already contains the main release metadata. Nothing to commit."

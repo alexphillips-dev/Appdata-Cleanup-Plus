@@ -2056,11 +2056,13 @@ function handleSaveSafetySettings() {
   }
 
   $nextSettings = getAppdataCleanupPlusSafetySettings();
+  $quarantine = null;
 
   if ( isset($_POST["defaultQuarantinePurgeDays"]) || (int)$currentSettings["defaultQuarantinePurgeDays"] !== (int)$nextSettings["defaultQuarantinePurgeDays"] ) {
     $synchronized = syncTrackedQuarantineEntriesToDefaultPurgeSchedule($nextSettings, $currentSettings);
+    $quarantine = buildQuarantineManagerPayload(true, false);
     if (empty($synchronized["ok"])) {
-      jsonResponse(array("ok" => false, "settings" => $nextSettings,
+      jsonResponse(array("ok" => false, "settings" => $nextSettings, "quarantine" => $quarantine,
         "message" => "Safety settings were saved, but quarantine purge schedules could not be synchronized. Existing timers may still be active."), 500);
     }
   }
@@ -2068,6 +2070,7 @@ function handleSaveSafetySettings() {
   jsonResponse(array(
     "ok" => true,
     "settings" => $nextSettings,
+    "quarantine" => $quarantine,
     "appdataSourceInfo" => buildAppdataCleanupPlusSourceInfo($nextSettings)
   ));
 }
@@ -2133,6 +2136,24 @@ function handleUpdateCandidateState() {
   ));
 }
 
+function appdataCleanupPlusSignZfsReview($snapshot, $candidateIds, $payload) {
+  $key = $snapshot["zfsReviewKey"] ?? "";
+  if (!is_string($key) || !preg_match('/^[0-9a-f]{64}$/D', $key)) return "";
+  sort($candidateIds, SORT_STRING);
+  return hash_hmac("sha256", appdataCleanupPlusJsonEncode(array($snapshot["token"], $candidateIds, $payload)), $key);
+}
+
+function appdataCleanupPlusReadZfsReview($snapshot, $candidateIds, $review) {
+  if (strlen($review) > 240000) return null;
+  $parts = explode(".", $review, 2);
+  if (count($parts) !== 2) return null;
+  list($payload, $signature) = $parts;
+  $expected = appdataCleanupPlusSignZfsReview($snapshot, $candidateIds, $payload);
+  if ($expected === "" || !hash_equals($expected, $signature)) return null;
+  $decoded = json_decode(base64_decode($payload, true) ?: "", true);
+  return is_array($decoded) ? $decoded : null;
+}
+
 function handleExecuteCandidateAction() {
   $token = getRequestedToken();
   $candidateIds = parseCandidateIds(getPostedString("candidateIds"));
@@ -2157,6 +2178,15 @@ function handleExecuteCandidateAction() {
     ), 400);
   }
 
+  $review = getPostedString("zfsReview");
+  $reviewedScopes = array();
+  if ( $operation === "delete" && $review !== "" ) {
+    $reviewedScopes = appdataCleanupPlusReadZfsReview($resolvedCandidates["snapshot"], $candidateIds, $review);
+    if ($reviewedScopes === null) jsonResponse(array(
+      "ok" => false, "message" => "The ZFS delete scope changed or the review expired. Review the deletion again."
+    ), 409);
+  }
+
   if ( $trackProgress ) {
     if ( $progressId === "" ) $progressId = "op-" . bin2hex(random_bytes(16));
     if ( ! appdataCleanupPlusInitializeOperationProgress($progressId, $baseOperation, count($candidateIds)) ) {
@@ -2165,8 +2195,19 @@ function handleExecuteCandidateAction() {
   }
 
   $execution = executeCandidateOperation($resolvedCandidates["candidates"], $settings, $operation, array(
-    "operationProgressId" => $trackProgress ? $progressId : ""
+    "operationProgressId" => $trackProgress ? $progressId : "",
+    "zfsReviewScopes" => $reviewedScopes
   ));
+
+  $zfsReview = "";
+  if ( $execution["preview"] && $execution["zfsReviewScopes"] ) {
+    $payload = base64_encode(appdataCleanupPlusJsonEncode($execution["zfsReviewScopes"]));
+    $signature = appdataCleanupPlusSignZfsReview($resolvedCandidates["snapshot"], $candidateIds, $payload);
+    if ($signature === "") jsonResponse(array(
+      "ok" => false, "message" => "This scan expired or is no longer valid. Rescan and try again."
+    ), 409);
+    $zfsReview = $payload . "." . $signature;
+  }
 
   if ( ! $execution["preview"] ) {
     appendAppdataCleanupPlusAuditEntry(array(
@@ -2188,6 +2229,7 @@ function handleExecuteCandidateAction() {
     "operationProgressId" => $trackProgress ? $progressId : "",
     "operation" => $execution["operation"],
     "preview" => $execution["preview"],
+    "zfsReview" => $zfsReview,
     "results" => $execution["results"],
     "summary" => $execution["summary"]
   ));

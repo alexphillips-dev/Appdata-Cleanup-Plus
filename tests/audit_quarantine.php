@@ -94,6 +94,26 @@ try {
   $payload = json_decode($response[1], true);
   aqCheck(is_array($payload) && !$payload["ok"] && file_get_contents(appdataCleanupPlusSafetySettingsFile()) === $beforeInvalidMapping, "The actual settings handler must reject an expanding mapping graph before writing state.");
   setAppdataCleanupPlusSafetySettings($settings);
+  $outerCandidate = $root . "/source/outer";
+  $innerSource = $outerCandidate . "/nested-source";
+  mkdir($innerSource . "/kept", 0755, true);
+  file_put_contents($innerSource . "/kept/canary", "recoverable data");
+  $nestedSettings = array_merge($settings, array("manualAppdataSources" => array($root . "/source", $innerSource), "enablePermanentDelete" => true));
+  $nestedMove = quarantineCandidatePath(array(), $innerSource . "/kept", $nestedSettings);
+  aqCheck($nestedMove["ok"], "An ordinary folder under the inner source remains quarantinable.");
+  foreach (array("preview_delete", "delete", "preview_quarantine", "quarantine") as $operation) {
+    $result = executeCandidateOperation(array(array("path" => $outerCandidate)), $nestedSettings, $operation);
+    aqCheck($result["results"][0]["status"] === "blocked" && is_file($nestedMove["destination"] . "/canary"), "Cleanup must protect an ancestor of a nested quarantine root.");
+  }
+  $ordinary = $root . "/source/mount-parent";
+  mkdir($ordinary . "/mount", 0755, true);
+  $GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNT_POINTS"] = array($ordinary . "/mount" => true);
+  foreach (array("preview_delete", "preview_quarantine", "quarantine") as $operation) {
+    $result = executeCandidateOperation(array(array("path" => $ordinary)), $nestedSettings, $operation);
+    aqCheck($result["results"][0]["status"] !== "ready" && is_dir($ordinary . "/mount"), "A nested mount must block preview and quarantine without moving the source.");
+  }
+  $GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNT_POINTS"] = array();
+  aqCheck(executeCandidateOperation(array(array("path" => $ordinary)), $nestedSettings, "preview_delete")["results"][0]["status"] === "ready", "An ordinary directory still passes dry-run eligibility.");
   $entry = aqEntry($root, "valid");
   $bad = $entry; $bad["destination"] = $root . "/unrelated";
   mkdir($bad["destination"]); file_put_contents($bad["destination"] . "/canary", "keep");
@@ -126,6 +146,12 @@ try {
   $GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNT_POINTS"] = array();
   rmdir($nested);
   aqCheck(purgeTrackedQuarantineEntry($entry)["status"] === "purged" && !is_dir($entry["destination"]), "Verified ordinary purge must still succeed.");
+  $oldParent = aqEntry($root, "old-parent-with-quarantine");
+  $embeddedQuarantine = $oldParent["destination"] . "/child/.appdata-cleanup-plus-quarantine";
+  mkdir($embeddedQuarantine, 0755, true);
+  file_put_contents($embeddedQuarantine . "/canary", "previously quarantined data");
+  aqCheck(purgeTrackedQuarantineEntry($oldParent)["status"] === "error" && is_file($embeddedQuarantine . "/canary"),
+    "A legacy parent already in quarantine must never purge embedded quarantine data.");
   $replacement = aqEntry($root, "replacement");
   rename($replacement["destination"], $replacement["destination"] . "-old");
   mkdir($replacement["destination"]); file_put_contents($replacement["destination"] . "/replacement-canary", "keep-replacement");
@@ -146,8 +172,24 @@ try {
   $legacyRows = array_values(array_filter(getActiveAppdataCleanupPlusQuarantineEntries(false, true), function($row) { return $row["id"] === "legacy"; }));
   aqCheck(count($legacyRows) === 1 && $legacyRows[0]["restoreStatus"] === "ready", "Legacy unmarked entries must remain visible and restorable when their original path is safe.");
 
+  $restorable = aqEntry($root, "restore-outside-mnt", array("markerRequired" => true));
+  $wrongRestore = $restorable;
+  $wrongRestore["id"] = "restore-unrelated";
+  $wrongRestore["destination"] = $root . "/unrelated";
+  registerAppdataCleanupPlusQuarantineRecord($wrongRestore);
+  aqCheck(restoreTrackedQuarantineEntry($wrongRestore)["status"] === "blocked" && is_file($root . "/unrelated/canary"), "Restore must refuse a directory outside its recorded quarantine root.");
+  deleteAppdataCleanupPlusQuarantineEntryMarker($restorable["destination"]);
+  aqCheck(restoreTrackedQuarantineEntry($restorable)["status"] === "blocked" && is_file($restorable["destination"] . "/keep.txt"), "An entry requiring provenance cannot restore a markerless replacement.");
+  writeAppdataCleanupPlusQuarantineEntryMarker($restorable);
+  $restore = restoreTrackedQuarantineEntry($restorable);
+  aqCheck($restore["status"] === "restored" && is_file($restorable["sourcePath"] . "/keep.txt"), "A verified configured source outside /mnt must round-trip.");
+  $legacyRestore = aqEntry($root, "bounded-legacy-restore");
+  deleteAppdataCleanupPlusQuarantineEntryMarker($legacyRestore["destination"]);
+  aqCheck(restoreTrackedQuarantineEntry($legacyRestore)["status"] === "restored" && is_file($legacyRestore["sourcePath"] . "/keep.txt"),
+    "Only the expected on-disk layout is needed for a legacy unmarked restore.");
+
   // AUD-05: deterministic real-process interleavings at the actual size command.
-  file_put_contents($root . "/bin/du", <<<'SH'
+  $duScript = <<<'SH'
 #!/bin/sh
 if [ -n "$ACP_QUARANTINE_DELAY_DU" ] && [ ! -f "$ACP_QUARANTINE_DELAY_DU/du-go" ]; then
   touch "$ACP_QUARANTINE_DELAY_DU/du-ready"
@@ -156,7 +198,8 @@ if [ -n "$ACP_QUARANTINE_DELAY_DU" ] && [ ! -f "$ACP_QUARANTINE_DELAY_DU/du-go" 
 fi
 exec /usr/bin/du "$@"
 SH
-  );
+  ;
+  file_put_contents($root . "/bin/du", str_replace("\r\n", "\n", $duScript));
   chmod($root . "/bin/du", 0700); putenv("PATH=" . $root . "/bin:" . $originalPath);
   $entry = aqEntry($root, "race");
   aqCheck(acquireAppdataCleanupPlusRuntimeLock("cleanup-operation"), "Mutating request must own cleanup lock.");
@@ -180,12 +223,51 @@ SH
   $recovery = aqEntry($root, "recovery", array("purgeAt" => date("c", time() - 86400)));
   updateTrackedQuarantinePurgeSchedule(array($recovery), "clear");
   removeAppdataCleanupPlusQuarantineRecord("recovery");
+  buildDashboardQuarantineSummaryPayload();
+  aqCheck(!isset(getAppdataCleanupPlusQuarantineRegistry()["recovery"]), "Dashboard summaries must leave recovery traversal to the manager.");
   $recovered = recoverMissingAppdataCleanupPlusQuarantineRecords();
   aqCheck($recovered["recovery"]["purgeAt"] === "" && $recovered["recovery"]["recoveryOrigin"] === "marker", "AUD-06: stale cancelled marker timer must recover paused.");
   $recoveredAgain = recoverMissingAppdataCleanupPlusQuarantineRecords();
   aqCheck($recoveredAgain["recovery"]["purgeAt"] === "", "Repeated recovery must preserve paused consent.");
   syncTrackedQuarantineEntriesToDefaultPurgeSchedule(array_merge($settings, array("defaultQuarantinePurgeDays" => 2)), $settings);
   aqCheck(getAppdataCleanupPlusQuarantineRegistry()["recovery"]["purgeAt"] === "", "A global default cannot silently arm recovered data.");
+  $clearedEntry = aqEntry($root, "explicit-opt-out", array("quarantinedAt" => date("c", time() - 15 * 86400)));
+  $legacyEmpty = aqEntry($root, "legacy-empty", array("purgeAt" => ""));
+  mutateAppdataCleanupPlusQuarantineRegistry(function($registry) {
+    unset($registry["legacy-empty"]["purgeScheduleSource"]);
+    return $registry;
+  });
+  aqCheck(updateTrackedQuarantinePurgeSchedule(array($clearedEntry), "clear")["summary"]["cleared"] === 1, "An explicit purge opt-out must commit.");
+  $followsDefault = aqEntry($root, "follows-default", array("purgeAt" => "", "purgeScheduleSource" => "default"));
+  $response = aqFinish(aqStart(array(PHP_BINARY, __DIR__ . "/audit_quarantine_worker.php", $root, "settings", "7")));
+  $payload = json_decode($response[1], true);
+  $timers = array_column($payload["quarantine"]["entries"] ?? array(), "purgeAt", "id");
+  aqCheck($payload["ok"] && ($timers["explicit-opt-out"] ?? null) === "" && ($timers["legacy-empty"] ?? null) === "" &&
+    !empty($timers[$followsDefault["id"]]), "Settings API must refresh committed timers while respecting opt-outs and ambiguous old empty schedules.");
+
+  $scanRoot = $root . "/bounded-recovery";
+  $knownDestinations = array();
+  foreach (array("tracked", "recoverable") as $kind) {
+    $source = $root . "/source/" . $kind;
+    $destination = $scanRoot . "/20261101-120000/" . trim($source, "/");
+    mkdir($destination, 0755, true);
+    aqCheck(writeAppdataCleanupPlusQuarantineEntryMarker(array(
+      "id" => $kind, "sourcePath" => $source, "destination" => $destination, "quarantineRoot" => $scanRoot
+    )), "Synthetic recovery marker must be written.");
+    if ($kind === "tracked") {
+      $knownDestinations[normalizeUserPath($destination)] = true;
+      for ($i = 0; $i < 100; $i++) mkdir($destination . "/content-" . $i);
+    }
+  }
+  $frames = array();
+  $recoveredEntries = array();
+  for ($pass = 0; $pass < 12; $pass++) {
+    $budget = 2;
+    $recoveredEntries += appdataCleanupPlusRecoverQuarantineRecordsFromRoot($scanRoot, $knownDestinations, $frames, $budget);
+    if (!$frames) break;
+  }
+  aqCheck($pass > 0 && !$frames && array_column($recoveredEntries, "id") === array("recoverable"),
+    "Recovery must resume across budget boundaries and skip the contents of already tracked data.");
 
   // AUD-07: actual writer-lock failure must survive reload and reach APIs.
   $fault = aqEntry($root, "fault");
@@ -262,9 +344,8 @@ SH
     $move = quarantineCandidatePath(array("name" => "named-pool"), $namedPool . "/appdata/folder", $poolSettings);
     aqCheck($move["ok"], "Named-pool quarantine must save both recovery records.");
     $poolEntries = array_values(array_filter(getAppdataCleanupPlusQuarantineRegistry(), function($row) use ($namedPool) { return $row["sourcePath"] === $namedPool . "/appdata/folder"; }));
-    deleteAppdataCleanupPlusQuarantineEntryMarker($poolEntries[0]["destination"]);
     $restore = restoreTrackedQuarantineEntry($poolEntries[0]);
-    aqCheck($restore["status"] === "restored" && $restore["metadataSaved"] && file_get_contents($namedPool . "/appdata/folder/keep.txt") === "named-pool-data", "AUD-11: quarantine/reload/restore, including unmarked legacy data, must preserve named-pool file bytes.");
+    aqCheck($restore["status"] === "restored" && $restore["metadataSaved"] && file_get_contents($namedPool . "/appdata/folder/keep.txt") === "named-pool-data", "AUD-11: quarantine/reload/restore must preserve named-pool file bytes.");
     echo "audit_quarantine: named-pool roundtrip passed in marked private chroot\n";
   } else echo "audit_quarantine: SKIP named-pool filesystem roundtrip (private chroot opt-in required); pure namespace checks passed\n";
   echo "audit_quarantine: PASS (provenance, current ownership, concurrent listing, recovery consent, persistence faults, API and CLI)\n";

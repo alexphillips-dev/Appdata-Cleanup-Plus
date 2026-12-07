@@ -9,6 +9,7 @@ SOURCE_BRANCH="dev"
 MAIN_BRANCH="main"
 SYNC_DEV=true
 DRY_RUN=false
+RESUME_COMMIT=""
 GH_USES_WINDOWS_PATHS=false
 GH_EXECUTABLE=""
 
@@ -23,6 +24,7 @@ manifest and CA XML, and print the exact cache-busting install URL.
 Options:
   --source NAME    Source branch to promote (default: dev)
   --main NAME      Main release branch to publish (default: main)
+  --resume SHA     Finish publication for the exact commit already at origin/main
   --no-sync-dev    Do not run scripts/sync_main_to_dev.sh after publishing
   --dry-run        Show the planned release actions without mutating the repo
   -h, --help       Show this help
@@ -150,7 +152,7 @@ ensure_local_branch() {
 
 extract_remote_slug() {
     local remote_url=""
-    remote_url="$(git remote get-url origin 2>/dev/null || true)"
+    remote_url="$(git config --get remote.origin.url 2>/dev/null || true)"
 
     if [[ "${remote_url}" =~ github\.com[:/]([^/]+/[^/.]+)(\.git)?$ ]]; then
         printf '%s\n' "${BASH_REMATCH[1]}"
@@ -288,6 +290,14 @@ while [[ $# -gt 0 ]]; do
         --no-sync-dev)
             SYNC_DEV=false
             ;;
+        --resume)
+            RESUME_COMMIT="${2:-}"
+            if ! [[ "${RESUME_COMMIT}" =~ ^[0-9a-f]{40}$ ]]; then
+                echo "ERROR: --resume requires the full published commit SHA." >&2
+                exit 1
+            fi
+            shift
+            ;;
         --dry-run)
             DRY_RUN=true
             ;;
@@ -312,6 +322,17 @@ REMOTE_SLUG="$(extract_remote_slug)"
 git fetch origin "${MAIN_BRANCH}" "${SOURCE_BRANCH}" --tags
 REMOTE_SOURCE_REF="origin/${SOURCE_BRANCH}"
 REMOTE_MAIN_REF="origin/${MAIN_BRANCH}"
+
+if [ -n "${RESUME_COMMIT}" ]; then
+    if [ "$(git rev-parse "${REMOTE_MAIN_REF}")" != "${RESUME_COMMIT}" ]; then
+        echo "ERROR: --resume must match the current published ${REMOTE_MAIN_REF} commit." >&2
+        exit 1
+    fi
+    if [ "${DRY_RUN}" = true ]; then
+        echo "Would validate and finish publication for ${REMOTE_MAIN_REF} at ${RESUME_COMMIT}."
+        exit 0
+    fi
+fi
 
 if [ "${DRY_RUN}" = true ]; then
     CURRENT_VERSION="$(extract_manifest_version || true)"
@@ -347,19 +368,31 @@ ensure_local_branch "${MAIN_BRANCH}"
 
 git checkout "${MAIN_BRANCH}"
 git merge --ff-only "${REMOTE_MAIN_REF}"
-if git merge-base --is-ancestor "${REMOTE_SOURCE_REF}" "${MAIN_BRANCH}"; then
-    echo "ERROR: ${REMOTE_SOURCE_REF} does not contain new commits beyond ${MAIN_BRANCH}." >&2
-    echo "Push the new source changes first, then rerun the release script." >&2
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse "${REMOTE_MAIN_REF}")" ]; then
+    echo "ERROR: Local ${MAIN_BRANCH} differs from ${REMOTE_MAIN_REF} after fast-forward." >&2
     exit 1
 fi
-git merge --ff-only "${REMOTE_SOURCE_REF}"
 
-bash "${ROOT_DIR}/pkg_build.sh" --branch "${MAIN_BRANCH}"
+if [ -z "${RESUME_COMMIT}" ]; then
+    if git merge-base --is-ancestor "${REMOTE_SOURCE_REF}" "${MAIN_BRANCH}"; then
+        echo "ERROR: ${REMOTE_SOURCE_REF} does not contain new commits beyond ${MAIN_BRANCH}." >&2
+        echo "For interrupted publication of the current release, use --resume $(git rev-parse HEAD)." >&2
+        exit 1
+    fi
+    git merge --ff-only "${REMOTE_SOURCE_REF}"
+    bash "${ROOT_DIR}/pkg_build.sh" --branch "${MAIN_BRANCH}"
+fi
+
+APPDATA_CLEANUP_PLUS_EXPECT_PLUGIN_BRANCH="${MAIN_BRANCH}" bash "${ROOT_DIR}/scripts/release_guard.sh"
 bash "${ROOT_DIR}/scripts/test_package_source_parity.sh"
 
 VERSION="$(extract_manifest_version)"
-if [ -z "${VERSION}" ]; then
-    echo "ERROR: Failed to parse release version from ${PLG_FILE} after build." >&2
+if ! [[ "${VERSION}" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[0-9]{2,}$ ]]; then
+    echo "ERROR: Failed to parse a release version from ${PLG_FILE}." >&2
+    exit 1
+fi
+if [ -n "${RESUME_COMMIT}" ] && [ "$(git log -1 --format=%s)" != "Release ${VERSION} to ${MAIN_BRANCH}" ]; then
+    echo "ERROR: The requested commit is not the release commit for ${VERSION} on ${MAIN_BRANCH}." >&2
     exit 1
 fi
 
@@ -372,12 +405,14 @@ if [ ! -f "${ARCHIVE_FILE}" ]; then
     exit 1
 fi
 
-git add "${PLG_FILE}" "${XML_FILE}" "${ARCHIVE_FILE}"
-if git diff --cached --quiet; then
-    echo "ERROR: Release build produced no staged changes." >&2
-    exit 1
+if [ -z "${RESUME_COMMIT}" ]; then
+    git add "${PLG_FILE}" "${XML_FILE}" "${ARCHIVE_FILE}"
+    if git diff --cached --quiet; then
+        echo "ERROR: Release build produced no staged changes." >&2
+        exit 1
+    fi
+    git commit -m "Release ${VERSION} to ${MAIN_BRANCH}"
 fi
-git commit -m "Release ${VERSION} to ${MAIN_BRANCH}"
 
 RELEASE_TAG="v${VERSION}"
 HEAD_COMMIT="$(git rev-parse HEAD)"
@@ -399,7 +434,15 @@ if [ "${GH_USES_WINDOWS_PATHS}" = true ] && command -v wslpath >/dev/null 2>&1; 
     GH_NOTES_FILE="$(wslpath -w "${NOTES_FILE}")"
 fi
 
-git push origin "${MAIN_BRANCH}"
+if [ -z "${RESUME_COMMIT}" ]; then
+    git push origin "${MAIN_BRANCH}"
+fi
+PUBLISHED_COMMIT="$(git ls-remote --exit-code origin "refs/heads/${MAIN_BRANCH}" | cut -f1)"
+if [ "${PUBLISHED_COMMIT}" != "${HEAD_COMMIT}" ]; then
+    echo "ERROR: Published ${MAIN_BRANCH} changed before tag and release finalization." >&2
+    exit 1
+fi
+echo "Published commit: ${HEAD_COMMIT}. Resume interrupted publication with --resume ${HEAD_COMMIT}."
 git push origin "${RELEASE_TAG}"
 
 if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then

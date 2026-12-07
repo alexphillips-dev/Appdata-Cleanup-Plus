@@ -69,7 +69,7 @@ async function fixture(browser, {version='7.3', theme='black', timezoneId='Ameri
     await page.waitForFunction(()=>!!pending('getOrphanAppdata'));
     return {page,errors};
   }
-  const hook = 'window.client={state,loadScan,saveSafetySettings,openRowDetailsModal,openHelpModal,openToolsModal,openQuarantineManagerModal,startScanStatHydration,apiPostForUserAction,renderAll}; cacheElements(); bindEvents();';
+  const hook = 'window.client={state,loadScan,saveSafetySettings,loadQuarantineManager,openRowDetailsModal,openHelpModal,openToolsModal,openQuarantineManagerModal,startPrimaryActionFlow,startScanStatHydration,apiPostForUserAction,renderAll}; cacheElements(); bindEvents();';
   await page.addScriptTag({content:main.replace('$(init);',hook)});
   await page.evaluate(known => {
     client.state.settingsLoaded = known;
@@ -147,6 +147,44 @@ async function scheduling(page) {
     assert.equal(await page.evaluate(()=>pending('updateQuarantinePurgeSchedule').data.purgeAt),expectedUtc,`AUD-09: ${timezone} ${local} preserves the expected UTC instant`);
     assert.equal(await page.evaluate(()=>client.state.quarantine.purgeAtInput),local,'Picker state stays browser-local');
   }
+}
+
+async function refreshedPurgeTimers(page) {
+  await page.evaluate(() => {
+    window.staleQuarantine = {id:'entry',name:'Synthetic',sourcePath:'/synthetic/appdata/entry',purgeScheduled:true,purgeAt:'2040-01-01T00:00:00Z',purgeBadgeLabel:'Old countdown marker'};
+    client.state.quarantine.loaded = true;
+    client.state.quarantine.entries = [staleQuarantine];
+    client.openQuarantineManagerModal(false);
+    client.loadQuarantineManager(false);
+    client.saveSafetySettings({defaultQuarantinePurgeDays:0}, {syncQuarantineModal:true});
+    const refreshed = {...staleQuarantine,purgeScheduled:false,purgeAt:'',purgeBadgeLabel:''};
+    pending('saveSafetySettings').deferred.resolve({ok:true,settings:{defaultQuarantinePurgeDays:0},quarantine:{entries:[refreshed],summary:{count:1}}});
+    pending('getQuarantineEntries').deferred.resolve({ok:true,quarantine:{entries:[staleQuarantine],summary:{count:1}}});
+  });
+  assert.equal(await page.evaluate(()=>client.state.quarantine.entries[0].purgeScheduled),false,'The settings response must replace cached schedules and an earlier list must not overwrite it.');
+  assert.equal(await page.getByText('Old countdown marker',{exact:true}).count(),0,'The open manager must discard the stale timer.');
+}
+
+async function zfsReviewSubmission(page) {
+  await page.evaluate(() => {
+    client.state.settings.enablePermanentDelete = true;
+    client.state.rows = [row('zfs',{storageKind:'zfs',datasetName:'synthetic/appdata'})];
+    client.state.selected = {zfs:true};
+    client.startPrimaryActionFlow();
+    const preview = pending('executeCandidateAction');
+    if (preview.data.operation !== 'preview_delete') throw new Error('Expected a ZFS delete preview');
+    preview.deferred.resolve({ok:true,zfsReview:'signed-fixture-review',summary:{ready:1},results:[row('zfs',{status:'ready',datasetName:'synthetic/appdata'})]});
+    client.state.scanToken = 'another-scan';
+  });
+  const reviewDialog = page.locator('.sweet-alert.visible.acp-delete-modal-review');
+  await reviewDialog.waitFor();
+  await reviewDialog.locator('.acp-delete-confirm-checkbox').check();
+  await reviewDialog.locator('button.confirm').click();
+  await page.waitForFunction(()=>pending('executeCandidateAction')?.data.operation === 'delete');
+  const request = await page.evaluate(()=>pending('executeCandidateAction').data);
+  assert.equal(request.operation,'delete');
+  assert.equal(request.scanToken,'synthetic-scan','The confirmation must retain the scan reviewed.');
+  assert.equal(request.zfsReview,'signed-fixture-review','The execution request must carry the issued scope review.');
 }
 async function settings(page) {
   const saved={enablePermanentDelete:true,quarantineRoot:'/synthetic/custom-quarantine',defaultQuarantinePurgeDays:100,manualAppdataSources:['/synthetic/custom-appdata'],zfsPathMappings:[{shareRoot:'/synthetic/share',datasetRoot:'/synthetic/pool'}]};
@@ -292,6 +330,8 @@ async function colors(page) {
   try {
     await check(browser,'AUD-08/09 native schedule inputs, New York',scheduling);
     await check(browser,'AUD-08/09 native schedule inputs, Tokyo',scheduling,{timezoneId:'Asia/Tokyo',version:'7.0'});
+    await check(browser,'default retention refresh fences older responses',refreshedPurgeTimers);
+    await check(browser,'ZFS confirmation submits the reviewed scan and scope',zfsReviewSubmission);
     await check(browser,'AUD-10 settings preservation and reload',settings);
     await check(browser,'AUD-10 initial unknown settings',unknownSettings,{known:false});
     await check(browser,'AUD-10 unmodified startup and rescan events',startup,{startup:true});

@@ -17,6 +17,32 @@ function appdataCleanupPlusQuarantineSourceRoots($settings) {
   ));
 }
 
+function appdataCleanupPlusTrackedQuarantineRoots($settings, $registry) {
+  $roots = array($settings["quarantineRoot"] ?? "", getDefaultAppdataCleanupPlusQuarantineRoot());
+  foreach ( appdataCleanupPlusQuarantineSourceRoots($settings) as $sourceRoot ) {
+    $roots[] = rtrim($sourceRoot, "/") . "/.appdata-cleanup-plus-quarantine";
+  }
+  foreach ( $registry as $record ) {
+    if ( ! empty($record["quarantineRoot"]) ) $roots[] = $record["quarantineRoot"];
+  }
+  return array_unique($roots);
+}
+
+function appdataCleanupPlusCandidateQuarantineReason($path, $settings) {
+  if ( in_array(".appdata-cleanup-plus-quarantine", appdataPathSegments($path), true) ) {
+    return "Quarantine folders cannot be acted on here.";
+  }
+  foreach ( appdataCleanupPlusTrackedQuarantineRoots($settings, getAppdataCleanupPlusQuarantineRegistry()) as $root ) {
+    $root = appdataCleanupPlusCanonicalizePath($root);
+    if ( count(appdataPathSegments($root)) < 3 || !is_dir($root) ) continue;
+    if ( appdataCleanupPlusPathsOverlap($root, $path) ||
+         appdataCleanupPlusPathsOverlap((string)realpath($root), (string)realpath($path)) ) {
+      return "Quarantine folders cannot be acted on here.";
+    }
+  }
+  return "";
+}
+
 function buildQuarantinePlan($sourcePath, $settings) {
   $sourcePath = appdataCleanupPlusCanonicalizePath($sourcePath);
   $matchedRoot = "";
@@ -85,11 +111,12 @@ function normalizeAppdataCleanupPlusQuarantinePurgeScheduleSource($source, $purg
   $normalizedSource = strtolower(trim((string)$source));
   $normalizedPurgeAt = normalizeAppdataCleanupPlusQuarantinePurgeAt($purgeAt);
 
-  if ( in_array($normalizedSource, array("default", "manual"), true) ) {
+  if ( in_array($normalizedSource, array("default", "manual", "disabled"), true) ) {
     return $normalizedSource;
   }
 
-  return $normalizedPurgeAt !== "" ? "default" : "";
+  // An older empty timer does not say whether a user cleared it.
+  return $normalizedPurgeAt !== "" ? "default" : "disabled";
 }
 
 function syncTrackedQuarantineEntriesToDefaultPurgeSchedule($settings, $previousSettings=null) {
@@ -101,7 +128,7 @@ function syncTrackedQuarantineEntriesToDefaultPurgeSchedule($settings, $previous
       $normalized = normalizeAppdataCleanupPlusQuarantineRecord($record);
       $quarantinedTimestamp = strtotime($normalized["quarantinedAt"]);
       $defaultPurgeAt = buildAppdataCleanupPlusDefaultPurgeAtForTimestamp($settings, $quarantinedTimestamp);
-      if ( $normalized["purgeScheduleSource"] === "manual" || $normalized["recoveryOrigin"] !== "" ) continue;
+      if ( $normalized["purgeScheduleSource"] !== "default" || $normalized["recoveryOrigin"] !== "" ) continue;
       $hasExplicitScheduleSource = isset($record["purgeScheduleSource"]) && in_array($record["purgeScheduleSource"], array("default", "manual"), true);
       if ( !$hasExplicitScheduleSource && $previousSettings !== null && $normalized["purgeAt"] !== "" ) {
         $previousDefaultPurgeAt = buildAppdataCleanupPlusDefaultPurgeAtForTimestamp($previousSettings, $quarantinedTimestamp);
@@ -123,7 +150,7 @@ function syncTrackedQuarantineEntriesToDefaultPurgeSchedule($settings, $previous
       }
       if ( $normalized["purgeAt"] === $defaultPurgeAt ) continue;
       $normalized["purgeAt"] = $defaultPurgeAt;
-      $normalized["purgeScheduleSource"] = $defaultPurgeAt !== "" ? "default" : "";
+      $normalized["purgeScheduleSource"] = "default";
       $registry[$recordId] = $normalized;
       $updatedCount++;
     }
@@ -224,6 +251,9 @@ function normalizeAppdataCleanupPlusQuarantineRecord($record) {
     "purgeErrorAt" => isset($record["purgeErrorAt"]) ? trim((string)$record["purgeErrorAt"]) : "",
     "purgeErrorMessage" => isset($record["purgeErrorMessage"]) ? trim((string)$record["purgeErrorMessage"]) : "",
     "recoveryOrigin" => isset($record["recoveryOrigin"]) && in_array($record["recoveryOrigin"], array("marker", "layout"), true) ? $record["recoveryOrigin"] : "",
+    "markerRequired" => !empty($record["markerRequired"]),
+    "restoreIdentity" => is_array($record["restoreIdentity"] ?? null)
+      ? array_intersect_key($record["restoreIdentity"], array("dev" => true, "ino" => true)) : array(),
     "sourceKind" => isset($record["sourceKind"]) ? trim((string)$record["sourceKind"]) : "template",
     "sourceLabel" => isset($record["sourceLabel"]) ? trim((string)$record["sourceLabel"]) : "",
     "sourceDisplay" => isset($record["sourceDisplay"]) ? trim((string)$record["sourceDisplay"]) : "",
@@ -248,6 +278,7 @@ function normalizeAppdataCleanupPlusQuarantineRecord($record) {
   if ( ! $normalized["quarantinedAt"] ) {
     $normalized["quarantinedAt"] = date("c");
   }
+  if ($normalized["purgeScheduleSource"] === "disabled") $normalized["purgeAt"] = "";
 
   return $normalized;
 }
@@ -319,21 +350,7 @@ function getKnownAppdataCleanupPlusQuarantineRoots($registry=array()) {
   $shareName = getAppdataShareName();
   $roots = array();
 
-  $candidateRoots = array(
-    isset($settings["quarantineRoot"]) ? $settings["quarantineRoot"] : "",
-    getDefaultAppdataCleanupPlusQuarantineRoot()
-  );
-  foreach ( appdataCleanupPlusQuarantineSourceRoots($settings) as $sourceRoot ) {
-    $candidateRoots[] = rtrim($sourceRoot, "/") . "/.appdata-cleanup-plus-quarantine";
-  }
-
-  foreach ( $registry as $record ) {
-    if ( ! empty($record["quarantineRoot"]) ) {
-      $candidateRoots[] = $record["quarantineRoot"];
-    }
-  }
-
-  foreach ( $candidateRoots as $candidateRoot ) {
+  foreach ( appdataCleanupPlusTrackedQuarantineRoots($settings, $registry) as $candidateRoot ) {
     $normalizedRoot = appdataCleanupPlusCanonicalizePath($candidateRoot);
 
     if ( $normalizedRoot && count(appdataPathSegments($normalizedRoot)) >= 3 && !preg_match('/[\x00-\x1f\x7f]/', $normalizedRoot) && is_dir($normalizedRoot) ) {
@@ -423,169 +440,170 @@ function appdataCleanupPlusBuildRecoveredQuarantineRecord($sourcePath, $destinat
   return normalizeAppdataCleanupPlusQuarantineRecord($record);
 }
 
-function appdataCleanupPlusRecoverQuarantineRecordsFromRoot($quarantineRoot, $knownDestinations=array()) {
-  $normalizedRoot = appdataCleanupPlusCanonicalizePath($quarantineRoot);
+function appdataCleanupPlusRecoverQuarantineRecordsFromRoot($root, $knownDestinations, &$frames, &$budget) {
   $recovered = array();
-  $markerManagedDestinations = array();
-
-  if ( ! $normalizedRoot || ! is_dir($normalizedRoot) ) {
+  $iterators = array();
+  if (!$frames) $frames = array(array("path" => "", "offset" => 0));
+  if (is_link($root) || pathHasSymlinkSegment($root)) {
+    $frames = array();
+    return $recovered;
+  }
+  $mounts = isset($GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNT_POINTS"])
+    ? array() : appdataCleanupPlusReadMountInfoPaths();
+  if ($mounts === null) {
+    $frames = array();
     return $recovered;
   }
 
-  foreach ( dirContents($normalizedRoot) as $timestampDirName ) {
-    $timestampRoot = $normalizedRoot . "/" . trim((string)$timestampDirName, "/");
+  while ($budget > 0 && $frames) {
+    $depth = count($frames) - 1;
+    $frame =& $frames[$depth];
+    $relative = (string)($frame["path"] ?? "");
+    $directory = $root . ($relative === "" ? "" : "/" . $relative);
+    if (!isset($iterators[$depth])) {
+      if ($depth > 64 || appdataCleanupPlusPathContainsUnsafeSegments($relative) ||
+          strpos($relative, "/") === 0 || pathHasSymlinkSegment($directory) ||
+          ($depth > 0 && appdataCleanupPlusInspectMountStatus($directory, $mountReason, $mounts) !== "directory")) {
+        unset($frame);
+        array_pop($frames);
+        $budget--;
+        continue;
+      }
+      try {
+        $stamp = (int)@filemtime($directory);
+        $offset = ($frame["mtime"] ?? null) === $stamp ? max(0, (int)($frame["offset"] ?? 0)) : 0;
+        $frame["mtime"] = $stamp;
+        $frame["offset"] = $offset;
+        $iterators[$depth] = new FilesystemIterator($directory, FilesystemIterator::SKIP_DOTS);
+        if ($offset) $iterators[$depth]->seek($offset);
+      } catch (Exception $exception) {
+        unset($iterators[$depth], $frame);
+        array_pop($frames);
+        $budget--;
+        continue;
+      }
+    }
 
-    if ( ! is_dir($timestampRoot) || is_link($timestampRoot) ) {
+    $iterator = $iterators[$depth];
+    if (!$iterator->valid()) {
+      unset($iterators[$depth], $frame);
+      array_pop($frames);
       continue;
     }
+    $budget--;
+    $frame["offset"]++;
+    unset($frame);
+    $name = $iterator->getFilename();
+    $isDirectory = !$iterator->isLink() && $iterator->isDir();
+    $iterator->next();
+    if (!$isDirectory || preg_match('/[\\\\\x00-\x1f\x7f]/', $name) ||
+        ($depth === 0 && !preg_match('/^\d{8}-\d{6}$/D', $name))) continue;
 
-    try {
-      $markerIterator = new RecursiveIteratorIterator(
-        new RecursiveDirectoryIterator($timestampRoot, FilesystemIterator::SKIP_DOTS),
-        RecursiveIteratorIterator::LEAVES_ONLY
-      );
-    } catch ( Exception $exception ) {
-      continue;
+    $child = $relative === "" ? $name : $relative . "/" . $name;
+    $destination = $root . "/" . $child;
+    if (appdataCleanupPlusInspectMountStatus($destination, $mountReason, $mounts) !== "directory") continue;
+    $key = normalizeUserPath($destination);
+    if (isset($knownDestinations[$key])) continue;
+
+    if ($depth > 0) {
+      list($timestampKey, $originalRelative) = explode("/", $child, 2);
+      $markerFile = appdataCleanupPlusQuarantineEntryMarkerFile($destination);
+      if (file_exists($markerFile) || is_link($markerFile)) {
+        if (!is_file($markerFile) || is_link($markerFile) || @filesize($markerFile) > 1048576) continue;
+        $marker = readAppdataCleanupPlusQuarantineEntryMarker($destination);
+        $source = appdataCleanupPlusCanonicalizePath($marker["sourcePath"] ?? "");
+        $timestamp = $marker["quarantinedAt"] ?? null;
+        $record = appdataCleanupPlusBuildRecoveredQuarantineRecord(
+          $source, $destination, $root,
+          is_string($timestamp) ? $timestamp : appdataCleanupPlusRecoverQuarantineTimestampToIso($timestampKey, $destination), $marker
+        );
+        // Use the marker only at its recorded mount and layout. The directory
+        // contents belong to that entry and are never part of recovery discovery.
+        if ($marker && appdataCleanupPlusQuarantineProvenanceReason($record, true) === "") {
+          $recovered[$key] = $record;
+        }
+        continue;
+      }
+
+      $legacySource = appdataCleanupPlusCanonicalizePath("/" . $originalRelative);
+      if ((startsWith($legacySource, "/mnt/user/") || startsWith($legacySource, "/mnt/cache/")) &&
+          count(appdataPathSegments($legacySource)) >= 4 && !file_exists($legacySource) &&
+          !is_link($legacySource) && is_dir(dirname($legacySource))) {
+        $recovered[$key] = appdataCleanupPlusBuildRecoveredQuarantineRecord(
+          $legacySource, $destination, $root, appdataCleanupPlusRecoverQuarantineTimestampToIso($timestampKey, $destination)
+        );
+        continue;
+      }
     }
 
-    foreach ( $markerIterator as $markerEntry ) {
-      if ( ! $markerEntry->isFile() || $markerEntry->getFilename() !== ".appdata-cleanup-plus-entry.json" ) {
-        continue;
-      }
-
-      $destination = appdataCleanupPlusCanonicalizePath(dirname($markerEntry->getPathname()));
-      $destinationKey = normalizeUserPath($destination);
-
-      if ( isset($knownDestinations[$destinationKey]) || ! is_dir($destination) ) {
-        continue;
-      }
-
-      $markerRecord = readAppdataCleanupPlusQuarantineEntryMarker($destination);
-      $sourcePath = appdataCleanupPlusCanonicalizePath($markerRecord["sourcePath"] ?? "");
-
-      if ( ! $sourcePath ) {
-        continue;
-      }
-
-      // Prefer the recorded mount when the marker is also visible via a user-share alias.
-      $markerDestination = appdataCleanupPlusCanonicalizePath($markerRecord["destination"] ?? "");
-      if ($markerDestination !== $destination && is_dir($markerDestination) &&
-          appdataCleanupPlusPathComparisonKey($markerDestination) === appdataCleanupPlusPathComparisonKey($destination)) {
-        $markerManagedDestinations[$destinationKey] = true;
-        continue;
-      }
-
-      $quarantinedAt = isset($markerRecord["quarantinedAt"]) && trim((string)$markerRecord["quarantinedAt"]) !== ""
-        ? trim((string)$markerRecord["quarantinedAt"])
-        : appdataCleanupPlusRecoverQuarantineTimestampToIso($timestampDirName, $destination);
-
-      $recovered[$destinationKey] = appdataCleanupPlusBuildRecoveredQuarantineRecord(
-        $sourcePath,
-        $destination,
-        $normalizedRoot,
-        $quarantinedAt,
-        $markerRecord
-      );
-      $knownDestinations[$destinationKey] = true;
-      $markerManagedDestinations[$destinationKey] = true;
-    }
-
-    try {
-      $legacyIterator = new RecursiveIteratorIterator(
-        new RecursiveDirectoryIterator($timestampRoot, FilesystemIterator::SKIP_DOTS),
-        RecursiveIteratorIterator::SELF_FIRST
-      );
-    } catch ( Exception $exception ) {
-      continue;
-    }
-
-    foreach ( $legacyIterator as $legacyEntry ) {
-      $destination = appdataCleanupPlusCanonicalizePath($legacyEntry->getPathname());
-      $destinationKey = normalizeUserPath($destination);
-      $relativePath = ltrim(substr($destination, strlen($timestampRoot)), "/");
-      $sourcePath = appdataCleanupPlusCanonicalizePath("/" . $relativePath);
-      $pathSegments = array_values(array_filter(explode("/", trim($sourcePath, "/")), "strlen"));
-      $parentSourcePath = dirname($sourcePath);
-
-      if ( ! $legacyEntry->isDir() || $legacyEntry->isLink() ) {
-        continue;
-      }
-
-      if ( isset($knownDestinations[$destinationKey]) || isset($markerManagedDestinations[$destinationKey]) ) {
-        continue;
-      }
-
-      if ( ! startsWith($sourcePath, "/mnt/user/") && ! startsWith($sourcePath, "/mnt/cache/") ) {
-        continue;
-      }
-
-      if ( count($pathSegments) < 4 ) {
-        continue;
-      }
-
-      if ( file_exists($sourcePath) || ! is_dir($parentSourcePath) ) {
-        continue;
-      }
-
-      $recovered[$destinationKey] = appdataCleanupPlusBuildRecoveredQuarantineRecord(
-        $sourcePath,
-        $destination,
-        $normalizedRoot,
-        appdataCleanupPlusRecoverQuarantineTimestampToIso($timestampDirName, $destination)
-      );
-      $knownDestinations[$destinationKey] = true;
-    }
+    $frames[] = array("path" => $child, "offset" => 0);
   }
-
   return $recovered;
 }
 
-function recoverMissingAppdataCleanupPlusQuarantineRecords() {
+function recoverMissingAppdataCleanupPlusQuarantineRecords(&$pending=null) {
+  $pending = false;
   $registry = getAppdataCleanupPlusQuarantineRegistry();
-  $knownDestinations = array();
-  $recoveredRecords = array();
-
-  foreach ( $registry as $recordId => $record ) {
-    $normalized = normalizeAppdataCleanupPlusQuarantineRecord($record);
-    $destinationKey = normalizeUserPath($normalized["destination"]);
-
-    if ( $destinationKey ) {
-      $knownDestinations[$destinationKey] = true;
-    }
-
+  $roots = getKnownAppdataCleanupPlusQuarantineRoots($registry);
+  if (!$roots) return $registry;
+  if (!acquireAppdataCleanupPlusRuntimeLock("quarantine-recovery")) {
+    $pending = true;
+    return $registry;
   }
 
-  foreach ( getKnownAppdataCleanupPlusQuarantineRoots($registry) as $quarantineRoot ) {
-    foreach ( appdataCleanupPlusRecoverQuarantineRecordsFromRoot($quarantineRoot, $knownDestinations) as $recoveredRecord ) {
-      $normalizedRecovered = normalizeAppdataCleanupPlusQuarantineRecord($recoveredRecord);
-      $destinationKey = normalizeUserPath($normalizedRecovered["destination"]);
-
-      if ( isset($knownDestinations[$destinationKey]) ) {
-        continue;
+  try {
+    $registry = getAppdataCleanupPlusQuarantineRegistry();
+    $knownDestinations = array();
+    foreach ($registry as $record) {
+      if (!empty($record["destination"])) $knownDestinations[normalizeUserPath($record["destination"])] = true;
+    }
+    sort($roots, SORT_STRING);
+    $cursorFile = appdataCleanupPlusRuntimeDir() . "/quarantine-recovery.json";
+    $cursor = readAppdataCleanupPlusJsonFile($cursorFile, array());
+    $start = array_search($cursor["root"] ?? "", $roots, true);
+    $budget = 2048;
+    $recovered = array();
+    $nextCursor = array();
+    foreach (array_slice($roots, $start === false ? 0 : $start) as $root) {
+      $frames = $root === ($cursor["root"] ?? "") && is_array($cursor["frames"] ?? null)
+        ? $cursor["frames"] : array();
+      foreach (appdataCleanupPlusRecoverQuarantineRecordsFromRoot($root, $knownDestinations, $frames, $budget) as $key => $record) {
+        $recovered[] = $record;
+        $knownDestinations[$key] = true;
       }
-
-      $recoveredRecords[] = $normalizedRecovered;
-      $knownDestinations[$destinationKey] = true;
+      if ($frames) {
+        $nextCursor = array("root" => $root, "frames" => $frames);
+        break;
+      }
     }
+
+    if ($recovered) {
+      $saved = mutateAppdataCleanupPlusQuarantineRegistry(function($current) use ($recovered) {
+        $destinations = array();
+        foreach ($current as $record) {
+          if (!empty($record["destination"])) $destinations[normalizeUserPath($record["destination"])] = true;
+        }
+        foreach ($recovered as $record) {
+          $key = normalizeUserPath($record["destination"]);
+          if (isset($current[$record["id"]]) || isset($destinations[$key]) ||
+              appdataCleanupPlusQuarantineProvenanceReason($record) !== "") continue;
+          $current[$record["id"]] = $record;
+          $destinations[$key] = true;
+        }
+        return $current;
+      }, $committed);
+      if (!$saved) {
+        $pending = true;
+        return getAppdataCleanupPlusQuarantineRegistry();
+      }
+      $registry = $committed;
+    }
+    $pending = (bool)$nextCursor;
+    if ($nextCursor !== $cursor) writeAppdataCleanupPlusJsonFile($cursorFile, $nextCursor);
+    return $registry;
+  } finally {
+    releaseAppdataCleanupPlusRuntimeLock("quarantine-recovery");
   }
-
-  if ( empty($recoveredRecords) ) return $registry;
-  $saved = mutateAppdataCleanupPlusQuarantineRegistry(function($current) use ($recoveredRecords) {
-    $destinations = array();
-    foreach ( $current as $record ) {
-      if (is_array($record) && !empty($record["destination"])) $destinations[normalizeUserPath($record["destination"])] = true;
-    }
-    foreach ( $recoveredRecords as $record ) {
-      $key = normalizeUserPath($record["destination"]);
-      // A concurrent restore/purge can finish while recovery scans the tree.
-      if (isset($current[$record["id"]]) || isset($destinations[$key]) || !is_dir($record["destination"]) || is_link($record["destination"])) continue;
-      $current[$record["id"]] = $record;
-      $destinations[$key] = true;
-    }
-    return $current;
-  }, $committed);
-  // Never return uncommitted recovered records as actionable server state.
-  return $saved ? $committed : getAppdataCleanupPlusQuarantineRegistry();
 }
 
 function registerAppdataCleanupPlusQuarantineRecord($record) {
@@ -653,8 +671,9 @@ function buildQuarantineSummaryFromRegistry($registry) {
   return buildQuarantineSummary($entries);
 }
 
-function getActiveAppdataCleanupPlusQuarantineEntries($includeStats=false, $includeMissing=false) {
-  $registry = recoverMissingAppdataCleanupPlusQuarantineRecords();
+function getActiveAppdataCleanupPlusQuarantineEntries($includeStats=false, $includeMissing=false, $refreshStorage=true, &$recoveryPending=null) {
+  $registry = $refreshStorage ? recoverMissingAppdataCleanupPlusQuarantineRecords($recoveryPending) : getAppdataCleanupPlusQuarantineRegistry();
+  $settings = getAppdataCleanupPlusSafetySettings();
   if (!$includeMissing) $registry = pruneMissingAppdataCleanupPlusQuarantineRecords($registry);
   $sizeUpdates = array();
   $entries = array();
@@ -664,10 +683,12 @@ function getActiveAppdataCleanupPlusQuarantineEntries($includeStats=false, $incl
     $timestamp = strtotime($normalized["quarantinedAt"]);
     $scheduledPurge = buildAppdataCleanupPlusScheduledPurgeMeta(isset($normalized["purgeAt"]) ? $normalized["purgeAt"] : "");
     $stored = is_dir($normalized["destination"]);
-    $restoreLock = buildRestorePathSecurityReason($normalized["sourcePath"]);
+    $provenanceReason = $stored ? appdataCleanupPlusQuarantineProvenanceReason($normalized) : "";
+    $restoreLock = $provenanceReason ?: buildRestorePathSecurityReason($normalized["sourcePath"], $settings);
     $restoreStatus = !$stored ? "missing" : ($restoreLock ? "blocked" : ((file_exists($normalized["sourcePath"]) || is_link($normalized["sourcePath"])) ? "conflict" : "ready"));
     $row = array(
       "restoreStatus" => $restoreStatus,
+      "restoreLockReason" => $restoreLock,
       "recoveryOrigin" => $normalized["recoveryOrigin"],
       "id" => $normalized["id"],
       "name" => $normalized["name"],
@@ -699,7 +720,7 @@ function getActiveAppdataCleanupPlusQuarantineEntries($includeStats=false, $incl
       "sizeLabel" => $stored && $normalized["sizeBytes"] !== null ? formatBytesLabel($normalized["sizeBytes"]) : "Unknown"
     );
 
-    if ( $stored && ($includeStats || $normalized["sizeBytes"] === null) ) {
+    if ( $refreshStorage && $stored && $provenanceReason === "" && ($includeStats || $normalized["sizeBytes"] === null) ) {
       $stats = collectPathStats($normalized["destination"]);
       $row["sizeBytes"] = $stats["sizeBytes"];
       $row["sizeLabel"] = $stats["sizeLabel"];
@@ -794,7 +815,7 @@ function updateTrackedQuarantinePurgeSchedule($entries, $mode, $purgeAfterDays=0
     $normalized["purgeErrorMessage"] = "";
     if ( $normalizedMode === "set" ) {
       $normalized["purgeAt"] = $scheduledPurgeAt;
-      $normalized["purgeScheduleSource"] = $scheduledPurgeAt !== "" ? "manual" : "";
+      $normalized["purgeScheduleSource"] = $scheduledPurgeAt !== "" ? "manual" : "disabled";
       $results[] = array_merge($result, array(
         "status" => "scheduled",
         "message" => $scheduledPurgeAt !== ""
@@ -805,7 +826,7 @@ function updateTrackedQuarantinePurgeSchedule($entries, $mode, $purgeAfterDays=0
     } else {
       $hadSchedule = $normalized["purgeAt"] !== "";
       $normalized["purgeAt"] = "";
-      $normalized["purgeScheduleSource"] = "";
+      $normalized["purgeScheduleSource"] = "disabled";
       $results[] = array_merge($result, array(
         "status" => "cleared",
         "message" => $hadSchedule ? "Scheduled purge cleared." : "No scheduled purge was set."
@@ -832,7 +853,7 @@ function updateTrackedQuarantinePurgeSchedule($entries, $mode, $purgeAfterDays=0
   );
 }
 
-function buildQuarantineManagerPayload($includeEntries=true) {
+function buildQuarantineManagerPayload($includeEntries=true, $refreshStorage=true) {
   $entries = array();
   $summary = array(
     "count" => 0,
@@ -841,10 +862,11 @@ function buildQuarantineManagerPayload($includeEntries=true) {
   );
 
   if ( $includeEntries ) {
-    $entries = getActiveAppdataCleanupPlusQuarantineEntries(true, true);
+    $entries = getActiveAppdataCleanupPlusQuarantineEntries(true, true, $refreshStorage, $recoveryPending);
     $summary = buildQuarantineSummary($entries);
+    if ($recoveryPending) $summary["recoveryPending"] = true;
   } else {
-    $registry = pruneMissingAppdataCleanupPlusQuarantineRecords(recoverMissingAppdataCleanupPlusQuarantineRecords());
+    $registry = pruneMissingAppdataCleanupPlusQuarantineRecords(getAppdataCleanupPlusQuarantineRegistry());
     $summary = buildQuarantineSummaryFromRegistry($registry);
   }
 
@@ -961,7 +983,7 @@ function buildCandidateRowFromQuarantineEntry($entry, $dockerRunning, $settings,
 }
 
 function resolveTrackedQuarantineEntries($entryIds) {
-  $trackedEntries = getActiveAppdataCleanupPlusQuarantineEntries(false);
+  $trackedEntries = getActiveAppdataCleanupPlusQuarantineEntries(false, false, false);
   $trackedById = array();
   $resolved = array();
 
@@ -1006,10 +1028,16 @@ function cleanupEmptyQuarantineParents($path, $quarantineRoot) {
   }
 }
 
-function buildRestorePathSecurityReason($path) {
+function buildRestorePathSecurityReason($path, $settings=null) {
   $normalized = appdataCleanupPlusCanonicalizePath($path);
+  $classification = classifyAppdataCandidate($normalized, $settings);
 
-  if ( !$normalized || preg_match('/[\x00-\x1f\x7f]/', (string)$path) || !startsWith($normalized, "/mnt/") || !classifyAppdataCandidate($normalized)["canDelete"] || in_array(".appdata-cleanup-plus-quarantine", appdataPathSegments($normalized), true) ) {
+  $configuredRoot = $classification["matchedSourceRoot"];
+  $insideApprovedSource = $configuredRoot !== "" &&
+    appdataCleanupPlusValidateManualAppdataSource($configuredRoot) === "" &&
+    strpos($normalized, rtrim($configuredRoot, "/") . "/") === 0;
+  if ( !$normalized || preg_match('/[\x00-\x1f\x7f]/', (string)$path) ||
+       (!startsWith($normalized, "/mnt/") && !$insideApprovedSource) || !$classification["canDelete"] ) {
     return "The recorded restore target is not a safe appdata folder.";
   }
 
@@ -1079,6 +1107,7 @@ function inspectTrackedQuarantineRestoreConflicts($entries) {
   $summary = array(
     "selected" => 0,
     "ready" => 0,
+    "blocked" => 0,
     "conflicts" => 0
   );
 
@@ -1090,6 +1119,10 @@ function inspectTrackedQuarantineRestoreConflicts($entries) {
     $parentPath = dirname(rtrim($sourcePath, "/"));
 
     $summary["selected"]++;
+    if ( ($entry["restoreStatus"] ?? "") === "blocked" ) {
+      $summary["blocked"]++;
+      continue;
+    }
 
     if ( $sourcePath && (file_exists($sourcePath) || is_link($sourcePath)) ) {
       $conflicts[] = array(
@@ -1157,6 +1190,8 @@ function buildQuarantineManagerActionSummary($results) {
 }
 
 function restoreTrackedQuarantineEntry($entry, $options=array()) {
+  $entry = appdataCleanupPlusFindCurrentQuarantineEntry($entry);
+  if (!$entry) return array("status" => "blocked", "message" => "The quarantine record changed. Refresh the manager before retrying.");
   $entryId = isset($entry["id"]) ? trim((string)$entry["id"]) : "";
   $sourcePath = isset($entry["sourcePath"]) ? trim((string)$entry["sourcePath"]) : "";
   $destination = isset($entry["destination"]) ? trim((string)$entry["destination"]) : "";
@@ -1184,6 +1219,9 @@ function restoreTrackedQuarantineEntry($entry, $options=array()) {
       "message" => "Quarantine path no longer exists."
     );
   }
+
+  $provenanceReason = appdataCleanupPlusQuarantineProvenanceReason($entry, false, $identity);
+  if ($provenanceReason !== "") return array("status" => "blocked", "message" => $provenanceReason);
 
   if ( file_exists($sourcePath) || is_link($sourcePath) ) {
     $suggestedPath = buildRestoreSuffixDestination($sourcePath);
@@ -1276,6 +1314,18 @@ function restoreTrackedQuarantineEntry($entry, $options=array()) {
       "message" => "The original parent folder could not be prepared."
     );
   }
+
+  $treeReason = inspectDirectoryTreeForUnsafeEntries($destination, array("allowSymlinkEntries" => true));
+  if ($treeReason !== "") return array("status" => "blocked", "message" => $treeReason);
+  $provenanceReason = appdataCleanupPlusQuarantineProvenanceReason($entry, false, $currentIdentity);
+  if ($provenanceReason !== "" || $currentIdentity !== $identity || buildRestorePathSecurityReason($restorePath) !== "") {
+    return array("status" => "blocked", "message" => "Quarantine provenance could not be verified. The folder was left in place.");
+  }
+  clearstatcache(true, $restorePath);
+  if (file_exists($restorePath) || is_link($restorePath)) return array(
+    "status" => "conflict", "message" => "The edited restore destination already exists. Choose a different name or skip this folder.",
+    "quarantinePath" => $destination
+  );
 
   if ( ! @rename($destination, $restorePath) ) {
     return array(
@@ -1430,7 +1480,9 @@ function nativeDeleteDirectory($path, $options=array()) {
   }
 
   $unsafeReason = inspectDirectoryTreeForUnsafeEntries($deletePath, array(
-    "allowSymlinkEntries" => $allowSymlinkEntries
+    "allowSymlinkEntries" => $allowSymlinkEntries,
+    "protectQuarantine" => !empty($options["protectQuarantine"]),
+    "allowRootQuarantineMarker" => !empty($options["allowRootQuarantineMarker"])
   ));
   if ( $unsafeReason ) {
     return array(
@@ -1483,7 +1535,8 @@ function nativeDeleteDirectory($path, $options=array()) {
   );
 }
 
-function appdataCleanupPlusQuarantinePurgeSafetyReason($entry, $settings, &$identity=null) {
+function appdataCleanupPlusQuarantineProvenanceReason($entry, $requireMarker=false, &$identity=null) {
+  clearstatcache(true);
   $identity = null;
   $root = appdataCleanupPlusCanonicalizePath($entry["quarantineRoot"] ?? "");
   $destination = appdataCleanupPlusCanonicalizePath($entry["destination"] ?? "");
@@ -1498,15 +1551,6 @@ function appdataCleanupPlusQuarantinePurgeSafetyReason($entry, $settings, &$iden
   $sourceRelative = trim(preg_replace('/[^A-Za-z0-9._\/-]+/', '-', trim($source, "/")), "/");
   if (!$sourceRelative || !preg_match('#^\d{8}-\d{6}/(.+)$#D', $relative, $parts) || $parts[1] !== $sourceRelative) return $failure;
 
-  // A directory at the same recorded pathname may have been replaced. Legacy
-  // unmarked data stays available for restore, never automatic purge authority.
-  $markerFile = appdataCleanupPlusQuarantineEntryMarkerFile($destination);
-  if (!is_file($markerFile) || is_link($markerFile)) return $failure;
-  $marker = readAppdataCleanupPlusQuarantineEntryMarker($destination);
-  foreach (array("id", "sourcePath", "destination", "quarantineRoot") as $key) {
-    if (!isset($marker[$key], $entry[$key]) || !is_string($marker[$key]) || !hash_equals((string)$entry[$key], $marker[$key])) return $failure;
-  }
-
   clearstatcache(true, $root);
   clearstatcache(true, $destination);
   $realRoot = @realpath($root);
@@ -1516,29 +1560,53 @@ function appdataCleanupPlusQuarantinePurgeSafetyReason($entry, $settings, &$iden
   if (!$realRoot || !$realDestination || !$rootStat || !$destinationStat ||
       strpos($realDestination, rtrim($realRoot, "/") . "/") !== 0) return $failure;
 
-  $managedReason = appdataCleanupPlusBuildManagedSystemLockReason($destination);
-  if ($managedReason !== "") return $managedReason;
-  $ownershipReason = appdataCleanupPlusCurrentOwnershipLockReason($destination, $settings, $diagnostics);
-  if ($ownershipReason !== "") return $ownershipReason;
-  clearstatcache(true, $root);
-  clearstatcache(true, $destination);
-  $currentRoot = @lstat($root);
-  $currentDestination = @lstat($destination);
-  if (!$currentRoot || !$currentDestination || $rootStat["dev"] !== $currentRoot["dev"] || $rootStat["ino"] !== $currentRoot["ino"] ||
-      $destinationStat["dev"] !== $currentDestination["dev"] || $destinationStat["ino"] !== $currentDestination["ino"] ||
-      @realpath($root) !== $realRoot || @realpath($destination) !== $realDestination) return $failure;
-  $identity = array("root" => $realRoot, "destination" => $realDestination);
+  $markerFile = appdataCleanupPlusQuarantineEntryMarkerFile($destination);
+  clearstatcache(true, $markerFile);
+  if (is_link($markerFile)) return $failure;
+  if (file_exists($markerFile)) {
+    if (!is_file($markerFile) || @filesize($markerFile) > 1048576) return $failure;
+    $marker = readAppdataCleanupPlusQuarantineEntryMarker($destination);
+    foreach (array("id", "sourcePath", "destination", "quarantineRoot") as $key) {
+      if (!isset($marker[$key], $entry[$key]) || !is_string($marker[$key]) || !hash_equals((string)$entry[$key], $marker[$key])) return $failure;
+    }
+  } elseif ($requireMarker || ($entry["recoveryOrigin"] ?? "") === "marker") {
+    return $failure;
+  } elseif (!empty($entry["markerRequired"])) {
+    // Preserve restore if writing the marker failed during the original move.
+    // This fallback is valid only for that same recorded directory identity.
+    $fallback = $entry["restoreIdentity"] ?? array();
+    if (empty($fallback["ino"]) || $fallback["ino"] !== $destinationStat["ino"] ||
+        ($fallback["dev"] ?? null) !== $destinationStat["dev"]) return $failure;
+  }
+  $identity = array($realRoot, $rootStat["dev"], $rootStat["ino"], $realDestination, $destinationStat["dev"], $destinationStat["ino"]);
   return "";
 }
 
-function purgeTrackedQuarantineEntry($entry, $options=array()) {
+function appdataCleanupPlusQuarantinePurgeSafetyReason($entry, $settings) {
+  $reason = appdataCleanupPlusQuarantineProvenanceReason($entry, true, $identity);
+  if ($reason !== "") return $reason;
+  $destination = $entry["destination"];
+  $reason = appdataCleanupPlusBuildManagedSystemLockReason($destination);
+  if ($reason === "") $reason = appdataCleanupPlusCurrentOwnershipLockReason($destination, $settings);
+  if ($reason !== "") return $reason;
+  $reason = appdataCleanupPlusQuarantineProvenanceReason($entry, true, $currentIdentity);
+  return $reason ?: ($identity !== $currentIdentity ? "Quarantine provenance could not be verified. The folder was left in place." : "");
+}
+
+function appdataCleanupPlusFindCurrentQuarantineEntry($entry) {
   $registry = getAppdataCleanupPlusQuarantineRegistry();
   $entryId = (string)($entry["id"] ?? "");
   $current = isset($registry[$entryId]) && is_array($registry[$entryId]) ? normalizeAppdataCleanupPlusQuarantineRecord($registry[$entryId]) : null;
-  if (!$current) return array("status" => "blocked", "message" => "The quarantine record changed. Refresh the manager before retrying.");
+  if (!$current) return null;
   foreach (array("sourcePath", "destination", "quarantineRoot") as $key) {
-    if (($entry[$key] ?? "") !== $current[$key]) return array("status" => "blocked", "message" => "The quarantine record changed. Refresh the manager before retrying.");
+    if (($entry[$key] ?? "") !== $current[$key]) return null;
   }
+  return $current;
+}
+
+function purgeTrackedQuarantineEntry($entry, $options=array()) {
+  $current = appdataCleanupPlusFindCurrentQuarantineEntry($entry);
+  if (!$current) return array("status" => "blocked", "message" => "The quarantine record changed. Refresh the manager before retrying.");
   if (!empty($options["scheduledPurge"]) && (!$current["purgeAt"] || strtotime($current["purgeAt"]) > time())) {
     return array("status" => "skipped", "message" => "The purge schedule changed. The folder was left in place.");
   }
@@ -1554,12 +1622,14 @@ function purgeTrackedQuarantineEntry($entry, $options=array()) {
     );
   }
 
-  $safetyReason = appdataCleanupPlusQuarantinePurgeSafetyReason($entry, getAppdataCleanupPlusSafetySettings(), $identity);
+  $safetyReason = appdataCleanupPlusQuarantinePurgeSafetyReason($entry, getAppdataCleanupPlusSafetySettings());
   if ($safetyReason !== "") return array("status" => "blocked", "message" => $safetyReason);
 
   $deleteResult = nativeDeleteDirectory($destination, array(
     "allowSymlinkEntries" => true,
-    "useExactPath" => true
+    "useExactPath" => true,
+    "protectQuarantine" => true,
+    "allowRootQuarantineMarker" => true
   ));
 
   if ( ! $deleteResult["ok"] ) {
@@ -1634,7 +1704,7 @@ function executeQuarantineManagerAction($entries, $action, $options=array()) {
 
 function sweepExpiredAppdataCleanupPlusQuarantineEntries() {
   $dueEntries = array();
-  $registry = pruneMissingAppdataCleanupPlusQuarantineRecords(recoverMissingAppdataCleanupPlusQuarantineRecords());
+  $registry = pruneMissingAppdataCleanupPlusQuarantineRecords(getAppdataCleanupPlusQuarantineRegistry());
   $nowTimestamp = time();
   $execution = array(
     "action" => "scheduled-purge",
@@ -1669,7 +1739,7 @@ function sweepExpiredAppdataCleanupPlusQuarantineEntries() {
         $recordId = (string)$result["id"];
         if (!isset($registry[$recordId]) || !is_array($registry[$recordId])) continue;
         $registry[$recordId]["purgeAt"] = "";
-        $registry[$recordId]["purgeScheduleSource"] = "";
+        $registry[$recordId]["purgeScheduleSource"] = "disabled";
         $registry[$recordId]["purgeErrorAt"] = date("c");
         $registry[$recordId]["purgeErrorMessage"] = (string)($result["message"] ?? "Scheduled purge failed.");
       }
@@ -1886,17 +1956,14 @@ function resolveCandidateForAction($candidate, $settings, $baseOperation) {
     }
   }
 
-  $quarantineRoot = buildCandidateQuarantineRoot($displayPath, $settings);
-  $normalizedDisplayPath = normalizeUserPath($displayPath);
-  $normalizedQuarantineRoot = normalizeUserPath($quarantineRoot);
-
-  if ( $normalizedDisplayPath === $normalizedQuarantineRoot || pathIsDescendant($quarantineRoot, $displayPath) ) {
+  $quarantineReason = appdataCleanupPlusCandidateQuarantineReason($displayPath, $settings);
+  if ( $quarantineReason !== "" ) {
     return array(
       "ok" => false,
       "path" => $candidatePath,
       "displayPath" => $displayPath,
       "status" => "blocked",
-      "message" => "Quarantine folders cannot be acted on here."
+      "message" => $quarantineReason
     );
   }
 
@@ -1925,6 +1992,12 @@ function quarantineCandidatePath($candidate, $displayPath, $settings) {
     );
   }
 
+  $sourceReason = appdataCleanupPlusCandidateQuarantineReason($displayPath, $settings);
+  if ( $sourceReason === "" ) $sourceReason = inspectDirectoryTreeForUnsafeEntries($displayPath, array(
+    "allowSymlinkEntries" => true, "protectQuarantine" => true
+  ));
+  if ( $sourceReason !== "" ) return array("ok" => false, "message" => $sourceReason, "destination" => $destination);
+
   if ( ! ensureDirectoryExists(dirname($destination)) ) {
     return array(
       "ok" => false,
@@ -1946,7 +2019,8 @@ function quarantineCandidatePath($candidate, $displayPath, $settings) {
       "quarantineRoot" => $quarantineRoot,
       "quarantinedAt" => $quarantinedAt,
       "purgeAt" => $defaultPurgeAt,
-      "purgeScheduleSource" => $defaultPurgeAt !== "" ? "default" : "",
+      "purgeScheduleSource" => "default",
+      "markerRequired" => true,
       "sourceKind" => isset($candidate["sourceKind"]) ? (string)$candidate["sourceKind"] : "template",
       "sourceLabel" => isset($candidate["sourceLabel"]) ? (string)$candidate["sourceLabel"] : "Template",
       "sourceDisplay" => isset($candidate["sourceDisplay"]) ? (string)$candidate["sourceDisplay"] : "",
@@ -1959,8 +2033,15 @@ function quarantineCandidatePath($candidate, $displayPath, $settings) {
       "reason" => isset($candidate["reason"]) ? (string)$candidate["reason"] : "",
       "sizeBytes" => isset($candidate["sizeBytes"]) && $candidate["sizeBytes"] !== null ? (int)$candidate["sizeBytes"] : null
     );
-    $recordSaved = registerAppdataCleanupPlusQuarantineRecord($quarantineRecord);
     $markerSaved = writeAppdataCleanupPlusQuarantineEntryMarker($quarantineRecord);
+    if (!$markerSaved) {
+      clearstatcache(true, $destination);
+      $stat = @lstat($destination);
+      if (isset($stat["dev"], $stat["ino"]) && $stat["ino"]) {
+        $quarantineRecord["restoreIdentity"] = array("dev" => $stat["dev"], "ino" => $stat["ino"]);
+      }
+    }
+    $recordSaved = registerAppdataCleanupPlusQuarantineRecord($quarantineRecord);
     clearCachedAppdataCleanupPlusPathStats($displayPath);
     clearCachedAppdataCleanupPlusPathStats($destination);
     return array(
@@ -2000,6 +2081,7 @@ function isSupportedOperation($operation) {
 
 function executeCandidateOperation($candidates, $settings, $operation, $options=array()) {
   $results = array();
+  $reviewScopes = array();
   $preview = isPreviewOperation($operation);
   $baseOperation = getBaseOperation($operation);
   $progressId = isset($options["operationProgressId"]) ? (string)$options["operationProgressId"] : "";
@@ -2030,6 +2112,18 @@ function executeCandidateOperation($candidates, $settings, $operation, $options=
         "message" => $baseOperation === "quarantine" ? "Would move to quarantine." : "Would permanently delete."
       );
 
+      if ( $resolved["storage"]["kind"] !== "zfs" ) {
+        $treeReason = inspectDirectoryTreeForUnsafeEntries($resolved["displayPath"], array(
+          "allowSymlinkEntries" => $baseOperation === "quarantine", "protectQuarantine" => true
+        ));
+        if ( $treeReason !== "" ) {
+          $previewResult["status"] = "blocked";
+          $previewResult["message"] = $treeReason;
+          $results[] = $previewResult;
+          continue;
+        }
+      }
+
       if ( $baseOperation === "quarantine" ) {
         $plan = buildQuarantinePlan($resolved["displayPath"], $settings);
         $previewResult["destination"] = $plan["destination"];
@@ -2050,6 +2144,11 @@ function executeCandidateOperation($candidates, $settings, $operation, $options=
         $previewResult["zfsSnapshotCount"] = isset($zfsPreview["snapshotCount"]) ? (int)$zfsPreview["snapshotCount"] : 0;
         if ( ! $zfsPreview["ok"] ) {
           $previewResult["status"] = "error";
+        } elseif ( $zfsPreview["scopeMountpoint"] !== $previewResult["datasetMountpoint"] ) {
+          $previewResult["status"] = "blocked";
+          $previewResult["message"] = "The ZFS delete scope changed or the review expired. Review the deletion again.";
+        } elseif ( !empty($candidate["id"]) ) {
+          $reviewScopes[(string)$candidate["id"]] = $zfsPreview["scopeDigest"];
         }
       }
 
@@ -2082,7 +2181,10 @@ function executeCandidateOperation($candidates, $settings, $operation, $options=
 
     if ( ! empty($resolved["storage"]["kind"]) && $resolved["storage"]["kind"] === "zfs" ) {
       $datasetName = (string)$resolved["storage"]["datasetName"];
-      $zfsPreview = appdataCleanupPlusPreviewZfsDatasetDestroy($datasetName, $settings);
+      $reviewedScope = $options["zfsReviewScopes"][(string)($candidate["id"] ?? "")] ?? "";
+      $zfsPreview = $reviewedScope !== ""
+        ? appdataCleanupPlusPreviewZfsDatasetDestroy($datasetName, $settings)
+        : array("ok" => false, "message" => "The ZFS delete scope changed or the review expired. Review the deletion again.");
       if ( $progressId !== "" && function_exists("appdataCleanupPlusUpdateOperationProgress") ) {
         appdataCleanupPlusUpdateOperationProgress($progressId, array(
           "currentPath" => $datasetName,
@@ -2090,7 +2192,7 @@ function executeCandidateOperation($candidates, $settings, $operation, $options=
         ), true);
       }
       $deleteResult = $zfsPreview["ok"]
-        ? appdataCleanupPlusDestroyZfsDataset($datasetName, ! empty($zfsPreview["recursive"]), $settings, $resolved["displayPath"], (string)$resolved["storage"]["datasetMountpoint"])
+        ? appdataCleanupPlusDestroyZfsDataset($datasetName, ! empty($zfsPreview["recursive"]), $settings, $resolved["displayPath"], (string)$resolved["storage"]["datasetMountpoint"], $reviewedScope)
         : $zfsPreview;
 
       if ( ! empty($deleteResult["ok"]) ) {
@@ -2120,7 +2222,7 @@ function executeCandidateOperation($candidates, $settings, $operation, $options=
     }
 
     $deleteResult = nativeDeleteDirectory($resolved["displayPath"], array(
-      "operationProgressId" => $progressId
+      "operationProgressId" => $progressId, "useExactPath" => true, "protectQuarantine" => true
     ));
     $results[] = array(
       "path" => $resolved["path"],
@@ -2136,6 +2238,7 @@ function executeCandidateOperation($candidates, $settings, $operation, $options=
 
   return array(
     "preview" => $preview,
+    "zfsReviewScopes" => $reviewScopes,
     "operation" => $baseOperation,
     "results" => $results,
     "summary" => buildOperationSummary($results)

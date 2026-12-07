@@ -69,6 +69,7 @@
     quarantine: {
       loading: false,
       loaded: false,
+      dataVersion: 0,
       entries: [],
       selected: {},
       summary: { count: 0, sizeLabel: "0 B" },
@@ -1480,6 +1481,7 @@
       return;
     }
 
+    var dataVersion = state.quarantine.dataVersion;
     state.quarantine.loading = true;
     if (forceRefresh) {
       state.quarantine.loaded = false;
@@ -1489,16 +1491,18 @@
     apiPostForUserAction({
       action: "getQuarantineEntries"
     }).done(function(response) {
+      state.quarantine.loading = false;
+      if (dataVersion !== state.quarantine.dataVersion) return;
       var quarantine = response.quarantine || {};
       setQuarantineEntries(quarantine.entries, quarantine.summary);
       state.quarantine.loaded = true;
-      state.quarantine.loading = false;
       renderPanels();
       if (typeof onComplete === "function") {
         onComplete();
       }
     }).fail(function(xhr) {
       state.quarantine.loading = false;
+      if (dataVersion !== state.quarantine.dataVersion) return;
       if (isQuarantineManagerModalVisible()) {
         ACP.showModal(
           ACP.t(strings, "quarantineFailedTitle", "Quarantine failed"),
@@ -3214,6 +3218,8 @@
   }
 
   function setQuarantineEntries(entries, summary) {
+    state.quarantine.dataVersion++;
+    state.quarantine.summaryRequestToken = "";
     state.quarantine.entries = $.isArray(entries) ? entries : [];
     state.quarantine.summary = $.extend({ count: 0, sizeLabel: "0 B" }, summary || {});
     state.quarantine.restoreConflict = null;
@@ -5436,10 +5442,15 @@
       }
     }).fail(function(xhr) {
       if (requestVersion !== settingsRequestVersion) return;
-      state.settings = previousSettings;
+      var saved = xhr && xhr.responseJSON || {};
+      state.settings = $.isPlainObject(saved.settings) ? $.extend({}, previousSettings, saved.settings) : previousSettings;
       state.rows = previousRows;
       state.summary = previousSummary;
       state.appdataSources = previousAppdataSources;
+      if (saved.quarantine) {
+        setQuarantineEntries(saved.quarantine.entries, saved.quarantine.summary);
+        state.quarantine.loaded = true;
+      }
       if (normalizedOptions.resetQuarantineScheduleInput) {
         syncQuarantinePurgeInputDefaults(true);
       }
@@ -6385,6 +6396,7 @@
 
     if (context.baseOperation === "delete") {
       if (selectionIncludesZfsRows(selectedRows)) {
+        var reviewedScanToken = state.scanToken;
         setBusy(true);
         ACP.applyDeleteModalClass("");
         ACP.showModal({
@@ -6398,7 +6410,7 @@
 
         apiPostForUserAction({
           action: "executeCandidateAction",
-          scanToken: state.scanToken,
+          scanToken: reviewedScanToken,
           candidateIds: JSON.stringify($.map(selectedRows, function(row) {
             return row.id;
           })),
@@ -6439,7 +6451,10 @@
               return false;
             }
 
-            runCandidateOperation(selectedRows, context.operation);
+            runCandidateOperation(selectedRows, context.operation, {
+              scanToken: reviewedScanToken,
+              zfsReview: response.zfsReview
+            });
             return true;
           });
           ACP.applyDeleteModalClass("acp-delete-modal acp-delete-modal-review", buildOperationPreviewHtml(previewResults, context, {
@@ -6492,7 +6507,7 @@
     }));
   }
 
-  function runCandidateOperation(selectedRows, operation) {
+  function runCandidateOperation(selectedRows, operation, review) {
     var context = buildOperationContext(operation, selectedRows);
     var useProgressModal = !context.preview && context.baseOperation === "delete";
     var operationProgressId = !context.preview ? createOperationProgressId() : "";
@@ -6519,7 +6534,7 @@
 
     requestData = {
       action: "executeCandidateAction",
-      scanToken: state.scanToken,
+      scanToken: review ? review.scanToken : state.scanToken,
       candidateIds: JSON.stringify($.map(selectedRows, function(row) {
         return row.id;
       })),
@@ -6529,6 +6544,7 @@
     if (operationProgressId) {
       requestData.operationProgressId = operationProgressId;
     }
+    if (review && review.zfsReview) requestData.zfsReview = review.zfsReview;
 
     apiPostForUserAction(requestData).done(function(response) {
       setBusy(false);
@@ -6920,6 +6936,11 @@
 
     inspectQuarantineRestoreConflicts(requestedEntryIds, function(preview) {
       var conflictCount = Number((preview && preview.summary && preview.summary.conflicts) || 0);
+      var blockedCount = Number((preview && preview.summary && preview.summary.blocked) || 0);
+      if (blockedCount === requestedEntryIds.length) {
+        ACP.showModal(ACP.tr("Restore blocked"), ACP.tr("The restore path is protected. Review the original location before restoring."), "warning");
+        return;
+      }
 
       if (conflictCount > 0) {
         openRestoreConflictDialog(requestedEntryIds, preview);

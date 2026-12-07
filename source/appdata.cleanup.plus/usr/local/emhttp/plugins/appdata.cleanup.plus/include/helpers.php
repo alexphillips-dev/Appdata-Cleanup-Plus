@@ -2134,6 +2134,7 @@ function writeAppdataCleanupPlusSnapshot($candidateMap) {
   $snapshot = array(
     "token" => appdataCleanupPlusRandomToken(),
     "scope" => appdataCleanupPlusSnapshotScopeKey(),
+    "zfsReviewKey" => bin2hex(random_bytes(32)),
     "issuedAt" => date("c"),
     "expiresAt" => date("c", time() + appdataCleanupPlusSnapshotTtlSeconds()),
     "candidates" => is_array($candidateMap) ? $candidateMap : array()
