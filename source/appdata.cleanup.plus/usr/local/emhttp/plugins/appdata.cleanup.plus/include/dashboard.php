@@ -1421,6 +1421,8 @@ function buildFilesystemCandidateMap($templateVolumes, $containers, $settings, $
     "candidateLimit" => $candidateLimit,
     "candidateCount" => 0,
     "directChildDirectoryCount" => 0,
+    "checkedSourceCount" => 0,
+    "unavailableSourceCount" => 0,
     "truncated" => false,
     "truncatedAtSourceRoot" => "",
     "rootMounted" => false,
@@ -1468,6 +1470,7 @@ function buildFilesystemCandidateMap($templateVolumes, $containers, $settings, $
     }
 
     if ( ! $sourceRoot || ! is_dir($sourceRoot) ) {
+      $discoveryMeta["unavailableSourceCount"]++;
       continue;
     }
 
@@ -1481,8 +1484,10 @@ function buildFilesystemCandidateMap($templateVolumes, $containers, $settings, $
 
     $entries = @scandir($sourceRoot);
     if ( ! is_array($entries) ) {
+      $discoveryMeta["unavailableSourceCount"]++;
       continue;
     }
+    $discoveryMeta["checkedSourceCount"]++;
 
     $excludedRoots[appdataCleanupPlusPathComparisonKey(rtrim($sourceRoot, "/") . "/.appdata-cleanup-plus-quarantine")] = true;
     $referenceIndexKey = appdataCleanupPlusPathComparisonKey($sourceRoot);

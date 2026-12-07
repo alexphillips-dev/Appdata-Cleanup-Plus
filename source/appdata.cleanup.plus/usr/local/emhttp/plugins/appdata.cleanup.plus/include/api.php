@@ -97,10 +97,22 @@ function appdataCleanupPlusSanitizeScanMetrics($metrics) {
     $next = array("name" => $phase["name"]);
     foreach ($counts as $key) if (isset($phase[$key]) && is_numeric($phase[$key])) $next[$key] = max(0, min(100000000, (int)$phase[$key]));
     foreach ($flags as $key) if (isset($phase[$key]) && is_bool($phase[$key])) $next[$key] = $phase[$key];
-    if (in_array($phase["name"], array("row_build", "fallback_heavy_row_build"), true)) {
-      foreach (array("pathClassificationMs", "storageResolutionMs", "pathSafetyMs", "folderStatsMs", "mountEvidenceMs") as $key) {
-        if (is_int($phase[$key] ?? null)) $next[$key] = max(0, min(100000000, $phase[$key]));
-      }
+    switch ($phase["name"]) {
+      case "row_build":
+      case "fallback_heavy_row_build":
+        $detailKeys = array("pathClassificationMs", "storageResolutionMs", "pathSafetyMs", "folderStatsMs", "mountEvidenceMs");
+        break;
+      case "filesystem_discovery":
+        $detailKeys = array("checkedSourceCount", "unavailableSourceCount");
+        break;
+      case "snapshot_write":
+        $detailKeys = array("pruneMs", "commitMs", "pruneInspectedCount");
+        break;
+      default:
+        $detailKeys = array();
+    }
+    foreach ($detailKeys as $key) {
+      if (is_int($phase[$key] ?? null)) $next[$key] = max(0, min(100000000, $phase[$key]));
     }
     $out["phases"][] = $next;
   }
@@ -142,22 +154,7 @@ function buildAuditHistoryPayload($limit=0) {
 }
 
 function buildDashboardQuarantineSummaryPayload() {
-  $summary = array(
-    "count" => 0,
-    "sizeBytes" => 0,
-    "sizeLabel" => "0 B"
-  );
-
-  try {
-    $quarantineManager = buildQuarantineManagerPayload(false);
-    if ( ! empty($quarantineManager["summary"]) && is_array($quarantineManager["summary"]) ) {
-      $summary = $quarantineManager["summary"];
-    }
-  } catch ( Throwable $throwable ) {
-    error_log("Appdata Cleanup Plus quarantine summary failed during dashboard load: " . $throwable->getMessage());
-  }
-
-  return $summary;
+  return buildQuarantineManagerPayload(false)["summary"];
 }
 
 function appdataCleanupPlusOperationProgressDir() {
@@ -1354,6 +1351,9 @@ function appdataCleanupPlusDiagnosticsLatestScanSummary() {
     if ( ! empty($phase["truncated"]) ) {
       $warningFlags[] = "filesystem-discovery-truncated";
     }
+    if ( ! empty($phase["unavailableSourceCount"]) ) {
+      $warningFlags[] = "filesystem-discovery-source-unavailable";
+    }
     if ( array_key_exists("snapshotWritten", $phase) && empty($phase["snapshotWritten"]) ) {
       $warningFlags[] = "snapshot-write-failed";
     }
@@ -1755,6 +1755,7 @@ function appdataCleanupPlusBuildDashboardScan() {
   $filesystemDiscoveryMeta = array();
   $composeMeta = array();
   $settings = getAppdataCleanupPlusSafetySettings();
+  getAppdataCleanupPlusQuarantineRegistry();
   appdataCleanupPlusMarkScanPhase($scanMetrics, "settings");
 
   $allFiles = glob(appdataCleanupPlusDockerTemplateDir() . "/*.xml");
@@ -1798,6 +1799,8 @@ function appdataCleanupPlusBuildDashboardScan() {
   appdataCleanupPlusMarkScanPhase($scanMetrics, "filesystem_discovery", array(
     "filesystemVolumeCount" => count($filesystemVolumes),
     "directChildDirectoryCount" => isset($filesystemDiscoveryMeta["directChildDirectoryCount"]) ? (int)$filesystemDiscoveryMeta["directChildDirectoryCount"] : 0,
+    "checkedSourceCount" => $filesystemDiscoveryMeta["checkedSourceCount"],
+    "unavailableSourceCount" => $filesystemDiscoveryMeta["unavailableSourceCount"],
     "truncated" => ! empty($filesystemDiscoveryMeta["truncated"]),
     "rootMounted" => ! empty($filesystemDiscoveryMeta["rootMounted"])
   ));
@@ -1836,10 +1839,11 @@ function appdataCleanupPlusBuildDashboardScan() {
     "composeInventoryUncertain" => ! empty($composeMeta["uncertain"])
   ) + $rowTiming);
 
-  $snapshot = writeAppdataCleanupPlusSnapshot(buildSnapshotCandidateMap($rows));
+  $snapshotTiming = array();
+  $snapshot = writeAppdataCleanupPlusSnapshot(buildSnapshotCandidateMap($rows), $snapshotTiming);
   appdataCleanupPlusMarkScanPhase($scanMetrics, "snapshot_write", array(
     "snapshotWritten" => (bool)$snapshot
-  ));
+  ) + $snapshotTiming);
 
   $scanWarningMessage = "";
 
@@ -1849,6 +1853,10 @@ function appdataCleanupPlusBuildDashboardScan() {
 
   if ( ! empty($filesystemDiscoveryMeta["rootMounted"]) ) {
     $scanWarningMessage = acpJoinMessages(array("Folder discovery was skipped because an installed container maps the configured appdata root. Review its Docker path mappings; keep required mappings. Saved-template results may still appear. Stopped containers are checked too.", $scanWarningMessage));
+  }
+
+  if ( ! empty($filesystemDiscoveryMeta["unavailableSourceCount"]) ) {
+    $scanWarningMessage = acpJoinMessages(array("One or more appdata sources could not be read. Check Appdata Sources and rescan.", $scanWarningMessage));
   }
 
   if ( ! empty($composeMeta["uncertain"]) ) {
@@ -2027,6 +2035,7 @@ function handleGetCandidateDetails() {
 
 function handleSaveSafetySettings() {
   $currentSettings = getAppdataCleanupPlusSafetySettings();
+  if (isset($_POST["defaultQuarantinePurgeDays"])) getAppdataCleanupPlusQuarantineRegistry();
   $defaultDays = (int)$currentSettings["defaultQuarantinePurgeDays"];
   if (isset($_POST["defaultQuarantinePurgeDays"])) {
     $rawDefaultDays = getPostedString("defaultQuarantinePurgeDays");
@@ -2201,6 +2210,7 @@ function handleExecuteCandidateAction() {
   $operation = getRequestedOperation();
   $resolvedCandidates = resolveSnapshotCandidates($token, $candidateIds);
   $settings = getAppdataCleanupPlusSafetySettings();
+  getAppdataCleanupPlusQuarantineRegistry();
   $progressId = appdataCleanupPlusOperationProgressId(getPostedString("operationProgressId"));
   $baseOperation = getBaseOperation($operation);
   $trackProgress = ! isPreviewOperation($operation);

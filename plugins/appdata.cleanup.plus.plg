@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "appdata.cleanup.plus">
 <!ENTITY author    "alexphillips-dev">
-<!ENTITY version "2026.12.07.04">
-<!ENTITY md5 "699a5f3d39efa118e6cc9076ec6a179d">
+<!ENTITY version "2026.12.07.05">
+<!ENTITY md5 "5a0eda308a321a080893d03e6d931bd3">
 <!ENTITY launch    "Settings/AppdataCleanupPlus">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github    "alexphillips-dev/Appdata-Cleanup-Plus">
@@ -13,6 +13,12 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" min="7.0.0" launch="&launch;" pluginURL="&pluginURL;" icon="appdata.cleanup.plus.png" support="https://forums.unraid.net/topic/197975-plugin-appdata-cleanup-plus/">
 
 <CHANGES>
+###2026.12.07.05
+- Report unreadable safety settings and quarantine records, preserve damaged state, and pause affected operations including scheduled purge.
+- Warn when an appdata source is unavailable and retain results discovered on accessible sources.
+- Recover from busy or timed-out scans and show previous results read-only until a fresh scan succeeds.
+- Include snapshot pruning and commit timings and inspected file counts in diagnostics.
+
 ###2026.12.07.04
 - Speed up dashboard scans by reusing path comparisons while the scan runs. Cleanup still checks current ownership before acting.
 - Add browser request and dashboard rendering timings, detailed server row timings, and aggregate cache counters to sanitized diagnostics exports.

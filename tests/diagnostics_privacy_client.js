@@ -357,7 +357,9 @@ const scanTiming = privacy.sanitizeDiagnosticsScanMetrics({
   phases: [
     {name:'docker_query', mountEvidenceMs:4},
     {name:'row_build', pathClassificationMs:4, storageResolutionMs:'3', pathSafetyMs:-5, folderStatsMs:2, mountEvidenceMs:100000001, raw:'private-canary'},
-    {name:'fallback_heavy_row_build', folderStatsMs:10}
+    {name:'fallback_heavy_row_build', folderStatsMs:10},
+    {name:'filesystem_discovery', checkedSourceCount:2, unavailableSourceCount:1, commitMs:17},
+    {name:'snapshot_write', pruneMs:5, commitMs:9, pruneInspectedCount:12, file:'/home/private-canary'}
   ],
   pathComparisonCache:{hitCount:80, missCount:'not-numeric', entryCount:9, capacityReached:false, entries:{'/mnt/user/private-canary':9}}
 });
@@ -366,7 +368,9 @@ const scrubbedTiming = privacy.sanitizeDiagnosticsValue(scanTiming,collisionReda
 assert.deepEqual(JSON.parse(JSON.stringify(scrubbedTiming.phases)),[
   {name:'docker_query'},
   {name:'row_build', pathClassificationMs:4, pathSafetyMs:0, folderStatsMs:2, mountEvidenceMs:100000000},
-  {name:'fallback_heavy_row_build', folderStatsMs:10}
+  {name:'fallback_heavy_row_build', folderStatsMs:10},
+  {name:'filesystem_discovery', checkedSourceCount:2, unavailableSourceCount:1},
+  {name:'snapshot_write', pruneMs:5, commitMs:9, pruneInspectedCount:12}
 ]);
 assert.deepEqual(JSON.parse(JSON.stringify(scrubbedTiming.pathComparisonCache)),{hitCount:80, entryCount:9, capacityReached:false});
 console.log("diagnostics_privacy_client: executable client redaction checks passed.");

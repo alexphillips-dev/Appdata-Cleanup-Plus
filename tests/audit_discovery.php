@@ -318,6 +318,36 @@ try {
   foreach (array('pathClassificationMs', 'storageResolutionMs', 'pathSafetyMs', 'folderStatsMs', 'mountEvidenceMs') as $field) {
     discoveryCheck(is_int($phases['row_build'][$field] ?? null) && $phases['row_build'][$field] >= 0, 'The scan reports each row-build timing.');
   }
+  foreach (array('pruneMs', 'commitMs', 'pruneInspectedCount') as $field) {
+    discoveryCheck(is_int($phases['snapshot_write'][$field] ?? null) && $phases['snapshot_write'][$field] >= 0, 'The dashboard reports snapshot prune and commit metrics.');
+  }
+  $withUnavailable = $settings;
+  $withUnavailable['manualAppdataSources'][] = $root . '/missing-source';
+  discoveryCheck(setAppdataCleanupPlusSafetySettings($withUnavailable), 'Add one missing source to the fixture.');
+  $partial = buildDashboardPayload()['payload'];
+  $partialPhases = array_column($partial['scanMetrics']['phases'], null, 'name');
+  $partialRows = array_column($partial['rows'], null, 'path');
+  discoveryCheck($partialPhases['filesystem_discovery']['unavailableSourceCount'] === $phases['filesystem_discovery']['unavailableSourceCount'] + 1 &&
+    $partialPhases['filesystem_discovery']['checkedSourceCount'] === $phases['filesystem_discovery']['checkedSourceCount'] && !empty($partialRows[$candidate]['canDelete']),
+    'An unavailable source is reported while verified rows from readable sources remain available.');
+  discoveryCheck(strpos($partial['scanWarningMessage'], 'appdata sources could not be read') !== false &&
+    in_array('filesystem-discovery-source-unavailable', appdataCleanupPlusDiagnosticsLatestScanSummary()['warningFlags'], true),
+    'The dashboard and persisted diagnostics report incomplete discovery.');
+  discoveryCheck($partialPhases['snapshot_write']['pruneInspectedCount'] > 0, 'A second scan measures inspection of the existing snapshot.');
+  if (function_exists('posix_geteuid') && posix_geteuid() !== 0) {
+    $unreadable = $root . '/missing-source';
+    mkdir($unreadable, 0700);
+    chmod($unreadable, 0000);
+    try {
+      $partial = buildDashboardPayload()['payload'];
+      $partialPhases = array_column($partial['scanMetrics']['phases'], null, 'name');
+      discoveryCheck($partialPhases['filesystem_discovery']['unavailableSourceCount'] === $phases['filesystem_discovery']['unavailableSourceCount'] + 1,
+        'A directory that cannot be enumerated is counted as unavailable.');
+    } finally {
+      chmod($unreadable, 0700);
+    }
+  }
+  discoveryCheck(setAppdataCleanupPlusSafetySettings($settings), 'Restore fixture sources.');
   $store =& appdataCleanupPlusRuntimeStore();
   discoveryCheck(!isset($store['scanPathComparison']), 'The scan comparison cache ends with the scan.');
   $selection = resolveSnapshotCandidates($scan['scanToken'], array($rows[$candidate]['id']));

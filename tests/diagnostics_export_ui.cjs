@@ -463,11 +463,16 @@ async function finalPrivacyCase(browser) {
   try {
     await page.evaluate(() => {
       exportFixture.state.scanWarningMessage='Verification incomplete.';
+      exportFixture.state.scanStale=true;
       exportFixture.state.composeUnverifiedProjects=['SyntheticComposePrivate <img src=x onerror=alert(1)>'];
       exportFixture.state.scanBrowserTiming={requestMs:92,applyResponseMs:6};
       exportFixture.state.scanMetrics={
         totalMs:75,
-        phases:[{name:'row_build',durationMs:31,pathClassificationMs:7,storageResolutionMs:5,pathSafetyMs:8,folderStatsMs:1,mountEvidenceMs:9}],
+        phases:[
+          {name:'row_build',durationMs:31,pathClassificationMs:7,storageResolutionMs:5,pathSafetyMs:8,folderStatsMs:1,mountEvidenceMs:9},
+          {name:'filesystem_discovery',checkedSourceCount:2,unavailableSourceCount:1},
+          {name:'snapshot_write',pruneMs:3,commitMs:4,pruneInspectedCount:15,path:'/home/SyntheticCachePath'}
+        ],
         pathComparisonCache:{hitCount:75,missCount:14,entryCount:14,capacityReached:false,entries:{'/unfamiliar/SyntheticCacheKey':'SyntheticCachePath'}}
       };
       exportFixture.renderDashboardForTest();
@@ -497,8 +502,13 @@ async function finalPrivacyCase(browser) {
     assert.ok(text.includes('read failed'),'Useful failure context survives redaction');
     assert.ok(!text.includes('SyntheticComposePrivate'),'Local Compose stack names stay out of exports.');
     const payload=JSON.parse(text);assert.equal(payload.redaction.version,3);
+    assert.equal(payload.scan.stale,true,'The exported scan is labeled if current rows came from a previous response.');
     assert.deepEqual(payload.scan.browserTiming,{requestMs:92,applyResponseMs:6});
-    assert.deepEqual(payload.scan.metrics.phases,[{name:'row_build',durationMs:31,pathClassificationMs:7,storageResolutionMs:5,pathSafetyMs:8,folderStatsMs:1,mountEvidenceMs:9}]);
+    assert.deepEqual(payload.scan.metrics.phases,[
+      {name:'row_build',durationMs:31,pathClassificationMs:7,storageResolutionMs:5,pathSafetyMs:8,folderStatsMs:1,mountEvidenceMs:9},
+      {name:'filesystem_discovery',checkedSourceCount:2,unavailableSourceCount:1},
+      {name:'snapshot_write',pruneMs:3,commitMs:4,pruneInspectedCount:15}
+    ]);
     assert.deepEqual(payload.scan.metrics.pathComparisonCache,{hitCount:75,missCount:14,entryCount:14,capacityReached:false});
     assert.ok(!/SyntheticCacheKey|SyntheticCachePath/.test(text),'Final JSON excludes raw cache entries.');
     await expandSummary(page);

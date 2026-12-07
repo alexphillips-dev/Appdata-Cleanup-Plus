@@ -1437,6 +1437,53 @@ function readAppdataCleanupPlusJsonFile($path, $default=array()) {
   return is_array($decoded) ? $decoded : $default;
 }
 
+class AppdataCleanupPlusStateReadException extends RuntimeException {
+  public $state;
+  public $reasonCode;
+
+  public function __construct($state, $reasonCode) {
+    $this->state = $state;
+    $this->reasonCode = $reasonCode;
+    parent::__construct($state === "safety-settings"
+      ? "Safety settings are unavailable. Check Diagnostics in Tools."
+      : "The quarantine registry is unavailable. Check Diagnostics in Tools.");
+  }
+}
+
+function appdataCleanupPlusReadRequiredState($path, $state) {
+  clearstatcache(true, $path);
+  $stat = @lstat($path);
+  if (!$stat) {
+    for ($parent = dirname($path); $parent !== dirname($parent); $parent = dirname($parent)) {
+      if (is_dir($parent)) {
+        if (!is_readable($parent) || (DIRECTORY_SEPARATOR === "/" && !is_executable($parent))) {
+          throw new AppdataCleanupPlusStateReadException($state, "unreadable");
+        }
+        break;
+      }
+      if (file_exists($parent) || is_link($parent)) throw new AppdataCleanupPlusStateReadException($state, "inspection_refused");
+    }
+    return array();
+  }
+  if (($stat["mode"] & 0170000) !== 0100000) throw new AppdataCleanupPlusStateReadException($state, "inspection_refused");
+
+  $handle = @fopen($path, "rb");
+  if (!is_resource($handle)) throw new AppdataCleanupPlusStateReadException($state, "unreadable");
+  try {
+    $opened = fstat($handle);
+    if (!$opened || ($opened["mode"] & 0170000) !== 0100000 || $opened["dev"] !== $stat["dev"] || $opened["ino"] !== $stat["ino"]) {
+      throw new AppdataCleanupPlusStateReadException($state, "inspection_refused");
+    }
+    $contents = stream_get_contents($handle);
+  } finally {
+    fclose($handle);
+  }
+  if ($contents === false || strlen($contents) !== $opened["size"]) throw new AppdataCleanupPlusStateReadException($state, "unreadable");
+  $data = json_decode($contents, true);
+  if (!is_array($data)) throw new AppdataCleanupPlusStateReadException($state, "invalid_json");
+  return $data;
+}
+
 function appdataCleanupPlusJsonFlags($flags=0) {
   $flags |= JSON_UNESCAPED_SLASHES;
 
@@ -1594,7 +1641,7 @@ function writeAppdataCleanupPlusJsonFile($path, $payload) {
   }
 }
 
-function mutateAppdataCleanupPlusJsonFile($path, $default, $mutator) {
+function mutateAppdataCleanupPlusJsonFile($path, $default, $mutator, $requiredState="") {
   $snapshot = appdataCleanupPlusIsSnapshotFile($path);
   if ( ! is_callable($mutator) || (! appdataCleanupPlusIsRuntimePath($path) && ! ensureAppdataCleanupPlusConfigDir()) || (! $snapshot && ! ensureAppdataCleanupPlusDirectory(dirname($path))) ) {
     return false;
@@ -1607,7 +1654,7 @@ function mutateAppdataCleanupPlusJsonFile($path, $default, $mutator) {
 
   try {
     if ( $snapshot && ! ensureAppdataCleanupPlusDirectory(dirname($path)) ) return false;
-    $current = readAppdataCleanupPlusJsonFile($path, $default);
+    $current = $requiredState === "" ? readAppdataCleanupPlusJsonFile($path, $default) : appdataCleanupPlusReadRequiredState($path, $requiredState);
     $next = call_user_func($mutator, $current);
     return appdataCleanupPlusWriteJsonFileUnlocked($path, $next);
   } finally {
@@ -1737,11 +1784,13 @@ function normalizeAppdataCleanupPlusSafetySettings($settings) {
 }
 
 function getAppdataCleanupPlusSafetySettings() {
-  return normalizeAppdataCleanupPlusSafetySettings(readAppdataCleanupPlusJsonFile(appdataCleanupPlusSafetySettingsFile(), array()));
+  return normalizeAppdataCleanupPlusSafetySettings(appdataCleanupPlusReadRequiredState(appdataCleanupPlusSafetySettingsFile(), "safety-settings"));
 }
 
 function setAppdataCleanupPlusSafetySettings($settings) {
-  return writeAppdataCleanupPlusJsonFile(appdataCleanupPlusSafetySettingsFile(), normalizeAppdataCleanupPlusSafetySettings($settings));
+  return mutateAppdataCleanupPlusJsonFile(appdataCleanupPlusSafetySettingsFile(), array(), function() use ($settings) {
+    return normalizeAppdataCleanupPlusSafetySettings($settings);
+  }, "safety-settings");
 }
 
 function appdataCleanupPlusRandomToken() {
@@ -1987,13 +2036,13 @@ function getAppdataCleanupPlusAuditHistory($limit=0) {
 }
 
 function getAppdataCleanupPlusQuarantineRegistry() {
-  $registry = readAppdataCleanupPlusJsonFile(appdataCleanupPlusQuarantineRegistryFile(), array());
-
-  return is_array($registry) ? $registry : array();
+  return appdataCleanupPlusReadRequiredState(appdataCleanupPlusQuarantineRegistryFile(), "quarantine-registry");
 }
 
 function setAppdataCleanupPlusQuarantineRegistry($registry) {
-  return writeAppdataCleanupPlusJsonFile(appdataCleanupPlusQuarantineRegistryFile(), is_array($registry) ? $registry : array());
+  return mutateAppdataCleanupPlusJsonFile(appdataCleanupPlusQuarantineRegistryFile(), array(), function() use ($registry) {
+    return is_array($registry) ? $registry : array();
+  }, "quarantine-registry");
 }
 
 function mutateAppdataCleanupPlusQuarantineRegistry($mutator, &$committedRegistry=null) {
@@ -2005,14 +2054,14 @@ function mutateAppdataCleanupPlusQuarantineRegistry($mutator, &$committedRegistr
   try {
     // Missing state can be initialized; unreadable or corrupt existing state
     // must not be replaced by a mutation based on an assumed empty registry.
-    $registry = readAppdataCleanupPlusJsonFile($path, null);
-    if ( $registry === null && ! file_exists($path) && ! is_link($path) ) $registry = array();
-    if ( ! is_array($registry) ) return false;
+    $registry = appdataCleanupPlusReadRequiredState($path, "quarantine-registry");
     $next = call_user_func($mutator, $registry);
     if ( ! is_array($next) ) return false;
     if ( $next !== $registry && ! appdataCleanupPlusWriteJsonFileUnlocked($path, $next) ) return false;
     $committedRegistry = $next;
     return true;
+  } catch (AppdataCleanupPlusStateReadException $exception) {
+    return false;
   } finally {
     appdataCleanupPlusCloseJsonFileLock($lock);
   }
@@ -2139,14 +2188,16 @@ function appdataCleanupPlusSnapshotTtlSeconds() {
 
 function cleanupExpiredAppdataCleanupPlusSnapshots() {
   $root = appdataCleanupPlusSnapshotStorageDir();
-  if ( ! is_dir($root) ) return;
+  if ( ! is_dir($root) ) return 0;
   // Lock outside removable scope directories. New writers create their scope
   // only after taking this same lock, so expiry cannot strand a pending write.
   $lock = appdataCleanupPlusOpenJsonFileLock($root);
-  if ( ! is_resource($lock) ) return;
+  if ( ! is_resource($lock) ) return 0;
+  $inspectedCount = 0;
   try {
     foreach ( (array)glob($root . "/*/*.json") as $snapshotFile ) {
       if ( is_link($snapshotFile) || pathHasSymlinkSegment($snapshotFile) ) continue;
+      $inspectedCount++;
       $snapshot = readAppdataCleanupPlusJsonFile($snapshotFile, array());
       $expiresAt = isset($snapshot["expiresAt"]) ? strtotime((string)$snapshot["expiresAt"]) : 0;
       if ( ! $expiresAt || $expiresAt < time() ) @unlink($snapshotFile);
@@ -2157,10 +2208,13 @@ function cleanupExpiredAppdataCleanupPlusSnapshots() {
   } finally {
     appdataCleanupPlusCloseJsonFileLock($lock);
   }
+  return $inspectedCount;
 }
 
-function writeAppdataCleanupPlusSnapshot($candidateMap) {
-  cleanupExpiredAppdataCleanupPlusSnapshots();
+function writeAppdataCleanupPlusSnapshot($candidateMap, &$timing=null) {
+  $started = hrtime(true);
+  $inspectedCount = cleanupExpiredAppdataCleanupPlusSnapshots();
+  $commitStarted = hrtime(true);
 
   $snapshot = array(
     "token" => appdataCleanupPlusRandomToken(),
@@ -2172,11 +2226,15 @@ function writeAppdataCleanupPlusSnapshot($candidateMap) {
   );
 
   $snapshotFile = appdataCleanupPlusSnapshotFile($snapshot["token"]);
-  if ( ! $snapshotFile || ! writeAppdataCleanupPlusJsonFile($snapshotFile, $snapshot) ) {
-    return null;
+  $written = $snapshotFile && writeAppdataCleanupPlusJsonFile($snapshotFile, $snapshot);
+  if (is_array($timing)) {
+    $timing = array(
+      "pruneMs" => (int)round(($commitStarted - $started) / 1000000),
+      "commitMs" => (int)round((hrtime(true) - $commitStarted) / 1000000),
+      "pruneInspectedCount" => $inspectedCount
+    );
   }
-
-  return $snapshot;
+  return $written ? $snapshot : null;
 }
 
 function getAppdataCleanupPlusSnapshot($token) {

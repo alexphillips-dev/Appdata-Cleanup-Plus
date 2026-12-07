@@ -193,6 +193,13 @@ try {
         "message" => "Unsupported action."
       ), 400);
   }
+} catch ( AppdataCleanupPlusStateReadException $exception ) {
+  jsonResponse(array(
+    "ok" => false,
+    "message" => $exception->getMessage(),
+    "state" => $exception->state,
+    "reasonCode" => $exception->reasonCode
+  ), 503);
 } catch ( Throwable $throwable ) {
   error_log("Appdata Cleanup Plus exec failure: " . $throwable->getMessage() . " in " . $throwable->getFile() . ":" . $throwable->getLine());
   jsonResponse(array(

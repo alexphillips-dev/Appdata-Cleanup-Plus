@@ -141,9 +141,9 @@
     var selectedCount = 0;
     var selectionDisabled = false;
     var summary = quarantine.summary || { count: 0, sizeLabel: "0 B" };
-    var subtitle = summary.count
+    var subtitle = quarantine.summaryError || (summary.count
       ? (ACP.plural("{count} quarantined folders tracked", summary.count) + (summary.sizeLabel ? " | " + summary.sizeLabel : ""))
-      : ACP.t(strings, "quarantineSummaryEmpty", "No quarantined folders are tracked right now.");
+      : ACP.t(strings, "quarantineSummaryEmpty", "No quarantined folders are tracked right now."));
     $.each(entries, function(_, entry) {
       if (selected[String(entry.id || "")]) {
         selectedCount += 1;
@@ -1098,12 +1098,12 @@
       "</details></div>"
     );
 
-    if (row.canDelete && !row.ignored) {
+    if (!context.state.scanStale && row.canDelete && !row.ignored) {
       actionButtons.push('<button type="button" class="acp-button acp-button-primary" data-action="row-detail-select" data-row-id="' + ACP.escapeHtml(row.id || "") + '">' + ACP.escapeHtml(ACP.t(strings, "selectFolderLabel", "Select folder")) + "</button>");
     }
-    if (row.ignored) {
+    if (!context.state.scanStale && row.ignored) {
       actionButtons.push('<button type="button" class="acp-button acp-button-secondary" data-action="row-detail-restore" data-row-id="' + ACP.escapeHtml(row.id || "") + '">' + ACP.escapeHtml(ACP.t(strings, "restoreActionLabel", "Stop ignoring")) + "</button>");
-    } else {
+    } else if (!context.state.scanStale) {
       actionButtons.push('<button type="button" class="acp-button acp-button-secondary" data-action="row-detail-ignore" data-row-id="' + ACP.escapeHtml(row.id || "") + '">' + ACP.escapeHtml(ACP.t(strings, "ignoreActionLabel", "Ignore")) + "</button>");
     }
     html.push('<div class="acp-row-details-actions">' + actionButtons.join("") + "</div></div>");

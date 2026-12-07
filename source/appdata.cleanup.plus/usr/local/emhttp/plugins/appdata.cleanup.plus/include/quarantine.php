@@ -1704,6 +1704,7 @@ function executeQuarantineManagerAction($entries, $action, $options=array()) {
 
 function sweepExpiredAppdataCleanupPlusQuarantineEntries() {
   $dueEntries = array();
+  getAppdataCleanupPlusSafetySettings();
   $registry = pruneMissingAppdataCleanupPlusQuarantineRecords(getAppdataCleanupPlusQuarantineRegistry());
   $nowTimestamp = time();
   $execution = array(

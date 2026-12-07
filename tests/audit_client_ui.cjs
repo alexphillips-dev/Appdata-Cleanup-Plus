@@ -58,7 +58,7 @@ async function fixture(browser, {version='7.3', theme='black', timezoneId='Ameri
     window.pending = action => requests.findLast(item => !item.settled && item.data.action === action);
     $.ajax = options => {
       const deferred = $.Deferred();
-      const request = {data:options.data,deferred,settled:false};
+      const request = {data:options.data,timeout:options.timeout,deferred,settled:false};
       requests.push(request);
       deferred.always(() => { request.settled = true; });
       return deferred.promise();
@@ -292,10 +292,41 @@ async function scanGeneration(page) {
   assert.equal(await page.evaluate(()=>client.state.rows[0].canDelete),false);
   const failed = await page.evaluate(()=>{
     client.loadScan();
-    pending('getOrphanAppdata').deferred.reject({status:503});
-    return {browser:client.state.scanBrowserTiming,server:client.state.scanMetrics};
+    pending('getOrphanAppdata').deferred.reject({status:0}, 'timeout');
+    return {stale:client.state.scanStale,token:client.state.scanToken,rows:client.state.rows.map(row=>row.id),timed:!!client.state.scanBrowserTiming,busy:client.state.busy};
   });
-  assert.deepEqual(failed,{browser:null,server:{}},'Failed scans clear timing attached to the previous dashboard response.');
+  assert.deepEqual(failed,{stale:true,token:'',rows:['a'],timed:true,busy:false},'Timeouts retain the last rows and their timing as stale without a token.');
+  assert.match(await page.locator('.acp-notice-message').textContent(), /Showing results from the previous scan/);
+  assert.ok(await page.locator('#acp-primary-action').isDisabled());
+  assert.equal(await page.locator('.acp-row [data-row-action="ignore"],.acp-row [data-row-action="unignore"]').count(),0);
+  assert.equal(await page.locator('.sweet-alert [data-action="row-detail-ignore"],.sweet-alert [data-action="row-detail-select"]').count(),0,'An open Details modal becomes read-only too.');
+  await page.evaluate(()=>{
+    client.loadScan();
+    pending('getOrphanAppdata').deferred.resolve({scanToken:'recovered',settings:{},rows:[row('fresh')],summary:{total:1,deletable:1}});
+  });
+  assert.deepEqual(await page.evaluate(()=>({stale:client.state.scanStale,token:client.state.scanToken,rows:client.state.rows.map(row=>row.id)})),{stale:false,token:'recovered',rows:['fresh']});
+}
+async function scanBusyRetry(page) {
+  const options = await page.evaluate(()=>{
+    client.loadScan();
+    const request = pending('getOrphanAppdata');
+    request.deferred.reject({status:429,getResponseHeader:()=> '1'});
+    return {timeout:request.timeout,busy:client.state.busy};
+  });
+  assert.deepEqual(options,{timeout:45000,busy:true},'The scan uses a deadline and remains pending during one busy retry.');
+  await page.waitForFunction(()=>requests.filter(r=>r.data.action==='getOrphanAppdata').length===2);
+  await page.evaluate(()=>{pending('getOrphanAppdata').deferred.reject({status:429,getResponseHeader:()=> '1'});});
+  assert.equal(await page.evaluate(()=>client.state.busy),false,'A second busy response ends the retry.');
+  await page.evaluate(()=>{
+    client.loadScan();
+    pending('getOrphanAppdata').deferred.reject({status:429,getResponseHeader:()=> '1'});
+    client.loadScan();
+    pending('getOrphanAppdata').deferred.resolve({scanToken:'fresher',settings:{},rows:[],summary:{total:0},
+      scanWarningMessage:'Synthetic unavailable source',scanMetrics:{phases:[{name:'filesystem_discovery',checkedSourceCount:0,unavailableSourceCount:1}]}});
+  });
+  await page.waitForTimeout(1100);
+  assert.equal(await page.evaluate(()=>requests.filter(r=>r.data.action==='getOrphanAppdata').length),4,'A superseded busy scan does not retry.');
+  assert.match(await page.locator('#acp-results').textContent(),/Scan incomplete/);
 }
 async function hydration(page) {
   for(const fails of [false,true]) {
@@ -358,6 +389,7 @@ async function colors(page) {
     await check(browser,'AUD-10 unmodified startup and rescan events',startup,{startup:true});
     await check(browser,'AUD-15/16 independent Details and mode generations',details);
     await check(browser,'AUD-15/16 scan generations',scanGeneration);
+    await check(browser,'bounded scan retry and partial discovery',scanBusyRetry);
     await check(browser,'AUD-17 balanced statistics resume',hydration);
     await check(browser,'AUD-18 native modal errors and closed host cleanup',nativeError);
     await check(browser,'AUD-21 ignored search',ignored);

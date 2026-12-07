@@ -36,6 +36,14 @@ try {
     $response["status"] = "error";
     $response["message"] = "Scheduled quarantine purge did not complete successfully. Review the quarantine manager before retrying.";
   }
+} catch ( AppdataCleanupPlusStateReadException $exception ) {
+  $response["ok"] = false;
+  $response["status"] = "error";
+  $response["summary"]["errors"]++;
+  $response["message"] = $exception->getMessage();
+  $response["state"] = $exception->state;
+  $response["reasonCode"] = $exception->reasonCode;
+  error_log("Appdata Cleanup Plus scheduled purge: " . $exception->state . " / " . $exception->reasonCode);
 } catch ( Throwable $exception ) {
   $response["ok"] = false;
   $response["status"] = "error";

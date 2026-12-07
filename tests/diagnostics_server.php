@@ -102,7 +102,10 @@ try {
       array('name' => 'docker_query', 'mountEvidenceMs' => 10),
       array('name' => 'row_build', 'durationMs' => 40, 'pathClassificationMs' => 3, 'storageResolutionMs' => '12',
         'pathSafetyMs' => -2, 'folderStatsMs' => 6, 'mountEvidenceMs' => 8, '/home/SyntheticPrivateHome/path' => 15),
-      array('name' => 'fallback_heavy_row_build', 'folderStatsMs' => 23)
+      array('name' => 'fallback_heavy_row_build', 'folderStatsMs' => 23),
+      array('name' => 'filesystem_discovery', 'checkedSourceCount' => 2, 'unavailableSourceCount' => 1, 'commitMs' => 17),
+      array('name' => 'snapshot_write', 'pruneMs' => 5, 'commitMs' => 9, 'pruneInspectedCount' => 12,
+        'file' => '/home/SyntheticPrivateHome/snapshot')
     ),
     'pathComparisonCache' => array('hitCount' => 40, 'missCount' => '2', 'entryCount' => 2, 'capacityReached' => false,
       'entries' => array('/boot/SyntheticPrivateBoot' => 'SyntheticPrivateFile'))
@@ -179,7 +182,9 @@ try {
   diagnosticCheck($exportedMetrics['phases'] === array(
     array('name' => 'docker_query'),
     array('name' => 'row_build', 'durationMs' => 40, 'pathClassificationMs' => 3, 'pathSafetyMs' => 0, 'folderStatsMs' => 6, 'mountEvidenceMs' => 8),
-    array('name' => 'fallback_heavy_row_build', 'folderStatsMs' => 23)
+    array('name' => 'fallback_heavy_row_build', 'folderStatsMs' => 23),
+    array('name' => 'filesystem_discovery', 'checkedSourceCount' => 2, 'unavailableSourceCount' => 1),
+    array('name' => 'snapshot_write', 'pruneMs' => 5, 'commitMs' => 9, 'pruneInspectedCount' => 12)
   ), 'Server export accepts only allowed bounded numeric row timings.');
   diagnosticCheck($exportedMetrics['pathComparisonCache'] === array('hitCount' => 40, 'entryCount' => 2, 'capacityReached' => false), 'Server export carries counters without exposing cached paths or injected fields.');
   $json = json_encode($bundle);

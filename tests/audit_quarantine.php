@@ -317,12 +317,47 @@ SH
   $savedRegistry = file_get_contents(appdataCleanupPlusQuarantineRegistryFile());
   file_put_contents(appdataCleanupPlusQuarantineRegistryFile(), "{invalid");
   aqCheck(!mutateAppdataCleanupPlusQuarantineRegistry(function($registry) { return array(); }) && file_get_contents(appdataCleanupPlusQuarantineRegistryFile()) === "{invalid", "Corrupt state must never become assumed-empty committed state.");
+  $worker = dirname($include) . "/scripts/scheduled-purge.php";
+  foreach (array("getOrphanAppdata", "getQuarantineSummary", "getQuarantineEntries", "executeCandidateAction") as $action) {
+    $response = aqFinish(aqStart(array(PHP_BINARY, __DIR__ . "/audit_quarantine_worker.php", $root, "exec", $action)));
+    $payload = json_decode($response[1], true);
+    aqCheck(($payload["ok"] ?? null) === false && ($payload["state"] ?? "") === "quarantine-registry" && $payload["reasonCode"] === "invalid_json",
+      "Corrupt registry returns a typed API error for " . $action . ".");
+  }
+  $response = aqFinish(aqStart(array(PHP_BINARY, $worker, "--json")));
+  $payload = json_decode($response[1], true);
+  aqCheck($response[0] === 1 && ($payload["state"] ?? "") === "quarantine-registry" && $payload["reasonCode"] === "invalid_json" &&
+    $payload["summary"]["errors"] === 1 && file_get_contents(appdataCleanupPlusQuarantineRegistryFile()) === "{invalid", "The scheduled sweep reports damage without replacing the registry.");
   file_put_contents(appdataCleanupPlusQuarantineRegistryFile(), $savedRegistry);
+  $settingsPath = appdataCleanupPlusSafetySettingsFile();
+  $savedSettings = file_get_contents($settingsPath);
+  file_put_contents($settingsPath, "{invalid");
+  foreach (array("getOrphanAppdata", "saveSafetySettings", "executeCandidateAction") as $action) {
+    $response = aqFinish(aqStart(array(PHP_BINARY, __DIR__ . "/audit_quarantine_worker.php", $root, "exec", $action)));
+    $payload = json_decode($response[1], true);
+    aqCheck(($payload["ok"] ?? null) === false && ($payload["state"] ?? "") === "safety-settings" && $payload["reasonCode"] === "invalid_json",
+      "Corrupt settings return a typed API error for " . $action . ".");
+  }
+  $response = aqFinish(aqStart(array(PHP_BINARY, $worker, "--json")));
+  $payload = json_decode($response[1], true);
+  aqCheck($response[0] === 1 && ($payload["state"] ?? "") === "safety-settings" && $payload["reasonCode"] === "invalid_json" &&
+    file_get_contents($settingsPath) === "{invalid" && file_get_contents(appdataCleanupPlusQuarantineRegistryFile()) === $savedRegistry,
+    "Damaged settings pause scheduled work and leave saved bytes intact.");
+  file_put_contents($settingsPath, $savedSettings);
+  if (function_exists("posix_geteuid") && posix_geteuid() !== 0) {
+    chmod($settingsPath, 0000);
+    try {
+      $response = aqFinish(aqStart(array(PHP_BINARY, __DIR__ . "/audit_quarantine_worker.php", $root, "exec", "getOrphanAppdata")));
+      $payload = json_decode($response[1], true);
+      aqCheck(($payload["state"] ?? "") === "safety-settings" && $payload["reasonCode"] === "unreadable", "Unreadable settings must be distinguished from missing settings.");
+    } finally {
+      chmod($settingsPath, 0600);
+    }
+  }
 
   // Real CLI: unsafe recorded provenance reports failure and pauses the timer.
   $cli = aqEntry($root, "cli", array("purgeAt" => date("c", time() - 60)));
   $cli["destination"] = $root . "/unrelated"; registerAppdataCleanupPlusQuarantineRecord($cli);
-  $worker = dirname(__DIR__) . "/source/appdata.cleanup.plus/usr/local/emhttp/plugins/appdata.cleanup.plus/scripts/scheduled-purge.php";
   $response = aqFinish(aqStart(array(PHP_BINARY, $worker, "--json"))); $payload = json_decode($response[1], true);
   aqCheck($response[0] === 1 && is_array($payload) && $payload["ok"] === false && $payload["summary"]["blocked"] > 0 && is_file($root . "/unrelated/canary"), "CLI purge must report per-entry safety failures and preserve canaries.");
   aqCheck(getAppdataCleanupPlusQuarantineRegistry()["cli"]["purgeAt"] === "", "Failed CLI purge must pause its existing timer.");
