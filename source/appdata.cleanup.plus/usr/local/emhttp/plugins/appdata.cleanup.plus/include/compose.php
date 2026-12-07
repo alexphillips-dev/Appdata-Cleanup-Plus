@@ -84,8 +84,9 @@ function appdataCleanupPlusComposeProjectInputs($project, $base, &$uncertain) {
 
 // Run only inside an isolated network namespace, with a clean environment,
 // capped output and a process deadline. The JSON and stderr stay in memory.
-function appdataCleanupPlusRunCompose($arguments, $directory, $deadline, $variables=array()) {
+function appdataCleanupPlusStartComposeProcess($request, $deadline) {
   if (strtolower(PHP_OS_FAMILY) !== "linux" || !function_exists("proc_open") || microtime(true) >= $deadline) return null;
+  list($arguments, $directory, $variables) = $request;
   $environment = array(
     "PATH" => getenv("PATH") ?: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
     "LC_ALL" => "C", "DOCKER_HOST" => "unix:///dev/null", "COMPOSE_PROFILES" => "*",
@@ -96,43 +97,112 @@ function appdataCleanupPlusRunCompose($arguments, $directory, $deadline, $variab
   $command = array_merge(array("unshare", "-n", "--", "timeout", "-k", "1s", sprintf("%.2Fs", $seconds)), $arguments);
   $process = @proc_open($command, array(0 => array("file", "/dev/null", "r"), 1 => array("pipe", "w"), 2 => array("pipe", "w")), $pipes, $directory, $environment);
   if (!is_resource($process)) return null;
-  $output = array(1 => "", 2 => "");
   foreach ($pipes as $pipe) stream_set_blocking($pipe, false);
-  $complete = true;
-  while ($pipes) {
-    if (microtime(true) >= $deadline) {
-      $complete = false;
-      break;
-    }
-    $ready = $pipes;
-    $write = $except = null;
-    $n = @stream_select($ready, $write, $except, 0, 100000);
-    if ($n === false) {
-      $complete = false;
-      break;
-    }
-    foreach ($ready as $key => $pipe) {
-      $bytes = fread($pipe, 65536);
-      if ($bytes === false) {
-        $complete = false;
-        break 2;
-      }
-      $output[$key] .= $bytes;
-      if (strlen($output[$key]) > ($key === 1 ? 4194304 : 65536)) {
-        $complete = false;
-        break 2;
-      }
-      if (feof($pipe)) {
-        fclose($pipe);
-        unset($pipes[$key]);
-      }
+  return array("handle" => $process, "pipes" => $pipes, "output" => array(1 => "", 2 => ""), "cancelled" => false);
+}
+
+function appdataCleanupPlusCancelComposeProcess(&$process) {
+  if ($process["cancelled"]) return;
+  $process["cancelled"] = true;
+  foreach ($process["pipes"] as $pipe) fclose($pipe);
+  $process["pipes"] = array();
+  // GNU timeout forwards TERM to the command and keeps its kill-after bound.
+  @proc_terminate($process["handle"]);
+}
+
+function appdataCleanupPlusStartComposeJob($job, $deadline) {
+  while ($job->valid()) {
+    $process = appdataCleanupPlusStartComposeProcess($job->current(), $deadline);
+    if ($process !== null) return $process;
+    $job->send(null);
+  }
+  return null;
+}
+
+function appdataCleanupPlusPollComposeJobs(&$active, $deadline) {
+  $streams = $owners = array();
+  $expired = microtime(true) >= $deadline;
+  foreach ($active as $key => &$worker) {
+    if ($expired) appdataCleanupPlusCancelComposeProcess($worker["process"]);
+    foreach ($worker["process"]["pipes"] as $fd => $pipe) {
+      $id = (int)$pipe;
+      $streams[$id] = $pipe;
+      $owners[$id] = array($key, $fd);
     }
   }
-  // The timeout wrapper also covers commands that hang after closing stdout.
-  // Close the pipes before waiting so an over-limit writer cannot block us.
-  foreach ($pipes as $pipe) fclose($pipe);
-  $status = proc_close($process);
-  return $complete ? array("ok" => $status === 0, "stdout" => $output[1], "stderr" => $output[2]) : null;
+  unset($worker);
+
+  if ($streams) {
+    $write = $except = null;
+    if (@stream_select($streams, $write, $except, 0, 50000) === false) {
+      foreach ($active as &$worker) appdataCleanupPlusCancelComposeProcess($worker["process"]);
+      unset($worker);
+      $streams = array();
+    }
+  } else {
+    // A command may close both pipes before it exits.
+    usleep(10000);
+  }
+  foreach ($streams as $id => $pipe) {
+    list($key, $fd) = $owners[$id];
+    $process =& $active[$key]["process"];
+    if (!$process["cancelled"]) {
+      $bytes = fread($pipe, 65536);
+      if ($bytes === false || strlen($process["output"][$fd]) + strlen($bytes) > ($fd === 1 ? 4194304 : 65536)) {
+        appdataCleanupPlusCancelComposeProcess($process);
+      } else {
+        $process["output"][$fd] .= $bytes;
+        if (feof($pipe)) {
+          fclose($pipe);
+          unset($process["pipes"][$fd]);
+        }
+      }
+    }
+    unset($process);
+  }
+
+  foreach (array_keys($active) as $key) {
+    $process = $active[$key]["process"];
+    if ($process["pipes"]) continue;
+    $status = proc_get_status($process["handle"]);
+    if ($status["running"]) continue;
+    $exitCode = proc_close($process["handle"]);
+    if ($status["exitcode"] !== -1) $exitCode = $status["exitcode"];
+    $result = $process["cancelled"] || microtime(true) >= $deadline ? null :
+      array("ok" => $exitCode === 0, "stdout" => $process["output"][1], "stderr" => $process["output"][2]);
+    $job = $active[$key]["job"];
+    unset($active[$key]);
+    $job->send($result);
+    $next = appdataCleanupPlusStartComposeJob($job, $deadline);
+    if ($next === null) yield $key => $job->getReturn();
+    else $active[$key] = array("job" => $job, "process" => $next);
+  }
+}
+
+// Each project keeps one slot across retries. A completed slot is refilled
+// independently of other projects, and pipe buffers stay bounded per slot.
+function appdataCleanupPlusRunComposeJobs($jobs, $deadline) {
+  $active = array();
+  try {
+    foreach ($jobs as $key => $job) {
+      while (count($active) >= 4) yield from appdataCleanupPlusPollComposeJobs($active, $deadline);
+      $process = appdataCleanupPlusStartComposeJob($job, $deadline);
+      if ($process === null) yield $key => $job->getReturn();
+      else $active[$key] = array("job" => $job, "process" => $process);
+    }
+    while ($active) yield from appdataCleanupPlusPollComposeJobs($active, $deadline);
+  } finally {
+    foreach ($active as &$worker) appdataCleanupPlusCancelComposeProcess($worker["process"]);
+    unset($worker);
+    foreach ($active as $worker) proc_close($worker["process"]["handle"]);
+  }
+}
+
+function appdataCleanupPlusRunCompose($arguments, $directory, $deadline) {
+  $probe = (function() use ($arguments, $directory) {
+    return yield array($arguments, $directory, array());
+  })();
+  foreach (appdataCleanupPlusRunComposeJobs(array($probe), $deadline) as $result) return $result;
 }
 
 function appdataCleanupPlusComposeCommand($deadline) {
@@ -183,16 +253,18 @@ function appdataCleanupPlusComposeConfigPaths($config) {
 }
 
 function appdataCleanupPlusComposeResolvedPaths($fileInfo, $files, $deadline) {
+  if (microtime(true) >= $deadline) return false;
   $command = appdataCleanupPlusComposeCommand($deadline);
+  if (microtime(true) >= $deadline) return false;
   if (!$command) return null;
   $arguments = array_merge($command, array("--project-directory", $fileInfo["baseDir"]));
   foreach ($files as $file) array_push($arguments, "-f", $file);
   if ($fileInfo["envFile"] !== "") array_push($arguments, "--env-file", $fileInfo["envFile"]);
   array_push($arguments, "config", "--format", "json", "--no-env-resolution");
-  $result = appdataCleanupPlusRunCompose($arguments, $fileInfo["baseDir"], $deadline);
+  $result = yield array($arguments, $fileInfo["baseDir"], array());
   if (empty($result["ok"]) && preg_match('/unknown\s+flag:\s+--no-env-resolution/i', $result["stderr"] ?? "")) {
     array_pop($arguments);
-    $result = appdataCleanupPlusRunCompose($arguments, $fileInfo["baseDir"], $deadline);
+    $result = yield array($arguments, $fileInfo["baseDir"], array());
   }
   if (empty($result["ok"])) return false;
 
@@ -204,7 +276,7 @@ function appdataCleanupPlusComposeResolvedPaths($fileInfo, $files, $deadline) {
     $variables = array_fill_keys($unset[1], $marker);
     if (array_intersect_key($variables, array_fill_keys(array("PATH", "DOCKER_HOST", "LC_ALL", "HOME"), true))) return false;
     foreach (array_keys($variables) as $name) if (strpos($name, "COMPOSE_") === 0 || strpos($name, "DOCKER_") === 0) return false;
-    $result = appdataCleanupPlusRunCompose($arguments, $fileInfo["baseDir"], $deadline, $variables);
+    $result = yield array($arguments, $fileInfo["baseDir"], $variables);
     if (empty($result["ok"]) || preg_match('/variable\s+is\s+not\s+set/i', $result["stderr"])) return false;
   }
   $config = json_decode($result["stdout"], true, 64);

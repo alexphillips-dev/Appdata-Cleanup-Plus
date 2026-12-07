@@ -600,6 +600,38 @@ function appdataCleanupPlusComposeReferencedPaths($settings=null, &$meta=null) {
   }
   $deadline = microtime(true) + 15;
   appdataCleanupPlusComposeProtectProjectPath($projectsDir, $sourceRoots, $protected);
+  $jobs = appdataCleanupPlusComposeProjectJobs($entries, $projectsDir, $sourceRoots, $pattern, $protected, $projectCount, $fileCount, $deadline);
+  $failedProjects = array();
+  foreach (appdataCleanupPlusRunComposeJobs($jobs, $deadline) as $entry => $result) {
+    list($resolved, $readFiles, $env, $inputsUncertain, $fallbackUncertain) = $result;
+    if (is_array($resolved)) {
+      foreach ($resolved as $host) {
+        foreach (appdataCleanupPlusPathComparisonVariants($host) as $variant) $protected[$variant] = true;
+      }
+      $inputsUncertain = !appdataCleanupPlusComposeProtectLocalInputs($readFiles, $env, $sourceRoots, $protected);
+    }
+    if ($inputsUncertain || $resolved === false || ($resolved === null && $fallbackUncertain)) {
+      $uncertain = true;
+      $name = substr(preg_replace('/[\x00-\x1f\x7f]/', '?', (string)$entry), 0, 120);
+      if (preg_match('//u', $name)) {
+        $failedProjects[$entry] = $name;
+        ksort($failedProjects, SORT_STRING);
+        if (count($failedProjects) > 12) array_pop($failedProjects);
+      }
+    }
+  }
+
+  $paths = array_values(array_filter(array_keys($protected), "strlen"));
+  $meta["projectCount"] = $projectCount;
+  $meta["fileCount"] = $fileCount;
+  $meta["protectedCount"] = count($paths);
+  $meta["uncertain"] = $uncertain;
+  $meta["unverifiedProjects"] = array_values($failedProjects);
+
+  return $paths;
+}
+
+function appdataCleanupPlusComposeProjectJobs($entries, $projectsDir, $sourceRoots, $pattern, &$protected, &$projectCount, &$fileCount, $deadline) {
   foreach ($entries as $entry) {
     if ($entry[0] === ".") continue;
     $projectDir = $projectsDir . "/" . $entry;
@@ -648,7 +680,7 @@ function appdataCleanupPlusComposeReferencedPaths($settings=null, &$meta=null) {
         $fallbackUncertain = true;
       }
 
-      if ( preg_match_all($pattern, $contents, $matches, PREG_SET_ORDER) ) {
+      if ( $pattern !== "" && preg_match_all($pattern, $contents, $matches, PREG_SET_ORDER) ) {
         foreach ( $matches as $match ) {
           $firstSegment = strtok($match[2], "/");
           $fullPath = "";
@@ -685,31 +717,14 @@ function appdataCleanupPlusComposeReferencedPaths($settings=null, &$meta=null) {
         }
       }
     }
-    $resolved = !$inputsUncertain && $readFiles
-      ? appdataCleanupPlusComposeResolvedPaths($fileInfo, array_keys($readFiles), $deadline)
-      : null;
-    if (is_array($resolved)) {
-      foreach ($resolved as $host) {
-        foreach (appdataCleanupPlusPathComparisonVariants($host) as $variant) $protected[$variant] = true;
+    yield $entry => (function() use ($fileInfo, $readFiles, $env, $inputsUncertain, $fallbackUncertain, $deadline) {
+      $resolved = null;
+      if (!$inputsUncertain && $readFiles) {
+        $resolved = yield from appdataCleanupPlusComposeResolvedPaths($fileInfo, array_keys($readFiles), $deadline);
       }
-      $inputsUncertain = !appdataCleanupPlusComposeProtectLocalInputs($readFiles, $env, $sourceRoots, $protected);
-    }
-    if ($inputsUncertain || $resolved === false || ($resolved === null && $fallbackUncertain)) {
-      $uncertain = true;
-      if (count($meta["unverifiedProjects"]) < 12) {
-        $name = substr(preg_replace('/[\x00-\x1f\x7f]/', '?', $entry), 0, 120);
-        if (preg_match('//u', $name)) $meta["unverifiedProjects"][] = $name;
-      }
-    }
+      return array($resolved, $readFiles, $env, $inputsUncertain, $fallbackUncertain);
+    })();
   }
-
-  $paths = array_values(array_filter(array_keys($protected), "strlen"));
-  $meta["projectCount"] = $projectCount;
-  $meta["fileCount"] = $fileCount;
-  $meta["protectedCount"] = count($paths);
-  $meta["uncertain"] = $uncertain;
-
-  return $paths;
 }
 
 function removeComposeReferencedCandidates($availableVolumes, $composeProtectedPaths, $settings=null) {

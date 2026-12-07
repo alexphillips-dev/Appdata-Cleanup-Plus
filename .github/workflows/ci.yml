@@ -97,12 +97,13 @@ jobs:
       - name: Check diagnostics privacy guards
         run: bash scripts/test_diagnostics_privacy.sh
 
-      - name: Verify Compose discovery with the real Compose CLI
+      - name: Verify Compose discovery and worker limits
         run: |
           mkdir -p "$RUNNER_TEMP/acp-compose"
           compose_bin="$(docker info --format '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}')"
           install -m 755 "$compose_bin" "$RUNNER_TEMP/acp-compose/docker-compose"
           sudo env PATH="$RUNNER_TEMP/acp-compose:/usr/sbin:/usr/bin:/sbin:/bin" "$(command -v php)" tests/compose_manager.php --require-compose
+          sudo "$(command -v php)" tests/compose_parallel.php
 
       - name: Check shell syntax
         run: bash -n scripts/*.sh pkg_build.sh

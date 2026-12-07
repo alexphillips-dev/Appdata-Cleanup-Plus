@@ -44,6 +44,10 @@ async function fixture(browser, {version='7.3', theme='black', timezoneId='Ameri
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => route.abort());
   await setFixtureContent(page,execFileSync('php',[path.join(__dirname,'render_i18n_page.php'),'en_US',theme],{encoding:'utf8',maxBuffer:4e6}));
+  if (startup) {
+    assert.match(await page.locator('#acp-results [aria-busy="true"]').textContent(), /Scanning appdata sources/, 'Initial HTML shows scan status before plugin scripts load');
+    assert.ok(await page.locator('#acp-primary-action').isDisabled(), 'Cleanup is disabled before verification starts');
+  }
   const css = version === '7.0' ? [`default-${theme}.css`,'jquery.sweetalert.css',`dynamix-${theme}.css`] : ['default-color-palette.css','default-base.css','jquery.sweetalert.css','default-dynamix.css',`themes/${theme}.css`];
   for (const file of css) await page.addStyleTag({content:await reference(version,file)});
   await page.addStyleTag({path:path.join(plugin,'styles/appdata.cleanup.plus.css')});
@@ -213,6 +217,8 @@ async function unknownSettings(page) {
   assert.equal(await page.evaluate(()=>pending('saveSafetySettings').data.manualAppdataSources),'/synthetic/repair','Explicit source repair remains available without known settings');
 }
 async function startup(page) {
+  assert.ok(await page.locator('#acp-results .acp-results-section-loading').isVisible(), 'The loading state stays visible while ownership checks run');
+  assert.ok(await page.locator('#acp-primary-action').isDisabled(), 'Cleanup stays disabled while ownership checks run');
   await page.evaluate(()=>{pending('getOrphanAppdata').deferred.reject({status:500,responseJSON:{message:'Synthetic startup failure'}});pending('getRecentOperations').deferred.resolve({operations:[]});});
   assert.match(await page.locator('#acp-mode-strip').textContent(),/Mode unavailable/,'Unmodified startup keeps guessed settings unavailable');
   await page.locator('#acp-rescan').click();

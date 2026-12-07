@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "appdata.cleanup.plus">
 <!ENTITY author    "alexphillips-dev">
-<!ENTITY version "2026.12.07.02">
-<!ENTITY md5 "e62b164dd6d3fa1c93f1dc6cd6f35bc2">
+<!ENTITY version "2026.12.07.03">
+<!ENTITY md5 "b77feb8a7625ffbe94c5276c76bbb3ed">
 <!ENTITY launch    "Settings/AppdataCleanupPlus">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github    "alexphillips-dev/Appdata-Cleanup-Plus">
@@ -13,6 +13,10 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" min="7.0.0" launch="&launch;" pluginURL="&pluginURL;" icon="appdata.cleanup.plus.png" support="https://forums.unraid.net/topic/197975-plugin-appdata-cleanup-plus/">
 
 <CHANGES>
+###2026.12.07.03
+- Run up to four Compose project checks concurrently to shorten the initial appdata scan while preserving ownership checks and timeouts.
+- Show the scan status as soon as the Settings page loads.
+
 ###2026.12.07.02
 - Discover stopped Compose Manager stacks in configured project locations, including stack environment files, overrides, and supported local Compose includes.
 - Preserve nested Docker appdata paths and verify live ZFS mount identity before reviewing or destroying a dataset.

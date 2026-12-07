@@ -620,7 +620,12 @@ window.AppdataCleanupPlusHostThemeName = <?php echo json_encode($hostThemeName, 
   </section>
 
   <section class="acp-notices" id="acp-notices"></section>
-  <section class="acp-results" id="acp-results" aria-live="polite"></section>
+  <section class="acp-results" id="acp-results" aria-live="polite">
+    <div class="acp-state" aria-busy="true">
+      <h3 class="acp-state-title"><?php echo acpH("Scanning appdata sources and saved Docker templates"); ?></h3>
+      <p class="acp-state-message"><?php echo acpH("Reviewing orphaned appdata folders and active container mappings."); ?></p>
+    </div>
+  </section>
 
   <section class="acp-bottom-bar" id="acp-bottom-bar">
     <span class="acp-bottom-selection-icon" aria-hidden="true"></span>
