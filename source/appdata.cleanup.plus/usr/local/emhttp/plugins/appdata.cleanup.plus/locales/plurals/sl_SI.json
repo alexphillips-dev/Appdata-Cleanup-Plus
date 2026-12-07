@@ -83,11 +83,11 @@
     "few": "Uniči {count} nize podatkov",
     "other": "Uniči {count} nizov podatkov"
   },
-  "Quarantine {count} folders": {
-    "one": "Karantena {count} mapa",
-    "two": "Karantena {count} mapi",
-    "few": "Karantena {count} mape",
-    "other": "Karantena {count} map"
+  "Move {count} folders to quarantine": {
+    "one": "Premakni {count} mapo v karanteno",
+    "two": "Premakni {count} mapi v karanteno",
+    "few": "Premakni {count} mape v karanteno",
+    "other": "Premakni {count} map v karanteno"
   },
   "{count} conflicts found.": {
     "one": "Najden je bil {count} spor.",

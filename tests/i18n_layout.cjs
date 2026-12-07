@@ -112,6 +112,12 @@ async function checkActionLayout(page, locale, width) {
           F.renderAll();
         });
         assert.equal(await page.locator('#acp-bottom-bar').isVisible(), true, `${locale}: candidates show cleanup actions`);
+        const labels = await page.evaluate(() => ({
+          preview:document.querySelector('#acp-dry-run .acp-button-label').textContent.trim(),
+          quarantine:document.querySelector('#acp-primary-action .acp-button-label').textContent.trim(),
+          expected: ['Preview cleanup','Move selected folders to quarantine'].map(key=>AppdataCleanupPlus.tr(key))
+        }));
+        assert.deepEqual([labels.preview,labels.quarantine],labels.expected,`${locale}: cleanup buttons use the localized action wording`);
         await checkActionLayout(page, locale, width);
         if (width === 1280) {
           await page.locator('#acp-bottom-bar').evaluate(node => node.style.minHeight = '180px');

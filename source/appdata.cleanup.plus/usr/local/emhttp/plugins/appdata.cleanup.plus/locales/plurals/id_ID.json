@@ -41,8 +41,8 @@
   "Destroy {count} datasets": {
     "other": "Hancurkan {count} kumpulan data"
   },
-  "Quarantine {count} folders": {
-    "other": "Karantina {count} map"
+  "Move {count} folders to quarantine": {
+    "other": "Pindahkan {count} folder ke karantina"
   },
   "{count} conflicts found.": {
     "other": "{count} konflik ditemukan."

@@ -69,10 +69,10 @@
     "many": "Destruir {count} de conjuntos de dados",
     "other": "Destruir {count} conjuntos de dados"
   },
-  "Quarantine {count} folders": {
-    "one": "Pasta Quarentena {count}",
-    "many": "Colocar {count} de pastas em quarentena",
-    "other": "Quarentena {count} pastas"
+  "Move {count} folders to quarantine": {
+    "one": "Mover {count} pasta para a quarentena",
+    "many": "Mover {count} de pastas para a quarentena",
+    "other": "Mover {count} pastas para a quarentena"
   },
   "{count} conflicts found.": {
     "one": "{count} conflito encontrado.",

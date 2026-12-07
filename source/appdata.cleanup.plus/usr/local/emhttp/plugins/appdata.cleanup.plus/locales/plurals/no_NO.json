@@ -55,9 +55,9 @@
     "one": "Ødelegg {count} datasett",
     "other": "Ødelegg {count} datasett"
   },
-  "Quarantine {count} folders": {
-    "one": "Karantene {count} mappe",
-    "other": "Karantene {count} mapper"
+  "Move {count} folders to quarantine": {
+    "one": "Flytt {count} mappe til karantene",
+    "other": "Flytt {count} mapper til karantene"
   },
   "{count} conflicts found.": {
     "one": "{count} konflikt funnet.",

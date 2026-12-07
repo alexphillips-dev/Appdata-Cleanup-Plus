@@ -69,10 +69,10 @@
     "few": "Distrugeți {count} seturi de date",
     "other": "Distrugeți {count} de seturi de date"
   },
-  "Quarantine {count} folders": {
-    "one": "Dosarul de carantină {count}",
-    "few": "Carantină {count} dosare",
-    "other": "Pune în carantină {count} de dosare"
+  "Move {count} folders to quarantine": {
+    "one": "Mutați {count} dosar în carantină",
+    "few": "Mutați {count} dosare în carantină",
+    "other": "Mutați {count} de dosare în carantină"
   },
   "{count} conflicts found.": {
     "one": "S-a găsit {count} conflict.",

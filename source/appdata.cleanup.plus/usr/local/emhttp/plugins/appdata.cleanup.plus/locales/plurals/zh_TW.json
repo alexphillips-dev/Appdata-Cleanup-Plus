@@ -41,8 +41,8 @@
   "Destroy {count} datasets": {
     "other": "銷毀{count}個資料集"
   },
-  "Quarantine {count} folders": {
-    "other": "隔離 {count} 個資料夾"
+  "Move {count} folders to quarantine": {
+    "other": "將 {count} 個資料夾移至隔離區"
   },
   "{count} conflicts found.": {
     "other": "發現 {count} 個衝突。"
@@ -84,13 +84,13 @@
     "other": "預計{count}天內清理。"
   },
   "Purges in {count} days": {
-    "other": "{count}天内清除"
+    "other": "{count} 天後永久刪除"
   },
   "Purges in {count} hours": {
-    "other": "{count}小时内清除"
+    "other": "{count} 小時後永久刪除"
   },
   "Purges in {count} minutes": {
-    "other": "{count}分钟内清除"
+    "other": "{count} 分鐘後永久刪除"
   },
   "{count} child datasets": {
     "other": "{count} 個子資料集"

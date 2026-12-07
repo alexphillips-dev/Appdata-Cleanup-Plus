@@ -8,7 +8,11 @@
     "Delete": "Verwyder",
     "Quarantine": "Kwarantyn",
     "Restore": "Herstel",
-    "Purge": "Permanent verwyder"
+    "Purge": "Permanent verwyder",
+    "Ignored": "Geïgnoreer",
+    "Preview cleanup": "Voorskou skoonmaak",
+    "Docker path mappings": "Docker-padkoppelings",
+    "Review Docker path mappings": "Gaan Docker-padkoppelings na"
   },
   "ar_AR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "يبحث Appdata Cleanup Plus عن مجلدات Docker appdata غير المستخدمة ومرشحي مجموعات بيانات ZFS المطابقة بدقة. تتيح لك لوحة التنظيف مراجعة العناصر ومحاكاة الإجراءات دون تغيير البيانات ووضعها في الحجر واستعادتها وعرض سجل التدقيق أو حذفها نهائيًا.",
@@ -20,7 +24,18 @@
     "Quarantine": "عزل",
     "Restore": "استعادة",
     "Purge": "حذف نهائي",
-    "dataset": "مجموعة بيانات"
+    "dataset": "مجموعة بيانات",
+    "Purges in under one minute": "الحذف النهائي خلال أقل من دقيقة",
+    "Purges in {count} days": "الحذف النهائي خلال {count} يومًا",
+    "Purges in {count} hours": "الحذف النهائي خلال {count} ساعة",
+    "Purges in {count} minutes": "الحذف النهائي خلال {count} دقيقة",
+    "Purges in under 1m": "الحذف النهائي خلال أقل من دقيقة",
+    "Purges in {count}d": "الحذف النهائي خلال {count} يومًا",
+    "Purges in {count}h": "الحذف النهائي خلال {count} ساعة",
+    "Purges in {count}m": "الحذف النهائي خلال {count} دقيقة",
+    "Preview cleanup": "معاينة التنظيف",
+    "Docker path mappings": "تعيينات مسارات Docker",
+    "Review Docker path mappings": "مراجعة تعيينات مسارات Docker"
   },
   "bn_BN": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus অব্যবহৃত Docker appdata ফোল্ডার এবং সুনির্দিষ্ট ZFS ডেটাসেটের সম্ভাব্য প্রার্থী খুঁজে বের করে। ক্লিনআপ ড্যাশবোর্ড থেকে আপনি এগুলি পর্যালোচনা, কোনো পরিবর্তন না করে কাজের ফলাফল পরীক্ষা, কোয়ারেন্টাইন, পুনরুদ্ধার, কার্যকলাপের ইতিহাস দেখা বা স্থায়ীভাবে মুছে ফেলতে পারেন।",
@@ -31,7 +46,10 @@
     "Delete": "মুছুন",
     "Quarantine": "আলাদা করে রাখুন",
     "Restore": "পুনরুদ্ধার করুন",
-    "Purge": "স্থায়ীভাবে মুছুন"
+    "Purge": "স্থায়ীভাবে মুছুন",
+    "Preview cleanup": "ক্লিনআপের পূর্বরূপ",
+    "Docker path mappings": "Docker পাথ ম্যাপিং",
+    "Review Docker path mappings": "Docker পাথ ম্যাপিং দেখুন"
   },
   "bs_BA": {
     "Runtime locks": "Zaključavanja tokom rada",
@@ -45,7 +63,6 @@
     "Restore": "Vrati",
     "Purge": "Trajno izbriši",
     "Action gate": "Dostupnost radnje",
-    "DRY RUN": "PROBNO IZVRŠAVANJE",
     "Destroy mode": "Način uništavanja",
     "Bind": "Povezano",
     "Config": "Konfiguracija",
@@ -72,7 +89,11 @@
     "Template refs": "Reference predložaka",
     "Test fixtures": "Testni podaci",
     "ignored hidden": "ignorirani skriveni",
-    "Locations scanned: {paths}.": "Skenirane lokacije: {paths}."
+    "Locations scanned: {paths}.": "Skenirane lokacije: {paths}.",
+    "Preview cleanup": "Pregled čišćenja",
+    "Docker path mappings": "Mapiranja putanja u Dockeru",
+    "Review Docker path mappings": "Pregledajte mapiranja putanja u Dockeru",
+    "PREVIEW": "PREGLED"
   },
   "ca_CA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus cerca carpetes Docker appdata sense ús i candidats de conjunts de dades ZFS amb coincidència exacta. El tauler de neteja permet revisar elements, simular accions sense fer canvis, posar-los en quarantena, restaurar-los, consultar l'historial o suprimir-los definitivament.",
@@ -83,7 +104,10 @@
     "Delete": "Suprimeix",
     "Quarantine": "Quarantena",
     "Restore": "Restaura",
-    "Purge": "Suprimeix definitivament"
+    "Purge": "Suprimeix definitivament",
+    "Preview cleanup": "Vista prèvia de la neteja",
+    "Docker path mappings": "Assignacions de rutes de Docker",
+    "Review Docker path mappings": "Revisa les assignacions de rutes de Docker"
   },
   "cs_CZ": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus vyhledává nepoužívané složky Docker appdata a přesně odpovídající datové sady ZFS vhodné k posouzení. Panel čištění umožňuje položky zkontrolovat, simulovat akce bez změn, přesunout je do karantény, obnovit je, zobrazit historii nebo je trvale odstranit.",
@@ -94,7 +118,10 @@
     "Delete": "Smazat",
     "Quarantine": "Karanténa",
     "Restore": "Obnovit",
-    "Purge": "Trvale smazat"
+    "Purge": "Trvale smazat",
+    "Preview cleanup": "Náhled čištění",
+    "Docker path mappings": "Mapování cest v Dockeru",
+    "Review Docker path mappings": "Zkontrolovat mapování cest v Dockeru"
   },
   "da_DA": {
     "Browser version": "Browserversion",
@@ -110,7 +137,10 @@
     "Quarantine": "Karantæne",
     "Restore": "Gendan",
     "Purge": "Slet permanent",
-    "Destroy mode": "Sletningstilstand"
+    "Destroy mode": "Sletningstilstand",
+    "Preview cleanup": "Forhåndsvis oprydning",
+    "Docker path mappings": "Stitilknytninger i Docker",
+    "Review Docker path mappings": "Gennemgå stitilknytninger i Docker"
   },
   "de_DE": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus findet ungenutzte Docker appdata-Ordner und exakt zugeordnete ZFS-Datensätze als Bereinigungskandidaten. Im Bereinigungs-Dashboard können Sie diese prüfen, Aktionen ohne Änderungen simulieren, Ordner in Quarantäne verschieben, wiederherstellen, den Verlauf einsehen oder dauerhaft löschen.",
@@ -121,7 +151,13 @@
     "Delete": "Löschen",
     "Quarantine": "Quarantäne",
     "Restore": "Wiederherstellen",
-    "Purge": "Endgültig löschen"
+    "Purge": "Endgültig löschen",
+    "Preview cleanup": "Vorschau anzeigen",
+    "Select Preview cleanup to see what the selected action would do.": "Mit „Vorschau anzeigen“ sehen Sie, was die gewählte Aktion bewirken würde.",
+    "Current checks allow cleanup of these folders. Confirm that you no longer need them, then select Preview cleanup. You can restore folders moved to quarantine.": "Die aktuellen Prüfungen lassen die Bereinigung dieser Ordner zu. Prüfen Sie, ob Sie die Ordner noch benötigen. Wählen Sie dann „Vorschau anzeigen“. In die Quarantäne verschobene Ordner können Sie wiederherstellen.",
+    "Marked this scan": "In diesem Scan ausgewählt",
+    "Docker path mappings": "Docker-Pfadzuordnungen",
+    "Review Docker path mappings": "Docker-Pfadzuordnungen prüfen"
   },
   "el_GR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Το Appdata Cleanup Plus εντοπίζει αχρησιμοποίητους φακέλους Docker appdata και υποψήφια σύνολα δεδομένων ZFS με ακριβή αντιστοίχιση. Από τον πίνακα καθαρισμού μπορείτε να τα εξετάσετε, να προσομοιώσετε ενέργειες χωρίς αλλαγές, να τα θέσετε σε καραντίνα, να τα επαναφέρετε, να δείτε το ιστορικό ή να τα διαγράψετε οριστικά.",
@@ -132,7 +168,10 @@
     "Delete": "Διαγραφή",
     "Quarantine": "Καραντίνα",
     "Restore": "Επαναφορά",
-    "Purge": "Οριστική διαγραφή"
+    "Purge": "Οριστική διαγραφή",
+    "Preview cleanup": "Προεπισκόπηση καθαρισμού",
+    "Docker path mappings": "Αντιστοιχίσεις διαδρομών Docker",
+    "Review Docker path mappings": "Ελέγξτε τις αντιστοιχίσεις διαδρομών Docker"
   },
   "es_ES": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus busca carpetas Docker appdata sin uso y conjuntos de datos ZFS candidatos con coincidencia exacta. Desde el panel de limpieza puede revisarlos, simular acciones sin hacer cambios, ponerlos en cuarentena, restaurarlos, consultar el historial o eliminarlos permanentemente.",
@@ -143,7 +182,10 @@
     "Delete": "Eliminar",
     "Quarantine": "Cuarentena",
     "Restore": "Restaurar",
-    "Purge": "Eliminar definitivamente"
+    "Purge": "Eliminar definitivamente",
+    "Preview cleanup": "Vista previa de la limpieza",
+    "Docker path mappings": "Asignaciones de rutas de Docker",
+    "Review Docker path mappings": "Revisar las asignaciones de rutas de Docker"
   },
   "et_EE": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus leiab kasutamata Docker appdata kaustad ja täpselt vastavad ZFS andmekogumid puhastamise kandidaatideks. Puhastuspaneelil saab neid üle vaadata, toiminguid muudatusteta proovida, karantiini panna, taastada, toimingute ajalugu vaadata või jäädavalt kustutada.",
@@ -154,7 +196,10 @@
     "Delete": "Kustuta",
     "Quarantine": "Karantiin",
     "Restore": "Taasta",
-    "Purge": "Kustuta jäädavalt"
+    "Purge": "Kustuta jäädavalt",
+    "Preview cleanup": "Puhastuse eelvaade",
+    "Docker path mappings": "Dockeri teede vastendused",
+    "Review Docker path mappings": "Vaata Dockeri teede vastendusi"
   },
   "fa_FA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus پوشه‌های بلااستفادهٔ Docker appdata و نامزدهای مجموعه‌دادهٔ ZFS با تطبیق دقیق را پیدا می‌کند. در داشبورد پاکسازی می‌توانید موارد را بررسی کنید، عملیات را بدون ایجاد تغییر شبیه‌سازی کنید، آن‌ها را قرنطینه یا بازیابی کنید، سابقهٔ عملیات را ببینید یا آن‌ها را برای همیشه حذف کنید.",
@@ -166,7 +211,10 @@
     "Quarantine": "قرنطینه",
     "Restore": "بازیابی",
     "Purge": "حذف دائمی",
-    "DRY RUN": "آزمایش بدون تغییر"
+    "Preview cleanup": "پیش‌نمایش پاک‌سازی",
+    "Docker path mappings": "نگاشت مسیرهای Docker",
+    "Review Docker path mappings": "بررسی نگاشت مسیرهای Docker",
+    "PREVIEW": "پیش‌نمایش"
   },
   "fi_FI": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus etsii käyttämättömiä Docker appdata-kansioita ja täsmällisesti vastaavia ZFS-tietojoukkoja puhdistusehdokkaiksi. Puhdistusnäkymässä voit tarkistaa ne, simuloida toimintoja ilman muutoksia, siirtää ne karanteeniin, palauttaa ne, tarkastella historiaa tai poistaa ne pysyvästi.",
@@ -177,7 +225,10 @@
     "Delete": "Poista",
     "Quarantine": "Karanteeni",
     "Restore": "Palauta",
-    "Purge": "Poista pysyvästi"
+    "Purge": "Poista pysyvästi",
+    "Preview cleanup": "Esikatsele puhdistusta",
+    "Docker path mappings": "Dockerin polkumääritykset",
+    "Review Docker path mappings": "Tarkista Dockerin polkumääritykset"
   },
   "fr_FR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus recherche les dossiers Docker appdata inutilisés et les jeux de données ZFS candidats avec une correspondance exacte. Le tableau de nettoyage permet de les examiner, de simuler les actions sans modification, de les mettre en quarantaine, de les restaurer, de consulter l'historique ou de les supprimer définitivement.",
@@ -188,7 +239,10 @@
     "Delete": "Supprimer",
     "Quarantine": "Quarantaine",
     "Restore": "Restaurer",
-    "Purge": "Supprimer définitivement"
+    "Purge": "Supprimer définitivement",
+    "Preview cleanup": "Aperçu du nettoyage",
+    "Docker path mappings": "Mappages de chemins Docker",
+    "Review Docker path mappings": "Vérifier les mappages de chemins Docker"
   },
   "ga_IE": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Aimsíonn Appdata Cleanup Plus fillteáin Docker appdata nach bhfuil in úsáid agus tacair sonraí ZFS a mheaitseálann go beacht mar iarrthóirí glantacháin. Ón deais is féidir iad a athbhreithniú, gníomhartha a insamhladh gan athruithe, iad a chur i gcoraintín, iad a athchóiriú, an stair a fheiceáil nó iad a scriosadh go buan.",
@@ -199,7 +253,20 @@
     "Delete": "Scrios",
     "Quarantine": "Coraintín",
     "Restore": "Athchóirigh",
-    "Purge": "Scrios go buan"
+    "Purge": "Scrios go buan",
+    "Purges in under one minute": "Scriosfar go buan é i gceann níos lú ná nóiméad.",
+    "Purges in {count} days": "Scriosadh buan (laethanta fágtha): {count}",
+    "Purges in {count} hours": "Scriosadh buan (uaireanta fágtha): {count}",
+    "Purges in {count} minutes": "Scriosadh buan (nóiméid fágtha): {count}",
+    "Purges in under 1m": "Scriosfar go buan é i gceann níos lú ná nóiméad.",
+    "Purges in {count}d": "Scriosadh buan (laethanta fágtha): {count}",
+    "Purges in {count}h": "Scriosadh buan (uaireanta fágtha): {count}",
+    "Purges in {count}m": "Scriosadh buan (nóiméid fágtha): {count}",
+    "Preview cleanup": "Réamhamharc ar an nglanadh",
+    "Docker path mappings": "Mapálacha cosán Docker",
+    "Review Docker path mappings": "Seiceáil mapálacha cosán Docker",
+    "PREVIEW": "RÉAMHAMHARC",
+    "Move selected folders to quarantine": "Cuir na fillteáin roghnaithe i gcoraintín"
   },
   "he_IL": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus מאתר תיקיות Docker appdata שאינן בשימוש ומועמדים של מערכי נתונים ZFS עם התאמה מדויקת. מלוח הניקוי אפשר לבדוק אותם, לדמות פעולות ללא שינויים, להעביר להסגר, לשחזר, לעיין בהיסטוריית הפעולות או למחוק לצמיתות.",
@@ -210,7 +277,10 @@
     "Delete": "מחיקה",
     "Quarantine": "בידוד",
     "Restore": "שחזור",
-    "Purge": "מחיקה לצמיתות"
+    "Purge": "מחיקה לצמיתות",
+    "Preview cleanup": "תצוגה מקדימה של הניקוי",
+    "Docker path mappings": "מיפויי נתיבים של Docker",
+    "Review Docker path mappings": "בדוק את מיפויי הנתיבים של Docker"
   },
   "hi_IN": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus अप्रयुक्त Docker appdata फ़ोल्डर और सटीक मिलान वाले संभावित ZFS डेटासेट खोजता है। क्लीनअप डैशबोर्ड से आप इन्हें जाँच सकते हैं, बिना बदलाव किए कार्रवाइयों का पूर्वाभ्यास कर सकते हैं, अलग रख सकते हैं, पुनर्स्थापित कर सकते हैं, गतिविधियों का इतिहास देख सकते हैं या स्थायी रूप से हटा सकते हैं।",
@@ -221,7 +291,10 @@
     "Delete": "हटाएँ",
     "Quarantine": "अलग रखें",
     "Restore": "पुनर्स्थापित करें",
-    "Purge": "स्थायी रूप से हटाएँ"
+    "Purge": "स्थायी रूप से हटाएँ",
+    "Preview cleanup": "सफ़ाई का पूर्वावलोकन करें",
+    "Docker path mappings": "Docker पथ मैपिंग",
+    "Review Docker path mappings": "Docker पथ मैपिंग जाँचें"
   },
   "hr_HR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus pronalazi nekorištene Docker appdata mape i točno podudarne ZFS skupove podataka koji su kandidati za čišćenje. Na nadzornoj ploči možete ih pregledati, simulirati radnje bez izmjena, staviti ih u karantenu, vratiti ih, pregledati povijest radnji ili ih trajno izbrisati.",
@@ -232,7 +305,10 @@
     "Delete": "Izbriši",
     "Quarantine": "Karantena",
     "Restore": "Vrati",
-    "Purge": "Trajno izbriši"
+    "Purge": "Trajno izbriši",
+    "Preview cleanup": "Pregled čišćenja",
+    "Docker path mappings": "Preslikavanja putanja u Dockeru",
+    "Review Docker path mappings": "Pregledaj preslikavanja putanja u Dockeru"
   },
   "hu_HU": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Az Appdata Cleanup Plus megkeresi a nem használt Docker appdata-mappákat és a pontosan megfeleltetett ZFS-adatkészleteket mint tisztítási jelölteket. A tisztítási felületen áttekintheti őket, változtatások nélkül szimulálhatja a műveleteket, karanténba helyezheti vagy visszaállíthatja őket, megtekintheti az előzményeket, vagy véglegesen törölheti őket.",
@@ -250,7 +326,10 @@
     "Clear": "Törlés",
     "Conflict": "Ütközés",
     "Created": "Létrehozva",
-    "Dataset": "Adatkészlet"
+    "Dataset": "Adatkészlet",
+    "Preview cleanup": "A tisztítás előnézete",
+    "Docker path mappings": "Docker-útvonalak leképezése",
+    "Review Docker path mappings": "Docker-útvonalak leképezésének ellenőrzése"
   },
   "id_ID": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus mencari folder Docker appdata yang tidak digunakan dan kandidat kumpulan data ZFS dengan kecocokan tepat. Dari dasbor pembersihan, Anda dapat meninjaunya, menyimulasikan tindakan tanpa perubahan, mengarantina, memulihkan, melihat riwayat tindakan, atau menghapusnya secara permanen.",
@@ -261,7 +340,10 @@
     "Delete": "Hapus",
     "Quarantine": "Karantina",
     "Restore": "Pulihkan",
-    "Purge": "Hapus permanen"
+    "Purge": "Hapus permanen",
+    "Preview cleanup": "Pratinjau pembersihan",
+    "Docker path mappings": "Pemetaan jalur Docker",
+    "Review Docker path mappings": "Periksa pemetaan jalur Docker"
   },
   "it_IT": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus cerca cartelle Docker appdata inutilizzate e set di dati ZFS candidati con corrispondenza esatta. Dal pannello di pulizia è possibile esaminarli, simulare le azioni senza modifiche, metterli in quarantena, ripristinarli, consultare la cronologia o eliminarli definitivamente.",
@@ -272,7 +354,10 @@
     "Delete": "Elimina",
     "Quarantine": "Quarantena",
     "Restore": "Ripristina",
-    "Purge": "Elimina definitivamente"
+    "Purge": "Elimina definitivamente",
+    "Preview cleanup": "Anteprima della pulizia",
+    "Docker path mappings": "Mappature dei percorsi Docker",
+    "Review Docker path mappings": "Controlla le mappature dei percorsi Docker"
   },
   "ja_JA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus は、未使用の Docker appdata フォルダーと、完全一致する ZFS データセットの候補を検出します。クリーンアップ画面で内容を確認し、変更を加えずに操作を試行したり、隔離、復元、操作履歴の確認、完全削除を行ったりできます。",
@@ -283,7 +368,10 @@
     "Delete": "削除",
     "Quarantine": "隔離",
     "Restore": "復元",
-    "Purge": "完全に削除"
+    "Purge": "完全に削除",
+    "Preview cleanup": "クリーンアップのプレビュー",
+    "Docker path mappings": "Docker パスのマッピング",
+    "Review Docker path mappings": "Docker パスのマッピングを確認"
   },
   "ko_KO": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus는 사용하지 않는 Docker appdata 폴더와 정확히 일치하는 ZFS 데이터 세트 후보를 찾습니다. 정리 대시보드에서 항목을 검토하고, 변경 없이 작업을 시뮬레이션하고, 격리하거나 복원하고, 작업 기록을 확인하거나 영구 삭제할 수 있습니다.",
@@ -294,7 +382,10 @@
     "Delete": "삭제",
     "Quarantine": "격리",
     "Restore": "복원",
-    "Purge": "영구 삭제"
+    "Purge": "영구 삭제",
+    "Preview cleanup": "정리 미리보기",
+    "Docker path mappings": "Docker 경로 매핑",
+    "Review Docker path mappings": "Docker 경로 매핑 확인"
   },
   "lv_LV": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus atrod neizmantotas Docker appdata mapes un precīzi atbilstošas ZFS datu kopas kā tīrīšanas kandidātus. Tīrīšanas panelī varat tās pārskatīt, simulēt darbības bez izmaiņām, ievietot karantīnā, atjaunot, apskatīt darbību vēsturi vai neatgriezeniski dzēst.",
@@ -306,7 +397,10 @@
     "Quarantine": "Karantīna",
     "Restore": "Atjaunot",
     "Purge": "Neatgriezeniski dzēst",
-    "DRY RUN": "IZMĒĢINĀJUMS BEZ IZMAIŅĀM"
+    "Preview cleanup": "Tīrīšanas priekšskatījums",
+    "Docker path mappings": "Docker ceļu kartējumi",
+    "Review Docker path mappings": "Pārbaudīt Docker ceļu kartējumus",
+    "PREVIEW": "PRIEKŠSKATĪJUMS"
   },
   "nl_NL": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus zoekt ongebruikte Docker appdata-mappen en exact overeenkomende ZFS-datasets als kandidaten voor opschoning. Via het opschoningsdashboard kunt u ze beoordelen, acties zonder wijzigingen simuleren, in quarantaine plaatsen, herstellen, de actiegeschiedenis bekijken of permanent verwijderen.",
@@ -319,7 +413,10 @@
     "Restore": "Herstellen",
     "Purge": "Definitief verwijderen",
     "ZFS dataset mount root": "Hoofdkoppelpunt van de ZFS-dataset",
-    "ZFS details": "ZFS-gegevens"
+    "ZFS details": "ZFS-gegevens",
+    "Preview cleanup": "Opschoning vooraf bekijken",
+    "Docker path mappings": "Docker-padtoewijzingen",
+    "Review Docker path mappings": "Docker-padtoewijzingen controleren"
   },
   "no_NO": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus finner ubrukte Docker appdata-mapper og nøyaktig samsvarende ZFS-datasett som kandidater for opprydding. Fra oppryddingspanelet kan du gjennomgå dem, simulere handlinger uten endringer, sette dem i karantene, gjenopprette dem, se historikken eller slette dem permanent.",
@@ -330,7 +427,10 @@
     "Delete": "Slett",
     "Quarantine": "Karantene",
     "Restore": "Gjenopprett",
-    "Purge": "Slett permanent"
+    "Purge": "Slett permanent",
+    "Preview cleanup": "Forhåndsvis opprydding",
+    "Docker path mappings": "Stitilordninger i Docker",
+    "Review Docker path mappings": "Se gjennom stitilordninger i Docker"
   },
   "pl_PL": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus wyszukuje nieużywane foldery Docker appdata i dokładnie dopasowane zbiory danych ZFS jako kandydatów do czyszczenia. Panel czyszczenia umożliwia ich przeglądanie, symulowanie działań bez zmian, przenoszenie do kwarantanny, przywracanie, sprawdzanie historii lub trwałe usuwanie.",
@@ -342,7 +442,10 @@
     "Quarantine": "Kwarantanna",
     "Restore": "Przywróć",
     "Purge": "Usuń trwale",
-    "folder": "folder"
+    "folder": "folder",
+    "Preview cleanup": "Podgląd czyszczenia",
+    "Docker path mappings": "Mapowania ścieżek w Dockerze",
+    "Review Docker path mappings": "Sprawdź mapowania ścieżek w Dockerze"
   },
   "pt_BR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus encontra pastas Docker appdata sem uso e conjuntos de dados ZFS candidatos com correspondência exata. No painel de limpeza, você pode revisá-los, simular ações sem fazer alterações, colocá-los em quarentena, restaurá-los, consultar o histórico ou excluí-los permanentemente.",
@@ -353,7 +456,10 @@
     "Delete": "Excluir",
     "Quarantine": "Quarentena",
     "Restore": "Restaurar",
-    "Purge": "Excluir permanentemente"
+    "Purge": "Excluir permanentemente",
+    "Preview cleanup": "Visualizar a limpeza",
+    "Docker path mappings": "Mapeamentos de caminhos do Docker",
+    "Review Docker path mappings": "Revisar mapeamentos de caminhos do Docker"
   },
   "pt_PT": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus encontra pastas Docker appdata sem utilização e conjuntos de dados ZFS candidatos com correspondência exata. No painel de limpeza, pode revê-los, simular ações sem efetuar alterações, colocá-los em quarentena, restaurá-los, consultar o histórico ou eliminá-los permanentemente.",
@@ -364,7 +470,10 @@
     "Delete": "Eliminar",
     "Quarantine": "Quarentena",
     "Restore": "Restaurar",
-    "Purge": "Eliminar permanentemente"
+    "Purge": "Eliminar permanentemente",
+    "Preview cleanup": "Pré-visualizar a limpeza",
+    "Docker path mappings": "Mapeamentos de caminhos do Docker",
+    "Review Docker path mappings": "Rever mapeamentos de caminhos do Docker"
   },
   "ro_RO": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus găsește dosare Docker appdata neutilizate și seturi de date ZFS candidate cu potrivire exactă. Din panoul de curățare le puteți verifica, simula acțiuni fără modificări, pune în carantină, restaura, consulta istoricul sau șterge definitiv.",
@@ -375,7 +484,10 @@
     "Delete": "Șterge",
     "Quarantine": "Carantină",
     "Restore": "Restaurează",
-    "Purge": "Șterge definitiv"
+    "Purge": "Șterge definitiv",
+    "Preview cleanup": "Previzualizare curățare",
+    "Docker path mappings": "Mapări ale căilor Docker",
+    "Review Docker path mappings": "Verificați mapările căilor Docker"
   },
   "ru_RU": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus находит неиспользуемые папки Docker appdata и точно сопоставленные наборы данных ZFS как кандидатов на очистку. На панели очистки можно проверить их, смоделировать действия без изменений, поместить в карантин, восстановить, посмотреть историю действий или удалить навсегда.",
@@ -386,7 +498,10 @@
     "Delete": "Удалить",
     "Quarantine": "Карантин",
     "Restore": "Восстановить",
-    "Purge": "Удалить навсегда"
+    "Purge": "Удалить навсегда",
+    "Preview cleanup": "Предпросмотр очистки",
+    "Docker path mappings": "Сопоставления путей Docker",
+    "Review Docker path mappings": "Проверить сопоставления путей Docker"
   },
   "sk_SK": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus vyhľadáva nepoužívané priečinky Docker appdata a presne zodpovedajúce množiny údajov ZFS ako kandidátov na čistenie. Na paneli čistenia ich môžete skontrolovať, simulovať akcie bez zmien, presunúť do karantény, obnoviť, zobraziť históriu alebo natrvalo odstrániť.",
@@ -397,7 +512,10 @@
     "Delete": "Vymazať",
     "Quarantine": "Karanténa",
     "Restore": "Obnoviť",
-    "Purge": "Natrvalo vymazať"
+    "Purge": "Natrvalo vymazať",
+    "Preview cleanup": "Náhľad čistenia",
+    "Docker path mappings": "Mapovania ciest v Dockeri",
+    "Review Docker path mappings": "Skontrolovať mapovania ciest v Dockeri"
   },
   "sl_SI": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus poišče neuporabljene mape Docker appdata in natančno ujemajoče se podatkovne zbirke ZFS kot kandidate za čiščenje. Na nadzorni plošči jih lahko pregledate, simulirate dejanja brez sprememb, postavite v karanteno, obnovite, pregledate zgodovino ali trajno izbrišete.",
@@ -409,7 +527,10 @@
     "Quarantine": "Karantena",
     "Restore": "Obnovi",
     "Purge": "Trajno izbriši",
-    "DRY RUN": "PREIZKUS BREZ SPREMEMB"
+    "Preview cleanup": "Predogled čiščenja",
+    "Docker path mappings": "Preslikave poti Docker",
+    "Review Docker path mappings": "Preglej preslikave poti Docker",
+    "PREVIEW": "PREDOGLED"
   },
   "sr_RS": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus проналази некоришћене фасцикле Docker appdata и тачно подударне скупове података ZFS као кандидате за чишћење. На контролној табли можете их прегледати, симулирати радње без измена, ставити у карантин, вратити их, прегледати историју радњи или их трајно избрисати.",
@@ -420,7 +541,10 @@
     "Delete": "Обриши",
     "Quarantine": "Карантин",
     "Restore": "Врати",
-    "Purge": "Трајно обриши"
+    "Purge": "Трајно обриши",
+    "Preview cleanup": "Преглед чишћења",
+    "Docker path mappings": "Мапирања путања у систему Docker",
+    "Review Docker path mappings": "Прегледај мапирања путања у систему Docker"
   },
   "sv_SE": {
     "Runtime information": "Information om körmiljön",
@@ -433,7 +557,10 @@
     "Quarantine": "Karantän",
     "Restore": "Återställ",
     "Purge": "Ta bort permanent",
-    "Action gate": "Åtgärdens tillgänglighet"
+    "Action gate": "Åtgärdens tillgänglighet",
+    "Preview cleanup": "Förhandsgranska rensning",
+    "Docker path mappings": "Sökvägsmappningar i Docker",
+    "Review Docker path mappings": "Granska sökvägsmappningar i Docker"
   },
   "th_TH": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus ค้นหาโฟลเดอร์ Docker appdata ที่ไม่ได้ใช้งานและชุดข้อมูล ZFS ที่ตรงกันอย่างแม่นยำซึ่งเป็นรายการที่อาจทำความสะอาดได้ จากแดชบอร์ด คุณสามารถตรวจสอบรายการ จำลองการทำงานโดยไม่เปลี่ยนแปลงข้อมูล กักกัน กู้คืน ดูประวัติการทำงาน หรือลบอย่างถาวรได้",
@@ -446,7 +573,10 @@
     "Restore": "กู้คืน",
     "Purge": "ลบอย่างถาวร",
     "Action": "การดำเนินการ",
-    "Action gate": "ความพร้อมในการดำเนินการ"
+    "Action gate": "ความพร้อมในการดำเนินการ",
+    "Preview cleanup": "ดูตัวอย่างการล้างข้อมูล",
+    "Docker path mappings": "การแมปเส้นทาง Docker",
+    "Review Docker path mappings": "ตรวจสอบการแมปเส้นทาง Docker"
   },
   "tr_TR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus, kullanılmayan Docker appdata klasörlerini ve tam eşleşen ZFS veri kümesi adaylarını bulur. Temizleme panelinden bunları inceleyebilir, değişiklik yapmadan işlemleri simüle edebilir, karantinaya alabilir, geri yükleyebilir, işlem geçmişini görüntüleyebilir veya kalıcı olarak silebilirsiniz.",
@@ -457,7 +587,10 @@
     "Delete": "Sil",
     "Quarantine": "Karantina",
     "Restore": "Geri yükle",
-    "Purge": "Kalıcı olarak sil"
+    "Purge": "Kalıcı olarak sil",
+    "Preview cleanup": "Temizlemeyi önizle",
+    "Docker path mappings": "Docker yol eşlemeleri",
+    "Review Docker path mappings": "Docker yol eşlemelerini incele"
   },
   "uk_UA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus знаходить невикористовувані папки Docker appdata і точно зіставлені набори даних ZFS як кандидати на очищення. На панелі очищення можна їх переглянути, змоделювати дії без змін, помістити в карантин, відновити, переглянути історію дій або видалити назавжди.",
@@ -468,7 +601,10 @@
     "Delete": "Видалити",
     "Quarantine": "Карантин",
     "Restore": "Відновити",
-    "Purge": "Видалити назавжди"
+    "Purge": "Видалити назавжди",
+    "Preview cleanup": "Попередній перегляд очищення",
+    "Docker path mappings": "Зіставлення шляхів Docker",
+    "Review Docker path mappings": "Перевірити зіставлення шляхів Docker"
   },
   "vi_VN": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus tìm các thư mục Docker appdata không sử dụng và các tập dữ liệu ZFS ứng viên khớp chính xác. Từ bảng điều khiển dọn dẹp, bạn có thể xem xét, mô phỏng thao tác mà không thay đổi dữ liệu, cách ly, khôi phục, xem lịch sử thao tác hoặc xóa vĩnh viễn.",
@@ -479,7 +615,10 @@
     "Delete": "Xóa",
     "Quarantine": "Cách ly",
     "Restore": "Khôi phục",
-    "Purge": "Xóa vĩnh viễn"
+    "Purge": "Xóa vĩnh viễn",
+    "Preview cleanup": "Xem trước thao tác dọn dẹp",
+    "Docker path mappings": "Ánh xạ đường dẫn Docker",
+    "Review Docker path mappings": "Kiểm tra ánh xạ đường dẫn Docker"
   },
   "zh_CN": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus 查找未使用的 Docker appdata 文件夹和精确匹配的 ZFS 数据集候选项。您可以在清理面板中查看这些项目、模拟操作而不更改数据、隔离、恢复、查看操作历史或永久删除。",
@@ -490,7 +629,10 @@
     "Delete": "删除",
     "Quarantine": "隔离",
     "Restore": "恢复",
-    "Purge": "永久删除"
+    "Purge": "永久删除",
+    "Preview cleanup": "预览清理",
+    "Docker path mappings": "Docker 路径映射",
+    "Review Docker path mappings": "检查 Docker 路径映射"
   },
   "zh_TW": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus 尋找未使用的 Docker appdata 資料夾和精確比對的 ZFS 資料集候選項。您可以在清理面板中檢視這些項目、模擬操作而不變更資料、隔離、還原、檢視操作歷程或永久刪除。",
@@ -501,6 +643,37 @@
     "Delete": "刪除",
     "Quarantine": "隔離",
     "Restore": "還原",
-    "Purge": "永久刪除"
+    "Purge": "永久刪除",
+    "Configured appdata source '{path}' found this empty parent folder after nested appdata mount paths under it were removed.": "已設定的 appdata 來源「{path}」在其下的 appdata 掛載路徑移除後，找到這個空的上層資料夾。",
+    "Configured appdata source '{path}' found this folder, and no saved Docker template or installed container currently references it.": "已設定的 appdata 來源「{path}」找到此資料夾。目前沒有已儲存的 Docker 範本或已安裝的容器參照它。",
+    "Configured appdata source '{path}' found this folder, but Docker is offline, so active container mappings could not be verified.": "已設定的 appdata 來源「{path}」找到此資料夾。Docker 目前離線，因此無法驗證使用中的容器路徑對應。",
+    "Filesystem discovery reached the safety limit of {count} direct appdata candidates. Partial results are shown; narrow Appdata sources and rescan if expected folders are missing.": "檔案系統掃描已達 {count} 個直屬 appdata 候選項目的安全上限，目前顯示部分結果。如果缺少預期的資料夾，請縮小 Appdata 來源的範圍並重新掃描。",
+    "Purges in under one minute": "不到一分鐘後將永久刪除",
+    "Purges in {count} days": "{count} 天後永久刪除",
+    "Purges in {count} hours": "{count} 小時後永久刪除",
+    "Purges in {count} minutes": "{count} 分鐘後永久刪除",
+    "Purges in under 1m": "不到一分鐘後將永久刪除",
+    "Purges in {count}d": "{count} 天後永久刪除",
+    "Purges in {count}h": "{count} 小時後永久刪除",
+    "Purges in {count}m": "{count} 分鐘後永久刪除",
+    "The configured appdata source scan found this empty parent folder after nested appdata mount paths under it were removed.": "已設定的 appdata 來源在其下的 appdata 掛載路徑移除後，掃描到這個空的上層資料夾。",
+    "This path is protected by a safety rule.": "此路徑受到安全規則保護。",
+    "This row is blocked by the current cleanup options.": "依目前的清理選項，此項目無法清理。",
+    "This row is hidden by the ignore list.": "此項目已由忽略清單隱藏。",
+    "Unknown fatal backend error.": "未知的後端嚴重錯誤。",
+    "Scan results loaded, but actions are disabled because a secure snapshot could not be created right now.": "掃描結果已載入。目前無法建立安全快照，清理操作已停用。",
+    "I confirm I want to permanently delete the selected folders. This action cannot be undone by this plugin.": "我確認要永久刪除選取的資料夾。這項操作無法透過此外掛程式復原。",
+    "I confirm I want to permanently destroy the selected datasets. This action cannot be undone by this plugin.": "我確認要永久銷毀選取的資料集。這項操作無法透過此外掛程式復原。",
+    "I confirm I want to permanently remove the selected items. This action cannot be undone by this plugin.": "我確認要永久移除選取的項目。這項操作無法透過此外掛程式復原。",
+    "I confirm I want to permanently delete the selected quarantined folders. This action cannot be undone by this plugin.": "我確認要永久刪除選取的隔離資料夾。這項操作無法透過此外掛程式復原。",
+    "Permanently delete the selected quarantined folders?": "要永久刪除選取的隔離資料夾嗎？",
+    "Move selected folders to quarantine": "將選取的資料夾移至隔離區",
+    "Preview cleanup": "預覽清理",
+    "Docker path mappings": "Docker 路徑對應",
+    "Review Docker path mappings": "檢查 Docker 路徑對應",
+    "Restore selected folders": "還原選取的資料夾",
+    "Restore with these names": "以這些名稱還原",
+    "Move the selected folders to quarantine?": "要將選取的資料夾移至隔離區嗎？",
+    "Folders and datasets found": "找到的資料夾和資料集"
   }
 }

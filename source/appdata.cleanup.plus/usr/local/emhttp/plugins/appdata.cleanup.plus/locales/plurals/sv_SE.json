@@ -55,9 +55,9 @@
     "one": "Förstör {count} dataset",
     "other": "Förstör {count} datamängder"
   },
-  "Quarantine {count} folders": {
-    "one": "Karantän {count} mapp",
-    "other": "Karantän {count} mappar"
+  "Move {count} folders to quarantine": {
+    "one": "Flytta {count} mapp till karantän",
+    "other": "Flytta {count} mappar till karantän"
   },
   "{count} conflicts found.": {
     "one": "{count} konflikt hittades.",

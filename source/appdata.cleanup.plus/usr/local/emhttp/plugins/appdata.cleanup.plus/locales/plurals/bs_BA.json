@@ -69,10 +69,10 @@
     "few": "Uništiti {count} skupa podataka",
     "other": "Uništiti {count} skupova podataka"
   },
-  "Quarantine {count} folders": {
-    "one": "Karantin {count} folder",
-    "few": "Stavite u karantin {count} foldera",
-    "other": "Stavite u karantin {count} foldera"
+  "Move {count} folders to quarantine": {
+    "one": "Premjestite {count} folder u karantin",
+    "few": "Premjestite {count} foldera u karantin",
+    "other": "Premjestite {count} foldera u karantin"
   },
   "{count} conflicts found.": {
     "one": "Pronađen je {count} sukob.",

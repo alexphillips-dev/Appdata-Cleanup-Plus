@@ -69,10 +69,10 @@
     "one": "Iznīcināt {count} datu kopu",
     "other": "Iznīciniet {count} datu kopas"
   },
-  "Quarantine {count} folders": {
-    "zero": "Karantīnā {count} mapes",
-    "one": "Karantīna {count} mape",
-    "other": "Karantīna {count} mapes"
+  "Move {count} folders to quarantine": {
+    "zero": "Pārvietot {count} mapes uz karantīnu",
+    "one": "Pārvietot {count} mapi uz karantīnu",
+    "other": "Pārvietojiet {count} mapes uz karantīnu"
   },
   "{count} conflicts found.": {
     "zero": "Atrasti {count} konflikti.",

@@ -1240,7 +1240,7 @@
   function getPrimaryActionLabel() {
     return state.settings.enablePermanentDelete
       ? ACP.t(strings, "deleteActionLabel", "Delete selected")
-      : ACP.t(strings, "quarantineActionLabel", "Quarantine selected");
+      : ACP.t(strings, "quarantineActionLabel", "Move selected folders to quarantine");
   }
 
   function isRowSelectable(row) {
@@ -1849,7 +1849,7 @@
       },
       {
         title: ACP.t(strings, "helpStepPreviewTitle", "Preview"),
-        body: ACP.tr("Use Dry run to see what would happen before anything is changed.")
+        body: ACP.tr("Select Preview cleanup to see what the selected action would do.")
       },
       {
         title: ACP.t(strings, "helpStepCleanTitle", "Clean"),
@@ -2884,7 +2884,7 @@
           ? ACP.escapeHtml(state.scanWarningMessage) + "<br>" + ACP.escapeHtml(state.composeUnverifiedProjects.join(", "))
           : "",
         action: state.scanStale ? "rescan" : ($.grep((state.scanMetrics || {}).phases || [], function(phase) { return phase.name === "filesystem_discovery" && phase.rootMounted; }).length ? "review-container-mounts" : ""),
-        actionLabel: state.scanStale ? ACP.t(strings, "rescanLabel", "Rescan") : ACP.tr("Review container mounts")
+        actionLabel: state.scanStale ? ACP.t(strings, "rescanLabel", "Rescan") : ACP.tr("Review Docker path mappings")
       });
     }
 
@@ -3146,7 +3146,7 @@
     var cards = [
       {
         key: "detected", label: state.scanVerification === "incomplete" ? ACP.tr("Unverified") : ACP.t(strings, "cardTotal", "Detected"),
-        value: state.summary.total || 0, subtitle: state.scanVerification === "incomplete" ? ACP.tr("Ownership check incomplete") : ACP.tr("Scan candidates"), tone: "is-detected", iconHtml: detectedIcon,
+        value: state.summary.total || 0, subtitle: state.scanVerification === "incomplete" ? ACP.tr("Ownership check incomplete") : ACP.tr("Folders and datasets found"), tone: "is-detected", iconHtml: detectedIcon,
         description: ACP.tr("Found in this scan; ignored items are excluded."),
         info: ACP.tr("Counts non-ignored folders and datasets found in the current scan, including blocked items. Search does not change this total. A partial scan may omit items, and detection does not mean data is safe to delete.")
       },
@@ -3154,7 +3154,7 @@
         key: "ready", label: ACP.t(strings, "cardDeletable", "Ready"), value: state.scanStale ? 0 : (state.summary.deletable || 0),
         subtitle: ACP.t(strings, "cardDeletableSubtitle", "Review before cleanup"), tone: "is-safe", iconHtml: readyIcon,
         description: ACP.tr("Available for review under the current cleanup settings."),
-        info: ACP.tr("Counts non-ignored items allowed by the current checks and cleanup mode. Review Details and run a dry run before acting. Ready is not a guarantee that the data is no longer needed.")
+        info: ACP.tr("Counts items eligible for cleanup under the current checks and mode. Review Details and preview cleanup before proceeding. A ready item can still contain data you need.")
       },
       {
         key: "blocked", label: ACP.t(strings, "cardBlocked", "Blocked"), value: state.summary.blocked || 0,
@@ -3165,7 +3165,7 @@
       {
         key: "selected", label: ACP.t(strings, "cardSelected", "Selected"), value: selectedCount,
         subtitle: ACP.t(strings, "cardSelectedSubtitle", "Marked this scan"), tone: "is-selected", iconHtml: selectedIcon,
-        description: ACP.tr("Chosen for the next dry run or cleanup action."),
+        description: ACP.tr("Selected for a cleanup preview or action."),
         info: ACP.tr("Counts currently selected, non-ignored items that remain selectable. Selection can include items outside the current search. Selecting an item does not change files; the action still requires its normal checks and confirmation.")
       }
     ];
@@ -4938,7 +4938,7 @@
       {
         key: "ready",
         title: ACP.t(strings, "readySectionTitle", "Ready to clean"),
-        message: ACP.t(strings, "readySectionMessage", "Current checks allow cleanup of these folders. Confirm that you no longer need them, then use Dry run. Quarantine is recommended for folders.")
+        message: ACP.t(strings, "readySectionMessage", "Current checks allow cleanup of these folders. Confirm that you no longer need them, then select Preview cleanup. You can restore folders moved to quarantine.")
       },
       {
         key: "zfs",
@@ -5839,20 +5839,20 @@
       operation: operation,
       preview: preview,
       baseOperation: baseOperation,
-      confirmTitle: isDelete ? deleteConfirmTitle : ACP.t(strings, "quarantineConfirmTitle", "Quarantine selected folders?"),
+      confirmTitle: isDelete ? deleteConfirmTitle : ACP.t(strings, "quarantineConfirmTitle", "Move the selected folders to quarantine?"),
       confirmMessage: isDelete ? deleteConfirmMessage : ACP.t(strings, "quarantineConfirmMessage", "Selected folders will be moved into quarantine instead of being permanently deleted."),
       detailMessage: isDelete ? deleteDetailMessage : ACP.t(strings, "quarantineDetailMessage", "The selected folders will be moved into the quarantine root instead of being permanently deleted."),
       confirmButtonLabel: isDelete ? deleteActionLabel : ACP.t(strings, "quarantineConfirmButton", "Quarantine"),
-      loadingTitle: preview ? ACP.t(strings, "dryRunTitle", "Running dry run") : (isDelete ? deleteLoadingTitle : ACP.t(strings, "quarantiningTitle", "Moving selected folders to quarantine")),
+      loadingTitle: preview ? ACP.t(strings, "dryRunTitle", "Preparing cleanup preview") : (isDelete ? deleteLoadingTitle : ACP.t(strings, "quarantiningTitle", "Moving selected folders to quarantine")),
       loadingMessage: preview ? ACP.t(strings, "dryRunMessage", "Reviewing what the current action would do without changing anything.") : (isDelete ? deleteLoadingMessage : ACP.t(strings, "quarantiningMessage", "Selected folders are being moved into a hidden quarantine root.")),
-      resultTitleSuccess: preview ? ACP.t(strings, "dryRunResultTitleSuccess", "Dry run complete") : (isDelete ? ACP.t(strings, "deleteResultTitleSuccess", "Cleanup complete") : ACP.t(strings, "quarantineResultTitleSuccess", "Quarantine complete")),
-      resultTitleWarning: preview ? ACP.t(strings, "dryRunResultTitleWarning", "Dry run finished with warnings") : (isDelete ? ACP.t(strings, "deleteResultTitleWarning", "Cleanup finished with warnings") : ACP.t(strings, "quarantineResultTitleWarning", "Quarantine finished with warnings")),
+      resultTitleSuccess: preview ? ACP.t(strings, "dryRunResultTitleSuccess", "Cleanup preview ready") : (isDelete ? ACP.t(strings, "deleteResultTitleSuccess", "Cleanup complete") : ACP.t(strings, "quarantineResultTitleSuccess", "Quarantine complete")),
+      resultTitleWarning: preview ? ACP.t(strings, "dryRunResultTitleWarning", "Cleanup preview ready with warnings") : (isDelete ? ACP.t(strings, "deleteResultTitleWarning", "Cleanup finished with warnings") : ACP.t(strings, "quarantineResultTitleWarning", "Quarantine finished with warnings")),
       failureTitle: isDelete ? ACP.t(strings, "deleteFailedTitle", "Delete failed") : ACP.t(strings, "quarantineFailedTitle", "Quarantine failed"),
       listTitle: preview
         ? (isDelete ? deleteListTitle : ACP.t(strings, "quarantineListTitle", "Folders to quarantine"))
         : (isDelete ? deleteListTitle : ACP.t(strings, "quarantineListTitle", "Folders to quarantine")),
       successStatus: preview ? "ready" : (isDelete ? "deleted" : "quarantined"),
-      warningLabel: preview ? ACP.t(strings, "previewWarningLabel", "DRY RUN") : ACP.t(strings, "deleteWarningLabel", "WARNING"),
+      warningLabel: preview ? ACP.t(strings, "previewWarningLabel", "PREVIEW") : ACP.t(strings, "deleteWarningLabel", "WARNING"),
       deleteTargetLabelSingular: deleteTargetLabelSingular,
       deleteTargetLabelPlural: deleteTargetLabelPlural,
       targetKind: zfsCount > 0 ? (folderCount > 0 ? "items" : "datasets") : "folders"
@@ -5860,7 +5860,7 @@
   }
 
   function buildActionConfirmButtonText(context, count) {
-    if (context.baseOperation === "quarantine") return ACP.plural("Quarantine {count} folders", count);
+    if (context.baseOperation === "quarantine") return ACP.plural("Move {count} folders to quarantine", count);
     if (context.targetKind === "datasets") return ACP.plural("Destroy {count} datasets", count);
     if (context.targetKind === "items") return ACP.plural("Delete {count} items", count);
     return ACP.plural("Delete {count} folders", count);
@@ -5991,9 +5991,9 @@
     if (settings.showConfirmationCheckbox) {
       var confirmationLabel = ACP.t(strings, "deleteCheckboxConfirmLabel", "I confirm I want to permanently delete the selected folders. This action cannot be undone by this plugin.");
 
-      if (context.deleteTargetLabelPlural === ACP.t(strings, "deleteDatasetPlural", "datasets")) {
+      if (context.targetKind === "datasets") {
         confirmationLabel = ACP.t(strings, "destroyCheckboxConfirmLabel", "I confirm I want to permanently destroy the selected datasets. This action cannot be undone by this plugin.");
-      } else if (context.deleteTargetLabelPlural === ACP.t(strings, "deleteItemPlural", "items")) {
+      } else if (context.targetKind === "items") {
         confirmationLabel = ACP.t(strings, "deleteMixedCheckboxConfirmLabel", "I confirm I want to permanently remove the selected items. This action cannot be undone by this plugin.");
       }
 
@@ -6540,7 +6540,7 @@
 
           if (hasWarnings) {
             ACP.showModal({
-              title: ACP.t(strings, "dryRunResultTitleWarning", "Dry run finished with warnings"),
+              title: ACP.t(strings, "dryRunResultTitleWarning", "Cleanup preview ready with warnings"),
               text: "",
               type: "warning",
               html: true,
@@ -6845,7 +6845,7 @@
     html.push("</div>");
     html.push('<div class="acp-modal-inline-actions acp-restore-conflict-actions">');
     html.push('<button type="button" class="acp-button acp-button-secondary" data-action="resolve-restore-conflicts" data-conflict-mode="skip">' + ACP.escapeHtml(ACP.t(strings, "quarantineRestoreConflictSkipLabel", "Skip conflicts")) + "</button>");
-    html.push('<button type="button" class="acp-button acp-button-primary" data-action="resolve-restore-conflicts" data-conflict-mode="custom">' + ACP.escapeHtml(ACP.t(strings, "quarantineRestoreConflictSuffixLabel", "Restore edited names")) + "</button>");
+    html.push('<button type="button" class="acp-button acp-button-primary" data-action="resolve-restore-conflicts" data-conflict-mode="custom">' + ACP.escapeHtml(ACP.t(strings, "quarantineRestoreConflictSuffixLabel", "Restore with these names")) + "</button>");
     html.push("</div>");
     html.push("</div>");
 
@@ -7010,7 +7010,7 @@
     var isBulk = requestedEntryIds.length !== 1;
     var confirmTitle = isRestore
       ? ACP.t(strings, isBulk ? "quarantineRestoreConfirmManyTitle" : "quarantineRestoreConfirmTitle", isBulk ? "Restore selected quarantined folders?" : "Restore quarantined folder?")
-      : ACP.t(strings, isBulk ? "quarantinePurgeConfirmManyTitle" : "quarantinePurgeConfirmTitle", isBulk ? "Purge selected quarantined folders?" : "Purge quarantined folder?");
+      : ACP.t(strings, isBulk ? "quarantinePurgeConfirmManyTitle" : "quarantinePurgeConfirmTitle", isBulk ? "Permanently delete the selected quarantined folders?" : "Permanently delete this quarantined folder?");
     var confirmButton = isRestore
       ? ACP.t(strings, "quarantineRestoreActionLabel", "Restore")
       : ACP.t(strings, "quarantinePurgeActionLabel", "Purge");

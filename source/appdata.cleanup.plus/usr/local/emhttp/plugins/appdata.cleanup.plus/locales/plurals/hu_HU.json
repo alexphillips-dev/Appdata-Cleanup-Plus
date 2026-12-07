@@ -55,9 +55,9 @@
     "one": "{count} adatkészlet megsemmisítése",
     "other": "{count} adatkészlet megsemmisítése"
   },
-  "Quarantine {count} folders": {
-    "one": "Karantén {count} mappa",
-    "other": "Karantén {count} mappa"
+  "Move {count} folders to quarantine": {
+    "one": "{count} mappa áthelyezése karanténba",
+    "other": "Helyezzen {count} mappát karanténba"
   },
   "{count} conflicts found.": {
     "one": "{count} ütközés található.",

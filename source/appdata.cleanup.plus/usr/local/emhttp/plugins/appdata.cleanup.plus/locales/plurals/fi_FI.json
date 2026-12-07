@@ -55,9 +55,9 @@
     "one": "Tuhoa {count} tietojoukko",
     "other": "Tuhoa {count} tietojoukkoa"
   },
-  "Quarantine {count} folders": {
-    "one": "Karanteeni {count} kansio",
-    "other": "Karanteeni {count} kansiota"
+  "Move {count} folders to quarantine": {
+    "one": "Siirrä {count} kansio karanteeniin",
+    "other": "Siirrä {count} kansiota karanteeniin"
   },
   "{count} conflicts found.": {
     "one": "{count} ristiriita löydetty.",

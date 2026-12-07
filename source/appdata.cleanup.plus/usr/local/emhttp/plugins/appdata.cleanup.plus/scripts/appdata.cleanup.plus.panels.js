@@ -156,8 +156,8 @@
       '<button type="button" class="acp-button acp-button-secondary" data-action="refresh-quarantine"' + (quarantine.loading ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "quarantineRefreshLabel", "Refresh")) + "</button>",
       '<button type="button" class="acp-button acp-button-secondary" data-action="select-all-quarantine"' + (quarantine.loading || !entries.length || allSelected ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "selectAllLabel", "Select all")) + "</button>",
       '<button type="button" class="acp-button acp-button-secondary" data-action="clear-quarantine-selection"' + (selectionDisabled ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "clearLabel", "Clear")) + "</button>",
-      '<button type="button" class="acp-button acp-button-secondary" data-action="restore-selected-quarantine"' + (selectionDisabled ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "restoreSelectedLabel", "Restore selected")) + "</button>",
-      '<button type="button" class="acp-button acp-button-secondary" data-action="purge-selected-quarantine"' + (selectionDisabled ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "purgeSelectedLabel", "Purge selected")) + "</button>"
+      '<button type="button" class="acp-button acp-button-secondary" data-action="restore-selected-quarantine"' + (selectionDisabled ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "restoreSelectedLabel", "Restore selected folders")) + "</button>",
+      '<button type="button" class="acp-button acp-button-secondary" data-action="purge-selected-quarantine"' + (selectionDisabled ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "purgeSelectedLabel", "Delete permanently")) + "</button>"
     ].join("");
     var scheduleHtml = [
       '<label class="acp-quarantine-schedule-field">',
@@ -674,7 +674,9 @@
     }
 
     if ((row.mountEvidence || []).length) {
-      return ACP.tr("Review Specific container mounts in Details. Keep required mappings. Correct obsolete mappings in the container configuration, then rescan. Stopping the container or changing Safe Mode does not remove this protection.");
+      return ACP.tr("In Details, open “{section}”. Keep required mappings. Correct obsolete mappings in the container configuration, then rescan. This protection still applies to stopped containers and in every cleanup mode.", {
+        section: ACP.tr("Docker path mappings")
+      });
     }
 
     if (row.securityLockReason || row.risk === "blocked") {
@@ -782,7 +784,7 @@
     if (!$.isArray(evidence) || !evidence.length) return '';
     var title = broadAccess
       ? (detailLayout ? ACP.tr("Other containers with access") : ACP.tr("Broad container access"))
-      : ACP.tr("Specific container mounts");
+      : ACP.tr("Docker path mappings");
     var explanation = broadAccess ? ACP.tr("These containers can access this folder through a mount above the appdata source. This does not establish ownership and does not block cleanup.") : ACP.tr("These containers mount this folder or a related path within an appdata source. Cleanup is blocked, including when the containers are stopped.");
     var html = ['<details class="acp-mount-evidence' + (detailLayout ? ' acp-mount-evidence-detail' : '') + '"' + (detailLayout ? ' data-detail-section="' + (broadAccess ? 'broad_access' : 'specific_mounts') + '"' : '') + (expanded ? ' open' : '') + '><summary>' + ACP.escapeHtml(title) + (detailLayout ? ' <span class="acp-mount-count">' + ACP.escapeHtml(ACP.formatCount(evidence.length)) + '</span>' : '') + '</summary><p>' + ACP.escapeHtml(explanation) + '</p>'];
     $.each(evidence, function(_, entry) {

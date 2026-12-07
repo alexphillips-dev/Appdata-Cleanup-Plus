@@ -69,10 +69,10 @@
     "two": "הרס {count} מערכי נתונים",
     "other": "הרס {count} מערכי נתונים"
   },
-  "Quarantine {count} folders": {
-    "one": "תיקיית הסגר {count}",
-    "two": "הסגר {count} תיקיות",
-    "other": "הסגר {count} תיקיות"
+  "Move {count} folders to quarantine": {
+    "one": "העבר תיקיה אחת להסגר",
+    "two": "העבר {count} תיקיות להסגר",
+    "other": "העבר {count} תיקיות להסגר"
   },
   "{count} conflicts found.": {
     "one": "נמצא התנגשות אחת.",

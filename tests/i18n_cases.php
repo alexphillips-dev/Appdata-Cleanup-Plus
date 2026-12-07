@@ -43,6 +43,7 @@ foreach (acpLocales() as $locale => $definition) {
     'countMessages'=>array_map(function($n) { return acpLocalizeText(acpCountMessage('{count} items were submitted.', $n)); }, $counts),
     'legacyImpact'=>acpLocalizeText($impact), 'oldImpact'=>acpLocalizeText('Recursive destroy will also remove 2 child datasets and 21 snapshots.'),
     'purgeTimers'=>array_map(function($seconds) { return acpLocalizeText(formatAppdataCleanupPlusFutureIntervalLabel($seconds)); }, array(30,60,120,3600,7200,86400,1814400)),
+    'snapshotImpact'=>acpLocalizeText(acpCountMessage('Destroy will also remove {count} snapshots.', 2)),
     'snapshots'=>array_map(function($n) { return acpP('{count} snapshots', $n); }, array(1,2,5,21)),
     'plurals'=>acpPluralData());
 }

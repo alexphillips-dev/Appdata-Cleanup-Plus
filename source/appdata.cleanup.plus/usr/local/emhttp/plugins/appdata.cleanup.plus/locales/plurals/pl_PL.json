@@ -83,11 +83,11 @@
     "many": "Zniszcz {count} zbiorów danych",
     "other": "Zniszcz zestawy danych {count}"
   },
-  "Quarantine {count} folders": {
-    "one": "Kwarantanna {count} folder",
-    "few": "Kwarantanna {count} foldery",
-    "many": "Kwarantanna {count} folderów",
-    "other": "Foldery kwarantanny {count}"
+  "Move {count} folders to quarantine": {
+    "one": "Przenieś {count} folder do kwarantanny",
+    "few": "Przenieś {count} foldery do kwarantanny",
+    "many": "Przenieś {count} folderów do kwarantanny",
+    "other": "Przenieś {count} folderu do kwarantanny"
   },
   "{count} conflicts found.": {
     "one": "Znaleziono {count} konflikt.",

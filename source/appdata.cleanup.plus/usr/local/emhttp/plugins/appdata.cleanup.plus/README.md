@@ -83,7 +83,7 @@ Buttons, help, dialogs, scan explanations, safety errors, action results, schedu
 3. Click `Rescan`.
 4. Review the ready-to-clean table, folder sizes, last-modified ages, paths, and source badges. Modification time describes the folder itself, not the last time a container used its contents.
 5. Select the rows you want to act on.
-6. Use `Dry Run` to preview the action without changing files.
+6. Use `Preview cleanup` to preview the action without changing files.
 7. Keep Safe Mode on to quarantine selected folders first, then restore or purge from `Show Quarantine`.
 
 Recommended first cleanup:
@@ -159,7 +159,7 @@ Recommended workflow:
 
 1. Add the ZFS mapping.
 2. Rescan.
-3. Run `Dry Run`.
+3. Run `Preview cleanup`.
 4. Disable Safe Mode only when you intentionally want permanent dataset destroy.
 5. Confirm the delete action.
 
@@ -171,7 +171,7 @@ Recommended workflow:
 
 After a refresh or connection loss, **Recent operations** offers **Review operation** for active or unacknowledged cleanup, quarantine, restore, and manual purge actions. Status and recorded outcomes come from the server; losing the connection does not automatically retry the action. An interrupted operation can have completed some work. Review its recorded results and audit history, then rescan before deciding what to do. **Dismiss reminder** hides a finished/interrupted reminder while retaining evidence. Status records live in runtime storage, cover the last 24 hours, and are bounded to 100 records, 20 reminders, and up to the most recent 500 item outcomes per operation within a 16 MiB status-file limit. Larger ZFS lists retain up to 100 child datasets/snapshots in this view; check audit history for full recorded results when the limit notice appears. Reboot clears the runtime records; the persistent audit history and quarantine records remain. Dry runs do not create operation records, and status reads never resume cleanup.
 
-Expand **Specific container mounts** to see mappings that block cleanup, including stopped containers. Mounts strictly above the configured appdata source, such as `/mnt` or `/mnt/user`, appear separately as **Broad container access** and do not establish ownership or block cleanup. Mappings to the appdata source itself, an app folder, or its contents remain protective. The disclosures work with keyboard, mouse, and touch; Escape closes them. Diagnostics retain both evidence categories with export-scoped container and path aliases.
+Expand **Docker path mappings** to see mappings that block cleanup, including stopped containers. Mounts strictly above the configured appdata source, such as `/mnt` or `/mnt/user`, appear separately as **Broad container access** and do not establish ownership or block cleanup. Mappings to the appdata source itself, an app folder, or its contents remain protective. The disclosures work with keyboard, mouse, and touch; Escape closes them. Diagnostics retain both evidence categories with export-scoped container and path aliases.
 
 The dev interface distinguishes **Protected**, **Verification incomplete**, **Requires permanent delete**, and **Ignored**. Open **Details** for **Why cleanup is unavailable** and **What to check next**. Blocking container mappings are expanded there. Keep required mappings; correct obsolete configuration only after reviewing what the container needs, then rescan. Stopping the container or disabling Safe Mode does not override safety protection. **Ready** means the current checks allow cleanup, so confirm that you no longer need the data before selecting it.
 
@@ -195,7 +195,7 @@ The default purge timer applies to new entries and eligible existing entries tha
 | Show Quarantine | Restore, purge, schedule purge timers, and review tracked quarantined folders. |
 | History | Review cleanup, quarantine, restore, purge, skipped, missing, and failed item results. |
 | Tools | Manage supporting workflows such as ZFS path mappings and plugin maintenance tools. |
-| Dry Run | Preview the selected cleanup action before changing files. |
+| Preview cleanup | Preview the selected cleanup action before changing files. |
 | Safe Mode | Switch between quarantine-first cleanup and confirmed permanent delete. |
 
 ## Documentation

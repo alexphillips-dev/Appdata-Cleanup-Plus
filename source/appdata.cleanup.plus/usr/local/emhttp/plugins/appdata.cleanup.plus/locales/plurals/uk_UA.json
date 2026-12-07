@@ -83,11 +83,11 @@
     "many": "Знищити {count} наборів даних",
     "other": "Знищити набори даних {count}"
   },
-  "Quarantine {count} folders": {
-    "one": "Карантин {count} папка",
-    "few": "Карантин {count} папки",
-    "many": "Карантин {count} папок",
-    "other": "Карантинні папки {count}"
+  "Move {count} folders to quarantine": {
+    "one": "Перемістити {count} папку до карантину",
+    "few": "Перемістити {count} папки до карантину",
+    "many": "Перемістити {count} папок до карантину",
+    "other": "Перемістити {count} папки до карантину"
   },
   "{count} conflicts found.": {
     "one": "Знайдено {count} конфлікт.",

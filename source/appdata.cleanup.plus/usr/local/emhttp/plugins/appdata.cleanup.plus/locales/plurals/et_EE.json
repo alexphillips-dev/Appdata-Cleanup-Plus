@@ -55,9 +55,9 @@
     "one": "Hävitage {count} andmestik",
     "other": "Hävitage {count} andmekogumit"
   },
-  "Quarantine {count} folders": {
-    "one": "Karantiin {count} kaust",
-    "other": "Karantiin {count} kausta"
+  "Move {count} folders to quarantine": {
+    "one": "Teisalda {count} kaust karantiini",
+    "other": "Viige {count} kausta karantiini"
   },
   "{count} conflicts found.": {
     "one": "Leiti {count} konflikt.",

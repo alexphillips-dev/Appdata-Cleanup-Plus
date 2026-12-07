@@ -10,7 +10,7 @@ const cases = JSON.parse(execFileSync('php', [path.join(__dirname, 'i18n_cases.p
 const source = name => fs.readFileSync(path.join(root, 'scripts', name), 'utf8');
 const main = source('appdata.cleanup.plus.js');
 assert.equal(main.split('$(init);').length, 2, 'Test harness must intercept only page initialization');
-const hook = 'window.flow = {state:state, buildSectionMetaHtml:buildSectionMetaHtml, buildOperationContext:buildOperationContext, buildActionConfirmButtonText:buildActionConfirmButtonText, buildRestoreConflictDialogHtml:buildRestoreConflictDialogHtml, buildQuarantineSelectionSummaryText:buildQuarantineSelectionSummaryText, applyLocalCandidateState:applyLocalCandidateState, buildOperationPreviewHtml:buildOperationPreviewHtml, buildOperationProgressHtml:buildOperationProgressHtml};';
+const hook = 'window.flow = {state:state, buildSectionMetaHtml:buildSectionMetaHtml, buildOperationContext:buildOperationContext, buildActionConfirmButtonText:buildActionConfirmButtonText, buildRestoreConflictDialogHtml:buildRestoreConflictDialogHtml, buildQuarantineSelectionSummaryText:buildQuarantineSelectionSummaryText, applyLocalCandidateState:applyLocalCandidateState, buildOperationPreviewHtml:buildOperationPreviewHtml, buildOperationProgressHtml:buildOperationProgressHtml, buildQuarantineActionConfirmHtml:buildQuarantineActionConfirmHtml, getPrimaryActionLabel:getPrimaryActionLabel};';
 for (const [locale, definition] of Object.entries(locales)) {
   const fixture = cases[locale];
   const catalog = JSON.parse(fs.readFileSync(path.join(root, 'locales', locale + '.json'), 'utf8'));
@@ -24,6 +24,22 @@ for (const [locale, definition] of Object.entries(locales)) {
   vm.runInContext(source('appdata.cleanup.plus.panels.js'), context);
   vm.runInContext(main.replace('$(init);', hook), context);
   const ACP = window.AppdataCleanupPlus, flow = window.flow;
+  flow.state.settings = {enablePermanentDelete:false};
+  assert.equal(flow.getPrimaryActionLabel(),catalog['Move selected folders to quarantine'],`${locale}: the primary action names the move`);
+  const exampleFolder = {id:'folder',name:'Example',path:'/mnt/user/appdata/example',storageKind:'filesystem',canDelete:true};
+  const exampleDataset = {...exampleFolder,id:'dataset',storageKind:'zfs',datasetName:'pool/appdata/example'};
+  for (const [rows, label] of [
+    [[exampleFolder], 'I confirm I want to permanently delete the selected folders. This action cannot be undone by this plugin.'],
+    [[exampleDataset], 'I confirm I want to permanently destroy the selected datasets. This action cannot be undone by this plugin.'],
+    [[exampleFolder, exampleDataset], 'I confirm I want to permanently remove the selected items. This action cannot be undone by this plugin.']
+  ]) {
+    const context = flow.buildOperationContext('delete', rows);
+    context.deleteTargetLabelPlural = ACP.tr('datasets');
+    const html = flow.buildOperationPreviewHtml(rows,context,{showConfirmationCheckbox:true});
+    assert.ok(html.includes(ACP.escapeHtml(catalog[label])),`${locale}: checkbox wording follows the actual selection type`);
+  }
+  const quarantineHtml = flow.buildQuarantineActionConfirmHtml([exampleFolder],'purge');
+  assert.ok(quarantineHtml.includes(ACP.escapeHtml(catalog['I confirm I want to permanently delete the selected quarantined folders. This action cannot be undone by this plugin.'])));
   flow.state.settings = {enablePermanentDelete:true,enableZfsDatasetDelete:true};
   flow.state.dockerRunning = true;
   flow.state.rows = [{id:'unverified',risk:'deletable',scanVerificationLocked:true,policyReason:'verification failure',status:'unverified',canDelete:false}];
@@ -51,7 +67,7 @@ for (const [locale, definition] of Object.entries(locales)) {
     assert.equal(button, ACP.plural('Delete {count} folders',n));
     assert.equal(flow.buildActionConfirmButtonText(flow.buildOperationContext('delete',[{storageKind:'zfs'}]),n),ACP.plural('Destroy {count} datasets',n));
     assert.equal(flow.buildActionConfirmButtonText(flow.buildOperationContext('delete',[row,{storageKind:'zfs'}]),n),ACP.plural('Delete {count} items',n));
-    assert.equal(flow.buildActionConfirmButtonText(flow.buildOperationContext('quarantine',[row]),n),ACP.plural('Quarantine {count} folders',n));
+    assert.equal(flow.buildActionConfirmButtonText(flow.buildOperationContext('quarantine',[row]),n),ACP.plural('Move {count} folders to quarantine',n));
     const preview = flow.buildOperationPreviewHtml([Object.assign({},row,{path:'/mnt/user/<b>Delete</b>'})],operation,{});
     assert.ok(!preview.includes('<b>Delete</b>') && preview.includes('&lt;b&gt;Delete&lt;/b&gt;'));
     const progress = flow.buildOperationProgressHtml({completedRoots:n,totalRoots:n+1},operation,false);
@@ -112,7 +128,7 @@ for (const [locale, definition] of Object.entries(locales)) {
   assert.ok(templateHtml.includes(ACP.escapeHtml(ACP.tr('Template already exists'))));
   const mountHtml = ACP.buildMountEvidenceHtml([{name:'<b>PrivateApp</b>',paths:['/mnt/user/My App']}]);
   assert.ok(mountHtml.includes('<summary>') && !mountHtml.includes('<b>PrivateApp</b>'));
-  assert.ok(mountHtml.includes('/mnt/user/My App') && mountHtml.includes(ACP.escapeHtml(ACP.tr('Specific container mounts'))));
+  assert.ok(mountHtml.includes('/mnt/user/My App') && mountHtml.includes(ACP.escapeHtml(ACP.tr('Docker path mappings'))));
   const broadHtml = ACP.buildMountEvidenceHtml([{name:'<b>Viewer</b>',paths:['/mnt/user']}],true);
   assert.ok(broadHtml.includes(ACP.escapeHtml(ACP.tr('Broad container access'))) && !broadHtml.includes('<b>Viewer</b>'));
   assert.ok(broadHtml.includes(ACP.escapeHtml(ACP.tr('These containers can access this folder through a mount above the appdata source. This does not establish ownership and does not block cleanup.'))));
@@ -150,6 +166,9 @@ for (const [locale, definition] of Object.entries(locales)) {
     }
     if (row.mountEvidence) {
       assert.ok(/<details[^>]*data-detail-section="specific_mounts"[^>]* open>/.test(html),'Specific evidence is visible immediately in Details');
+      if (!row.scanVerificationLocked && !row.ignored) {
+        assert.ok(explanation.how.includes(catalog['Docker path mappings']),`${locale}: guidance uses the exact localized section name`);
+      }
     }
     if (row.ignored) {
       assert.ok(html.includes(ACP.escapeHtml(ACP.tr('Stop ignoring'))));
@@ -171,8 +190,24 @@ for (const [locale, definition] of Object.entries(locales)) {
     for (const timer of fixture.purgeTimers) assert.ok(!timer.includes('Purges in'), `${locale}: purge countdown`);
   }
   if (locale === 'pl_PL') assert.equal(flow.buildActionConfirmButtonText(flow.buildOperationContext('delete',[{storageKind:'filesystem'}]),1),'Usuń 1 folder');
+  if (locale === 'de_DE') assert.equal(flow.buildActionConfirmButtonText(flow.buildOperationContext('quarantine',[exampleFolder]),1),'1 Ordner in die Quarantäne verschieben');
   if (locale === 'ja_JA') assert.equal(ACP.plural('Delete {count} folders',2),'2 個のフォルダーを削除');
   if (locale === 'ar_AR') assert.equal(ACP.plural('{count} snapshots',2),'لقطتان');
+  assert.equal(fixture.snapshotImpact, ACP.plural('Destroy will also remove {count} snapshots.',2));
+  if (locale === 'ar_AR') {
+    assert.equal(fixture.purgeTimers[2],'الحذف النهائي خلال دقيقتين');
+    assert.equal(fixture.purgeTimers[4],'الحذف النهائي خلال ساعتين');
+  }
+  if (locale === 'ga_IE') {
+    assert.ok(fixture.purgeTimers.every(timer=>!timer.includes('Purges')));
+    assert.equal(fixture.snapshotImpact,'Bainfear na seatanna ZFS freisin. Líon na seatanna: 2.');
+  }
+  if (locale === 'zh_TW') {
+    assert.equal(fixture.purgeTimers[2],'2 分鐘後永久刪除');
+    assert.equal(fixture.purgeTimers[4],'2 小時後永久刪除');
+    assert.ok(payload.scanWarningMessage.includes('顯示部分結果'));
+    assert.ok(!/[显缩应项钟时]/u.test(payload.scanWarningMessage));
+  }
   if (locale === 'en_US') assert.equal(ACP.plural('{count} items submitted',1),'1 item submitted');
 }
 assert.deepEqual(cases.ru_RU.snapshots,['1 снимок','2 снимка','5 снимков','21 снимок']);

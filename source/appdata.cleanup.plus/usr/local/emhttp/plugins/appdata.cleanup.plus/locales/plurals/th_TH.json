@@ -41,8 +41,8 @@
   "Destroy {count} datasets": {
     "other": "ทำลายชุดข้อมูล {count} ชุด"
   },
-  "Quarantine {count} folders": {
-    "other": "กักกัน {count} โฟลเดอร์"
+  "Move {count} folders to quarantine": {
+    "other": "ย้าย {count} โฟลเดอร์เพื่อกักบริเวณ"
   },
   "{count} conflicts found.": {
     "other": "พบความขัดแย้ง {count} รายการ"

@@ -55,9 +55,9 @@
     "one": "{count} veri kümesini yok edin",
     "other": "{count} veri kümesini yok edin"
   },
-  "Quarantine {count} folders": {
-    "one": "{count} klasörü karantinaya al",
-    "other": "{count} klasörü karantinaya al"
+  "Move {count} folders to quarantine": {
+    "one": "{count} klasörü karantinaya taşıyın",
+    "other": "{count} klasörü karantinaya taşıyın"
   },
   "{count} conflicts found.": {
     "one": "{count} çakışma bulundu.",
