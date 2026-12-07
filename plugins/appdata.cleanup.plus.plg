@@ -2,17 +2,35 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "appdata.cleanup.plus">
 <!ENTITY author    "alexphillips-dev">
-<!ENTITY version "2026.12.07.06">
-<!ENTITY md5 "a6bca3409f1977a8474cde8025e2aeba">
+<!ENTITY version "2026.12.07.07">
+<!ENTITY md5 "a6d798ddbc85b35f657ee6dcb5db5adc">
 <!ENTITY launch    "Settings/AppdataCleanupPlus">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github    "alexphillips-dev/Appdata-Cleanup-Plus">
-<!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/dev/plugins/&name;.plg">
+<!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/plugins/&name;.plg">
 ]>
 
 <PLUGIN name="&name;" author="&author;" version="&version;" min="7.0.0" launch="&launch;" pluginURL="&pluginURL;" icon="appdata.cleanup.plus.png" support="https://forums.unraid.net/topic/197975-plugin-appdata-cleanup-plus/">
 
 <CHANGES>
+###2026.12.07.07
+Includes all changes since stable 2026.11.23.02.
+
+**Faster scans and clearer diagnostics**
+- Show scan status as soon as Settings opens, reuse path comparisons during each scan, and check up to four Compose projects at a time.
+- Recover from busy or timed-out scans. Keep previous results visible in read-only mode until a fresh scan succeeds, and warn when an appdata source is unavailable.
+- Add browser request and render timings, server scan and snapshot timings, and aggregate cache counts to sanitized diagnostics.
+
+**Safer cleanup and better recovery**
+- Discover stopped Compose Manager stacks in configured project locations, including environment files, overrides, and supported local includes. Preserve nested Docker bind mounts during cleanup.
+- Verify live ZFS mount identity and require a fresh delete review when the selected dataset, descendants, or snapshots change. Block affected cleanup when storage ownership cannot be verified.
+- Preserve existing quarantine data and verify restore provenance. Support configured dedicated sources outside /mnt and continue large quarantine recovery scans through Quarantine Manager refreshes.
+- Preserve explicitly disabled purge schedules, refresh timers after saving, and pause affected operations when safety settings or quarantine records cannot be read.
+
+**Installation and wording**
+- Reinstall the requested package and prune older cached archives by exact filename.
+- Clarify cleanup previews, quarantine, permanent deletion, and restore across all 42 languages, with consistent Docker path mapping terminology and clearer safety and countdown wording.
+
 ###2026.12.07.06
 - Clarify the cleanup preview, quarantine, permanent deletion, and restore actions across all 42 languages.
 - Use consistent Docker path mapping terminology and correct Irish, Arabic, and Traditional Chinese safety and countdown wording.
@@ -1691,7 +1709,7 @@ Harden client error handling and complete CI security coverage.
 </FILE>
 
 <FILE Name="/boot/config/plugins/&name;/&name;-&version;-x86_64-1.txz" Run="upgradepkg --install-new --reinstall">
-<URL>https://raw.githubusercontent.com/&github;/dev/archive/&name;-&version;-x86_64-1.txz</URL>
+<URL>https://raw.githubusercontent.com/&github;/main/archive/&name;-&version;-x86_64-1.txz</URL>
 <MD5>&md5;</MD5>
 </FILE>
 
