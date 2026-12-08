@@ -8,11 +8,14 @@ $lines = file($function->getFileName());
 eval('namespace ' . __NAMESPACE__ . '; ' . implode('', array_slice($lines, $function->getStartLine() - 1, $function->getEndLine() - $function->getStartLine() + 1)));
 
 function &state() { static $state = array(); return $state; }
-function recoverMissingAppdataCleanupPlusQuarantineRecords() { return state()['registry']; }
+// dev reads the registry through the fail-closed state reader; serve the
+// fixture registry from it so no live quarantine state is read.
+function getAppdataCleanupPlusQuarantineRegistry() { state()['registryReads']++; return state()['registry']; }
+function getAppdataCleanupPlusSafetySettings() { return array(); }
 function pruneMissingAppdataCleanupPlusQuarantineRecords($registry) { return $registry; }
 function normalizeAppdataCleanupPlusQuarantineRecord($record) { return $record; }
 function executeQuarantineManagerAction($entries, $action, $options) {
-  if ($action !== 'purge' || $options !== array('scheduledPurge'=>true) || $entries !== array_values(state()['registry'])) throw new \RuntimeException('Unexpected scheduled purge invocation');
+  if (state()['registryReads'] !== 1 || $action !== 'purge' || $options !== array('scheduledPurge'=>true) || $entries !== array_values(state()['registry'])) throw new \RuntimeException('Unexpected scheduled purge invocation');
   $results = state()['results'];
   return array('action'=>$action, 'results'=>$results, 'summary'=>\buildQuarantineManagerActionSummary($results));
 }
@@ -37,7 +40,7 @@ function run($saveSucceeds=false) {
   $registry = array();
   foreach ($results as $result) $registry[$result['id']] = array('id'=>$result['id'], 'purgeAt'=>'2000-01-01T00:00:00Z');
   $state =& state();
-  $state = array('registry'=>$registry, 'results'=>$results, 'saveSucceeds'=>$saveSucceeds);
+  $state = array('registry'=>$registry, 'results'=>$results, 'saveSucceeds'=>$saveSucceeds, 'registryReads'=>0);
   $execution = sweepExpiredAppdataCleanupPlusQuarantineEntries();
   return array('execution'=>$execution, 'audit'=>$state['audit'], 'before'=>$results, 'registry'=>$state['registry']);
 }
