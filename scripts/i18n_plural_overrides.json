@@ -1,4 +1,10 @@
 {
+  "af_ZA": {
+    "Move {count} folders to quarantine": {"one":"Skuif {count} vouer na kwarantyn", "other":"Skuif {count} vouers na kwarantyn"}
+  },
+  "de_DE": {
+    "Move {count} folders to quarantine": {"one":"{count} Ordner in die Quarantäne verschieben", "other":"{count} Ordner in die Quarantäne verschieben"}
+  },
   "hu_HU": {
     "Showing {shown} of {count} history entries.": {
       "one": "Megjelenítve: {shown} / {count} előzménybejegyzés.",
@@ -9,22 +15,46 @@
     "{count} selected folders can still restore normally.": {"one":"Joprojām var atjaunot {count} atlasīto mapi."}
   },
   "pl_PL": {
+    "Move {count} folders to quarantine": {"one":"Przenieś {count} folder do kwarantanny", "few":"Przenieś {count} foldery do kwarantanny", "many":"Przenieś {count} folderów do kwarantanny", "other":"Przenieś {count} folderu do kwarantanny"},
     "Delete {count} folders": {"one":"Usuń {count} folder", "few":"Usuń {count} foldery", "many":"Usuń {count} folderów", "other":"Usuń {count} folderu"},
     "{count} snapshots": {"one":"{count} migawka", "few":"{count} migawki", "many":"{count} migawek", "other":"{count} migawki"}
   },
   "ru_RU": {
+    "Move {count} folders to quarantine": {"one":"Переместить {count} папку в карантин", "few":"Переместить {count} папки в карантин", "many":"Переместить {count} папок в карантин", "other":"Переместить {count} папки в карантин"},
     "{count} snapshots": {"one":"{count} снимок", "few":"{count} снимка", "many":"{count} снимков", "other":"{count} снимка"},
     "Recursive destroy will also remove {count} snapshots.": {"one":"Рекурсивное уничтожение также удалит {count} снимок.", "few":"Рекурсивное уничтожение также удалит {count} снимка.", "many":"Рекурсивное уничтожение также удалит {count} снимков.", "other":"Рекурсивное уничтожение также удалит {count} снимка."}
   },
   "ja_JA": {
     "{count} folders selected": {"other":"{count} 個のフォルダーを選択中"},
     "Delete {count} folders": {"other":"{count} 個のフォルダーを削除"},
-    "Quarantine {count} folders": {"other":"{count} 個のフォルダーを隔離"},
+    "Move {count} folders to quarantine": {"other":"{count} 個のフォルダーを隔離に移動"},
     "Recursive destroy will also remove {count} snapshots.": {"other":"再帰的に破棄すると、{count} 個のスナップショットも削除されます。"}
   },
   "ar_AR": {
+    "Move {count} folders to quarantine": {"zero":"انقل {count} مجلد إلى العزل", "one":"انقل مجلدًا واحدًا إلى العزل", "two":"انقل مجلدين إلى العزل", "few":"انقل {count} مجلدات إلى العزل", "many":"انقل {count} مجلدًا إلى العزل", "other":"انقل {count} مجلد إلى العزل"},
     "{count} snapshots": {"zero":"{count} لقطات", "one":"لقطة واحدة", "two":"لقطتان", "few":"{count} لقطات", "many":"{count} لقطة", "other":"{count} لقطة"},
-    "{count} conflicts found.": {"zero":"تم العثور على {count} تعارضات.", "one":"تم العثور على تعارض واحد.", "two":"تم العثور على تعارضين.", "few":"تم العثور على {count} تعارضات.", "many":"تم العثور على {count} تعارضًا.", "other":"تم العثور على {count} تعارض."}
+    "{count} conflicts found.": {"zero":"تم العثور على {count} تعارضات.", "one":"تم العثور على تعارض واحد.", "two":"تم العثور على تعارضين.", "few":"تم العثور على {count} تعارضات.", "many":"تم العثور على {count} تعارضًا.", "other":"تم العثور على {count} تعارض."},
+    "Purges in {count} days": {"zero":"الحذف النهائي خلال {count} يوم", "one":"الحذف النهائي خلال يوم واحد", "two":"الحذف النهائي خلال يومين", "few":"الحذف النهائي خلال {count} أيام", "many":"الحذف النهائي خلال {count} يومًا", "other":"الحذف النهائي خلال {count} يوم"},
+    "Purges in {count} hours": {"zero":"الحذف النهائي خلال {count} ساعة", "one":"الحذف النهائي خلال ساعة واحدة", "two":"الحذف النهائي خلال ساعتين", "few":"الحذف النهائي خلال {count} ساعات", "many":"الحذف النهائي خلال {count} ساعة", "other":"الحذف النهائي خلال {count} ساعة"},
+    "Purges in {count} minutes": {"zero":"الحذف النهائي خلال {count} دقيقة", "one":"الحذف النهائي خلال دقيقة واحدة", "two":"الحذف النهائي خلال دقيقتين", "few":"الحذف النهائي خلال {count} دقائق", "many":"الحذف النهائي خلال {count} دقيقة", "other":"الحذف النهائي خلال {count} دقيقة"}
+  },
+  "ga_IE": {
+    "Move {count} folders to quarantine": {"one":"Cuir {count} fillteán i gcoraintín", "two":"Cuir {count} fhillteán i gcoraintín", "few":"Cuir {count} fhillteán i gcoraintín", "many":"Cuir {count} bhfillteán i gcoraintín", "other":"Cuir {count} fillteán i gcoraintín"},
+    "Purges in {count} days": {"one":"Scriosadh buan (laethanta fágtha): {count}", "two":"Scriosadh buan (laethanta fágtha): {count}", "few":"Scriosadh buan (laethanta fágtha): {count}", "many":"Scriosadh buan (laethanta fágtha): {count}", "other":"Scriosadh buan (laethanta fágtha): {count}"},
+    "Purges in {count} hours": {"one":"Scriosadh buan (uaireanta fágtha): {count}", "two":"Scriosadh buan (uaireanta fágtha): {count}", "few":"Scriosadh buan (uaireanta fágtha): {count}", "many":"Scriosadh buan (uaireanta fágtha): {count}", "other":"Scriosadh buan (uaireanta fágtha): {count}"},
+    "Purges in {count} minutes": {"one":"Scriosadh buan (nóiméid fágtha): {count}", "two":"Scriosadh buan (nóiméid fágtha): {count}", "few":"Scriosadh buan (nóiméid fágtha): {count}", "many":"Scriosadh buan (nóiméid fágtha): {count}", "other":"Scriosadh buan (nóiméid fágtha): {count}"},
+    "Destroy will also remove {count} snapshots.": {"one":"Bainfear na seatanna ZFS freisin. Líon na seatanna: {count}.", "two":"Bainfear na seatanna ZFS freisin. Líon na seatanna: {count}.", "few":"Bainfear na seatanna ZFS freisin. Líon na seatanna: {count}.", "many":"Bainfear na seatanna ZFS freisin. Líon na seatanna: {count}.", "other":"Bainfear na seatanna ZFS freisin. Líon na seatanna: {count}."}
+  },
+  "zh_TW": {
+    "Purges in {count} days": {"other":"{count} 天後永久刪除"},
+    "Purges in {count} hours": {"other":"{count} 小時後永久刪除"},
+    "Purges in {count} minutes": {"other":"{count} 分鐘後永久刪除"}
+  },
+  "pt_PT": {
+    "Move {count} folders to quarantine": {"one":"Mover {count} pasta para a quarentena", "many":"Mover {count} de pastas para a quarentena", "other":"Mover {count} pastas para a quarentena"}
+  },
+  "uk_UA": {
+    "Move {count} folders to quarantine": {"one":"Перемістити {count} папку до карантину", "few":"Перемістити {count} папки до карантину", "many":"Перемістити {count} папок до карантину", "other":"Перемістити {count} папки до карантину"}
   },
   "he_IL": {
     "Destroy will also remove {count} snapshots.": {"one":"המחיקה תסיר גם תמונת מצב אחת."}

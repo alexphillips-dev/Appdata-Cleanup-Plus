@@ -97,12 +97,12 @@
     "many": "Scrios {count} tacar sonraí",
     "other": "Scrios {count} tacar sonraí"
   },
-  "Quarantine {count} folders": {
-    "one": "Coraintín {count} fillteán",
-    "two": "Coraintín {count} fillteáin",
-    "few": "Coraintín {count} fillteáin",
-    "many": "Coraintín {count} fillteáin",
-    "other": "Coraintín {count} fillteáin"
+  "Move {count} folders to quarantine": {
+    "one": "Cuir {count} fillteán i gcoraintín",
+    "two": "Cuir {count} fhillteán i gcoraintín",
+    "few": "Cuir {count} fhillteán i gcoraintín",
+    "many": "Cuir {count} bhfillteán i gcoraintín",
+    "other": "Cuir {count} fillteán i gcoraintín"
   },
   "{count} conflicts found.": {
     "one": "Aimsíodh {count} choimhlint.",
@@ -196,25 +196,25 @@
     "other": "Sceidealta a ghlanadh i {count} lá."
   },
   "Purges in {count} days": {
-    "one": "Purges i {count} lá",
-    "two": "Purges i {count} lá",
-    "few": "Purges i {count} lá",
-    "many": "Purges i {count} lá",
-    "other": "Purges i {count} lá"
+    "one": "Scriosadh buan (laethanta fágtha): {count}",
+    "two": "Scriosadh buan (laethanta fágtha): {count}",
+    "few": "Scriosadh buan (laethanta fágtha): {count}",
+    "many": "Scriosadh buan (laethanta fágtha): {count}",
+    "other": "Scriosadh buan (laethanta fágtha): {count}"
   },
   "Purges in {count} hours": {
-    "one": "Purges i {count} uair an chloig",
-    "two": "Purges i {count} uair an chloig",
-    "few": "Purges i {count} uair an chloig",
-    "many": "Purges i {count} uair an chloig",
-    "other": "Purges i {count} uair an chloig"
+    "one": "Scriosadh buan (uaireanta fágtha): {count}",
+    "two": "Scriosadh buan (uaireanta fágtha): {count}",
+    "few": "Scriosadh buan (uaireanta fágtha): {count}",
+    "many": "Scriosadh buan (uaireanta fágtha): {count}",
+    "other": "Scriosadh buan (uaireanta fágtha): {count}"
   },
   "Purges in {count} minutes": {
-    "one": "Purges i {count} nóiméad",
-    "two": "Purges i {count} nóiméad",
-    "few": "Purges i {count} nóiméad",
-    "many": "Purges i {count} nóiméad",
-    "other": "Purges i {count} nóiméad"
+    "one": "Scriosadh buan (nóiméid fágtha): {count}",
+    "two": "Scriosadh buan (nóiméid fágtha): {count}",
+    "few": "Scriosadh buan (nóiméid fágtha): {count}",
+    "many": "Scriosadh buan (nóiméid fágtha): {count}",
+    "other": "Scriosadh buan (nóiméid fágtha): {count}"
   },
   "{count} child datasets": {
     "one": "{count} tacar sonraí linbh",
@@ -273,11 +273,11 @@
     "other": "Bainfidh scrios athchúrsach {count} seat freisin."
   },
   "Destroy will also remove {count} snapshots.": {
-    "one": "Bainfidh scrios freisin {count} seat.",
-    "two": "Beidh Scrios freisin bhaint {count} snapshots.",
-    "few": "Beidh Scrios freisin bhaint {count} snapshots.",
-    "many": "Bainfidh scrios freisin {count} seat.",
-    "other": "Bainfidh Scrios freisin {count} seatanna."
+    "one": "Bainfear na seatanna ZFS freisin. Líon na seatanna: {count}.",
+    "two": "Bainfear na seatanna ZFS freisin. Líon na seatanna: {count}.",
+    "few": "Bainfear na seatanna ZFS freisin. Líon na seatanna: {count}.",
+    "many": "Bainfear na seatanna ZFS freisin. Líon na seatanna: {count}.",
+    "other": "Bainfear na seatanna ZFS freisin. Líon na seatanna: {count}."
   },
   "{count} folders were moved to quarantine.": {
     "one": "Bogadh fillteán amháin go coraintín.",

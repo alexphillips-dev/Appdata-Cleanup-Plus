@@ -329,7 +329,7 @@ const plugin = path.resolve(__dirname, '../source/appdata.cleanup.plus/usr/local
     });
     await page.locator('.acp-mount-evidence summary').click();
     assert.match(await page.locator('.acp-row-detection-reason').textContent(), /cleanup is blocked even if stopped/);
-    assert.match(await page.locator('.acp-mount-evidence').textContent(),/Specific container mounts/);
+    assert.match(await page.locator('.acp-mount-evidence').textContent(),/Docker path mappings/);
     assert.equal(await page.locator('.acp-row-checkbox').isChecked(),false);
     assert.equal(await page.locator('.acp-row-checkbox').isDisabled(),true);
     await page.locator('.acp-mount-evidence summary').press('Escape');

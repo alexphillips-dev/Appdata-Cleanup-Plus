@@ -59,7 +59,11 @@ const locales = JSON.parse(fs.readFileSync(path.join(plugin,'locales/locales.jso
       await page.evaluate(()=>{requests.at(-1).deferred.resolve({ok:true});requests.at(-1).deferred.resolve({ok:true,operations:[]});});
       assert.equal(await page.locator('[data-action="review-recent-operation"]').count(),0,'Dismissal hides the reminder');
       // Real candidate request failure switches to status queries, never a replay.
-      await page.evaluate(()=>recoveryTest.runCandidateOperation([{id:'server-candidate',path:'/mnt/user/appdata/example',displayPath:'/mnt/user/appdata/example',storageKind:'filesystem'}],'quarantine'));
+      await page.evaluate(()=>{
+        recoveryTest.state.scanToken='synthetic-recovery-scan';
+        recoveryTest.runCandidateOperation([{id:'server-candidate',path:'/mnt/user/appdata/example',displayPath:'/mnt/user/appdata/example',storageKind:'filesystem'}],'quarantine');
+      });
+      assert.equal(await page.evaluate(()=>requests.at(-1).options.data.scanToken),'synthetic-recovery-scan');
       await page.evaluate(()=>{window.actionId=requests.at(-1).options.data.operationProgressId;requests.at(-1).deferred.reject({status:0});});
       assert.equal(await page.evaluate(()=>requests.filter(r=>r.options.data.action==='executeCandidateAction').length),1);
       const progressRequest=await page.evaluate(()=>requests.findLastIndex(r=>r.options.data.action==='getOperationProgress'));

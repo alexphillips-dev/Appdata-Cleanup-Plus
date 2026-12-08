@@ -83,11 +83,11 @@
     "many": "Zničte súbory údajov {count}",
     "other": "Zničte {count} súborov údajov"
   },
-  "Quarantine {count} folders": {
-    "one": "Karanténa {count} priečinok",
-    "few": "Karanténa {count} priečinky",
-    "many": "Karanténa priečinkov {count}",
-    "other": "Karanténa {count} priečinkov"
+  "Move {count} folders to quarantine": {
+    "one": "Presuňte {count} priečinok do karantény",
+    "few": "Presuňte {count} priečinky do karantény",
+    "many": "Presuňte priečinky {count} do karantény",
+    "other": "Presuňte {count} priečinkov do karantény"
   },
   "{count} conflicts found.": {
     "one": "Našiel sa {count} konflikt.",

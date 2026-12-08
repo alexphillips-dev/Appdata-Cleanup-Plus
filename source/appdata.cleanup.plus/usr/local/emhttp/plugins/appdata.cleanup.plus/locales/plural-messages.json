@@ -13,7 +13,7 @@
   "Delete {count} folders": "Delete {count} folder",
   "Delete {count} items": "Delete {count} item",
   "Destroy {count} datasets": "Destroy {count} dataset",
-  "Quarantine {count} folders": "Quarantine {count} folder",
+  "Move {count} folders to quarantine": "Move {count} folder to quarantine",
   "{count} conflicts found.": "{count} conflict found.",
   "{count} selected folders can still restore normally.": "{count} selected folder can still restore normally.",
   "Retry after about {count} seconds.": "Retry after about {count} second.",

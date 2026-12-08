@@ -69,10 +69,10 @@
     "many": "Détruire {count} ensembles de données",
     "other": "Détruire {count} ensembles de données"
   },
-  "Quarantine {count} folders": {
-    "one": "Dossier Quarantaine {count}",
-    "many": "Mettre en quarantaine {count} dossiers",
-    "other": "Mettre en quarantaine {count} dossiers"
+  "Move {count} folders to quarantine": {
+    "one": "Déplacer {count} dossier en quarantaine",
+    "many": "Déplacer {count} dossiers en quarantaine",
+    "other": "Déplacer {count} dossiers en quarantaine"
   },
   "{count} conflicts found.": {
     "one": "{count} conflit trouvé.",

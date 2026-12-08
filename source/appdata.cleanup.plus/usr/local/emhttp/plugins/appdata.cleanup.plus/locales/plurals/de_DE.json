@@ -55,9 +55,9 @@
     "one": "Zerstöre {count} Datensatz",
     "other": "Zerstöre {count} Datensätze"
   },
-  "Quarantine {count} folders": {
-    "one": "Ordner „Quarantäne {count}“.",
-    "other": "{count} Ordner unter Quarantäne stellen"
+  "Move {count} folders to quarantine": {
+    "one": "{count} Ordner in die Quarantäne verschieben",
+    "other": "{count} Ordner in die Quarantäne verschieben"
   },
   "{count} conflicts found.": {
     "one": "{count} Konflikt gefunden.",

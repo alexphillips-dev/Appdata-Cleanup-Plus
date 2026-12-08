@@ -21,9 +21,9 @@ $shell .= 'base64 --decode > "$test_package_dir/package.txz" <<\'ACP_TEST_ARCHIV
 $shell .= 'printf \'%s  %s\\n\' ' . escapeshellarg($md5) . ' "$test_package_dir/package.txz" | md5sum --check --strict' . "\n";
 $shell .= "mkdir -p /boot/config/plugins/appdata.cleanup.plus\n";
 $shell .= 'cp "$test_package_dir/package.txz" /boot/config/plugins/appdata.cleanup.plus/' . $filename . "\n";
-$shell .= 'upgradepkg --install-new /boot/config/plugins/appdata.cleanup.plus/' . $filename . "\n";
+$shell .= 'upgradepkg --install-new --reinstall /boot/config/plugins/appdata.cleanup.plus/' . $filename . "\n";
 $replacement = '<FILE Run="/bin/bash"><INLINE>' . htmlspecialchars($shell, ENT_NOQUOTES | ENT_XML1, 'UTF-8') . '</INLINE></FILE>';
-$pattern = '#<FILE Name="/boot/config/plugins/&name;/&name;-&version;-x86_64-1\.txz" Run="upgradepkg --install-new">.*?</FILE>#s';
+$pattern = '#<FILE Name="/boot/config/plugins/&name;/&name;-&version;-x86_64-1\.txz" Run="upgradepkg --install-new --reinstall">.*?</FILE>#s';
 $installer = preg_replace_callback($pattern, function() use ($replacement) { return $replacement; }, $manifest, 1, $count);
 if ($count !== 1) throw new RuntimeException('Expected exactly one package transport block.');
 file_put_contents($output . '/appdata.cleanup.plus.plg', $installer);

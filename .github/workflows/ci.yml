@@ -89,11 +89,21 @@ jobs:
           php tests/runtime_safety.php
           php tests/diagnostics_server.php
           php tests/audit_discovery.php
+          php tests/compose_manager.php
+          php tests/install_manifest.php
           php tests/audit_quarantine.php
           php tests/audit_api.php
 
       - name: Check diagnostics privacy guards
         run: bash scripts/test_diagnostics_privacy.sh
+
+      - name: Verify Compose discovery and worker limits
+        run: |
+          mkdir -p "$RUNNER_TEMP/acp-compose"
+          compose_bin="$(docker info --format '{{range .ClientInfo.Plugins}}{{if eq .Name "compose"}}{{.Path}}{{end}}{{end}}')"
+          install -m 755 "$compose_bin" "$RUNNER_TEMP/acp-compose/docker-compose"
+          sudo env PATH="$RUNNER_TEMP/acp-compose:/usr/sbin:/usr/bin:/sbin:/bin" "$(command -v php)" tests/compose_manager.php --require-compose
+          sudo "$(command -v php)" tests/compose_parallel.php
 
       - name: Check shell syntax
         run: bash -n scripts/*.sh pkg_build.sh

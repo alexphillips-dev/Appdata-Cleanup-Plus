@@ -41,8 +41,8 @@
   "Destroy {count} datasets": {
     "other": "Phá hủy {count} tập dữ liệu"
   },
-  "Quarantine {count} folders": {
-    "other": "Cách ly {count} thư mục"
+  "Move {count} folders to quarantine": {
+    "other": "Di chuyển {count} thư mục để cách ly"
   },
   "{count} conflicts found.": {
     "other": "{count} xung đột được tìm thấy."

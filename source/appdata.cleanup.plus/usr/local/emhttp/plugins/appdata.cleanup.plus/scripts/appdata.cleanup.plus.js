@@ -48,8 +48,12 @@
     templateManager: { loading: false, status: null, message: "", selected: null },
     deferredDataRequestToken: "",
     scanWarningMessage: "",
+    composeUnverifiedProjects: [],
     scanVerification: "not_checked",
     scanMetrics: {},
+    scanBrowserTiming: null,
+    scanHasResults: false,
+    scanStale: false,
     settings: ACP.defaultSafetySettings(),
     settingsLoaded: false,
     appdataSources: {
@@ -69,9 +73,11 @@
     quarantine: {
       loading: false,
       loaded: false,
+      dataVersion: 0,
       entries: [],
       selected: {},
       summary: { count: 0, sizeLabel: "0 B" },
+      summaryError: "",
       summaryRequestToken: "",
       purgeAtInput: "",
       restoreConflict: null
@@ -1136,7 +1142,7 @@
       url: config.apiUrl,
       method: "POST",
       dataType: "json",
-      timeout: data && data.action === "getDiagnosticsBundle" ? 30000 :
+      timeout: data && data.action === "getOrphanAppdata" ? 45000 : data && data.action === "getDiagnosticsBundle" ? 30000 :
         (data && /^(getOperationProgress|getRecentOperations|acknowledgeOperation)$/.test(data.action) ? 15000 : 0),
       converters: {"text json": function(text) { return ACP.localizePresentation(JSON.parse(text)); }},
       headers: requestHeaders,
@@ -1159,6 +1165,10 @@
     var deferred = $.Deferred();
 
     function attempt() {
+      if (normalizedOptions.isCurrent && !normalizedOptions.isCurrent()) {
+        deferred.reject();
+        return;
+      }
       apiPost(data).done(function(response, textStatus, xhr) {
         deferred.resolveWith(this, [response, textStatus, xhr]);
       }).fail(function(xhr, textStatus, errorThrown) {
@@ -1230,11 +1240,11 @@
   function getPrimaryActionLabel() {
     return state.settings.enablePermanentDelete
       ? ACP.t(strings, "deleteActionLabel", "Delete selected")
-      : ACP.t(strings, "quarantineActionLabel", "Quarantine selected");
+      : ACP.t(strings, "quarantineActionLabel", "Move selected folders to quarantine");
   }
 
   function isRowSelectable(row) {
-    return !!row && !row.ignored && !!row.canDelete;
+    return !state.scanStale && !!row && !row.ignored && !!row.canDelete;
   }
 
   function isReadySelectableRow(row) {
@@ -1269,6 +1279,12 @@
     state.fixtureTools = { loading: false, ok: null, message: "", status: null };
     state.deferredDataRequestToken = "";
     state.scanWarningMessage = "";
+    state.composeUnverifiedProjects = [];
+    state.scanVerification = "not_checked";
+    state.scanMetrics = {};
+    state.scanBrowserTiming = null;
+    state.scanHasResults = false;
+    state.scanStale = false;
     // A failed scan says nothing about persisted settings. Retain the last
     // authoritative values; initial defaults remain explicitly unconfirmed.
     state.appdataSourceBrowser = defaultAppdataSourceBrowserState();
@@ -1278,6 +1294,7 @@
     state.quarantine.loaded = false;
     state.quarantine.selected = {};
     state.quarantine.summary = { count: 0, sizeLabel: "0 B" };
+    state.quarantine.summaryError = "";
     state.quarantine.summaryRequestToken = "";
     state.quarantine.purgeAtInput = "";
     state.quarantine.restoreConflict = null;
@@ -1305,10 +1322,18 @@
       renderZfsPathMappingsModal();
     }
 
-    apiPost({
+    var clock = window.performance && typeof window.performance.now === "function" ? window.performance.now.bind(window.performance) : Date.now;
+    var requestStartedAt = clock();
+    apiPostWithPluginBusyRetry({
       action: "getOrphanAppdata"
+    }, {
+      retries: 1,
+      isCurrent: function() { return requestVersion === scanRequestVersion; }
     }).done(function(response) {
       if (requestVersion !== scanRequestVersion) return;
+      var responseReceivedAt = clock();
+      state.scanHasResults = true;
+      state.scanStale = false;
       state.rowDetails.cache = {};
       state.rowDetails.requestToken = "";
       state.rows = $.isArray(response.rows) ? response.rows : [];
@@ -1321,6 +1346,7 @@
       state.auditHistoryHasMore = false;
       state.auditHistoryRequestToken = "";
       state.scanWarningMessage = String(response.scanWarningMessage || "");
+      state.composeUnverifiedProjects = $.isArray(response.composeUnverifiedProjects) ? response.composeUnverifiedProjects : [];
       state.scanVerification = response.scanVerification === "incomplete" ? "incomplete" : "verified";
       state.scanMetrics = $.extend(true, {}, response.scanMetrics || {});
       state.settings = $.extend({}, ACP.defaultSafetySettings(), response.settings || {});
@@ -1329,6 +1355,7 @@
       state.appdataSourceBrowser.manual = normalizeManualAppdataSourcesInput((state.settings || {}).manualAppdataSources || []);
       syncZfsPathMappingBrowserFromSettings();
       state.quarantine.summary = { count: 0, sizeLabel: "0 B" };
+      state.quarantine.summaryError = "";
       state.quarantine.summaryRequestToken = "";
       syncQuarantinePurgeInputDefaults(true);
       syncSafetyControls();
@@ -1336,6 +1363,10 @@
       reconcileSelection();
       shouldHydrate = hasPendingRowStats();
       renderAll();
+      state.scanBrowserTiming = {
+        requestMs: Math.round(responseReceivedAt - requestStartedAt),
+        applyResponseMs: Math.round(clock() - responseReceivedAt)
+      };
       if (isAppdataSourcesModalVisible()) {
         renderAppdataSourcesModal();
       }
@@ -1346,7 +1377,23 @@
     }).fail(function(xhr) {
       if (requestVersion !== scanRequestVersion) return;
       var pluginBusy = isPluginBusyResponse(xhr);
+      var response = xhr && xhr.responseJSON;
+      var message = pluginBusy ? getPluginBusyMessage(xhr) :
+        extractStateErrorMessage(xhr, ACP.t(strings, "scanFailedMessage", "The orphaned appdata scan could not be completed right now."));
 
+      if (response && response.state === "safety-settings" && isStateReadFailure(response)) state.settingsLoaded = false;
+      if (state.scanHasResults) {
+        state.scanStale = true;
+        state.scanToken = "";
+        state.selected = {};
+        state.rowDetails = { activeRowId: state.rowDetails.activeRowId, requestToken: "", cache: {} };
+        state.deferredDataRequestToken = "";
+        state.composeUnverifiedProjects = [];
+        state.scanWarningMessage = ACP.tr("Showing results from the previous scan. Rescan to enable cleanup.") + " " + message;
+        renderAll();
+        renderOpenRowDetailsModal();
+        return;
+      }
       resetDashboardState();
       state.appdataSourceBrowser = previousBrowserState;
       state.zfsPathMappingBrowser = previousZfsBrowserState;
@@ -1356,7 +1403,7 @@
       renderNotices([]);
       renderStateMessage(
         pluginBusy ? ACP.t(strings, "backendBusyTitle", "Backend busy") : ACP.t(strings, "scanFailedTitle", "Scan failed"),
-        pluginBusy ? getPluginBusyMessage(xhr) : ACP.extractErrorMessage(xhr, ACP.t(strings, "scanFailedMessage", "The orphaned appdata scan could not be completed right now.")),
+        message,
         "rescan",
         ACP.t(strings, "rescanLabel", "Rescan")
       );
@@ -1375,6 +1422,19 @@
         startScanStatHydration();
       }
     });
+  }
+
+  function isStateReadFailure(response) {
+    return !!response && ["safety-settings", "quarantine-registry"].indexOf(response.state) !== -1 &&
+      ["invalid_json", "unreadable", "inspection_refused"].indexOf(response.reasonCode) !== -1;
+  }
+
+  function extractStateErrorMessage(xhr, fallback) {
+    var message = ACP.extractErrorMessage(xhr, fallback);
+    var response = xhr && xhr.responseJSON;
+    if (!isStateReadFailure(response)) return message;
+    var reasons = {"invalid_json": ACP.tr("Invalid"), "unreadable": ACP.tr("Unreadable"), "inspection_refused": ACP.tr("Unavailable")};
+    return message + " (" + reasons[response.reasonCode] + ")";
   }
 
   function isActiveDeferredDataRequest(requestToken) {
@@ -1451,27 +1511,29 @@
 
     state.quarantine.summaryRequestToken = summaryRequestToken;
 
-    apiPost({
+    apiPostWithPluginBusyRetry({
       action: "getQuarantineSummary"
+    }, {
+      retries: 1,
+      isCurrent: function() {
+        return isActiveDeferredDataRequest(requestToken) && String(state.quarantine.summaryRequestToken || "") === summaryRequestToken;
+      }
     }).done(function(response) {
       if (!isActiveDeferredDataRequest(requestToken) || String(state.quarantine.summaryRequestToken || "") !== summaryRequestToken) {
         return;
       }
 
       state.quarantine.summary = $.extend({ count: 0, sizeLabel: "0 B" }, response.quarantineSummary || {});
+      state.quarantine.summaryError = "";
       renderPanels();
+      renderNotices(buildLocalNotices());
     }).fail(function(xhr) {
       if (!isActiveDeferredDataRequest(requestToken) || String(state.quarantine.summaryRequestToken || "") !== summaryRequestToken) {
         return;
       }
 
-      if (isPluginBusyResponse(xhr)) {
-        window.setTimeout(function() {
-          if (isActiveDeferredDataRequest(requestToken)) {
-            loadQuarantineSummary(requestToken, forceRefresh);
-          }
-        }, getRetryAfterDelayMs(xhr));
-      }
+      state.quarantine.summaryError = extractStateErrorMessage(xhr, ACP.t(strings, "quarantineLoadFailedMessage", "The quarantine manager could not be loaded right now."));
+      renderNotices(buildLocalNotices());
     });
   }
 
@@ -1480,6 +1542,7 @@
       return;
     }
 
+    var dataVersion = state.quarantine.dataVersion;
     state.quarantine.loading = true;
     if (forceRefresh) {
       state.quarantine.loaded = false;
@@ -1489,20 +1552,28 @@
     apiPostForUserAction({
       action: "getQuarantineEntries"
     }).done(function(response) {
+      state.quarantine.loading = false;
+      if (dataVersion !== state.quarantine.dataVersion) return;
       var quarantine = response.quarantine || {};
       setQuarantineEntries(quarantine.entries, quarantine.summary);
       state.quarantine.loaded = true;
-      state.quarantine.loading = false;
       renderPanels();
       if (typeof onComplete === "function") {
         onComplete();
       }
     }).fail(function(xhr) {
       state.quarantine.loading = false;
+      if (dataVersion !== state.quarantine.dataVersion) return;
+      if (isStateReadFailure(xhr && xhr.responseJSON)) {
+        setQuarantineEntries([], {});
+        state.quarantine.loaded = false;
+        state.quarantine.summaryError = extractStateErrorMessage(xhr, "");
+        renderNotices(buildLocalNotices());
+      }
       if (isQuarantineManagerModalVisible()) {
         ACP.showModal(
           ACP.t(strings, "quarantineFailedTitle", "Quarantine failed"),
-          ACP.extractErrorMessage(xhr, ACP.t(strings, "quarantineLoadFailedMessage", "The quarantine manager could not be loaded right now.")),
+          extractStateErrorMessage(xhr, ACP.t(strings, "quarantineLoadFailedMessage", "The quarantine manager could not be loaded right now.")),
           "error"
         );
       }
@@ -1778,7 +1849,7 @@
       },
       {
         title: ACP.t(strings, "helpStepPreviewTitle", "Preview"),
-        body: ACP.tr("Use Dry run to see what would happen before anything is changed.")
+        body: ACP.tr("Select Preview cleanup to see what the selected action would do.")
       },
       {
         title: ACP.t(strings, "helpStepCleanTitle", "Clean"),
@@ -2809,9 +2880,16 @@
         title: !state.scanToken ? ACP.t(strings, "scanReadOnlyTitle", "Read-only scan")
           : (state.scanVerification === "incomplete" ? ACP.tr("Verification incomplete") : ACP.tr("Scan warning")),
         message: state.scanWarningMessage,
-        action: $.grep((state.scanMetrics || {}).phases || [], function(phase) { return phase.name === "filesystem_discovery" && phase.rootMounted; }).length ? "review-container-mounts" : "",
-        actionLabel: ACP.tr("Review container mounts")
+        messageHtml: state.composeUnverifiedProjects.length
+          ? ACP.escapeHtml(state.scanWarningMessage) + "<br>" + ACP.escapeHtml(state.composeUnverifiedProjects.join(", "))
+          : "",
+        action: state.scanStale ? "rescan" : ($.grep((state.scanMetrics || {}).phases || [], function(phase) { return phase.name === "filesystem_discovery" && phase.rootMounted; }).length ? "review-container-mounts" : ""),
+        actionLabel: state.scanStale ? ACP.t(strings, "rescanLabel", "Rescan") : ACP.tr("Review Docker path mappings")
       });
+    }
+
+    if (state.quarantine.summaryError) {
+      notices.push({type: "warning", title: ACP.t(strings, "quarantineFailedTitle", "Quarantine failed"), message: state.quarantine.summaryError});
     }
 
     if (state.settings.enablePermanentDelete && Number(summary.blocked || 0) > 0) {
@@ -3023,7 +3101,7 @@
 
   function hasPartialDiscovery() {
     return $.grep((state.scanMetrics || {}).phases || [], function(phase) {
-      return phase.name === "filesystem_discovery" && (phase.rootMounted || phase.truncated);
+      return phase.name === "filesystem_discovery" && (phase.rootMounted || phase.truncated || phase.unavailableSourceCount > 0);
     }).length > 0;
   }
 
@@ -3068,15 +3146,15 @@
     var cards = [
       {
         key: "detected", label: state.scanVerification === "incomplete" ? ACP.tr("Unverified") : ACP.t(strings, "cardTotal", "Detected"),
-        value: state.summary.total || 0, subtitle: state.scanVerification === "incomplete" ? ACP.tr("Ownership check incomplete") : ACP.tr("Scan candidates"), tone: "is-detected", iconHtml: detectedIcon,
+        value: state.summary.total || 0, subtitle: state.scanVerification === "incomplete" ? ACP.tr("Ownership check incomplete") : ACP.tr("Folders and datasets found"), tone: "is-detected", iconHtml: detectedIcon,
         description: ACP.tr("Found in this scan; ignored items are excluded."),
         info: ACP.tr("Counts non-ignored folders and datasets found in the current scan, including blocked items. Search does not change this total. A partial scan may omit items, and detection does not mean data is safe to delete.")
       },
       {
-        key: "ready", label: ACP.t(strings, "cardDeletable", "Ready"), value: state.summary.deletable || 0,
+        key: "ready", label: ACP.t(strings, "cardDeletable", "Ready"), value: state.scanStale ? 0 : (state.summary.deletable || 0),
         subtitle: ACP.t(strings, "cardDeletableSubtitle", "Review before cleanup"), tone: "is-safe", iconHtml: readyIcon,
         description: ACP.tr("Available for review under the current cleanup settings."),
-        info: ACP.tr("Counts non-ignored items allowed by the current checks and cleanup mode. Review Details and run a dry run before acting. Ready is not a guarantee that the data is no longer needed.")
+        info: ACP.tr("Counts items eligible for cleanup under the current checks and mode. Review Details and preview cleanup before proceeding. A ready item can still contain data you need.")
       },
       {
         key: "blocked", label: ACP.t(strings, "cardBlocked", "Blocked"), value: state.summary.blocked || 0,
@@ -3087,7 +3165,7 @@
       {
         key: "selected", label: ACP.t(strings, "cardSelected", "Selected"), value: selectedCount,
         subtitle: ACP.t(strings, "cardSelectedSubtitle", "Marked this scan"), tone: "is-selected", iconHtml: selectedIcon,
-        description: ACP.tr("Chosen for the next dry run or cleanup action."),
+        description: ACP.tr("Selected for a cleanup preview or action."),
         info: ACP.tr("Counts currently selected, non-ignored items that remain selectable. Selection can include items outside the current search. Selecting an item does not change files; the action still requires its normal checks and confirmation.")
       }
     ];
@@ -3214,8 +3292,11 @@
   }
 
   function setQuarantineEntries(entries, summary) {
+    state.quarantine.dataVersion++;
+    state.quarantine.summaryRequestToken = "";
     state.quarantine.entries = $.isArray(entries) ? entries : [];
     state.quarantine.summary = $.extend({ count: 0, sizeLabel: "0 B" }, summary || {});
+    state.quarantine.summaryError = "";
     state.quarantine.restoreConflict = null;
     syncQuarantinePurgeInputDefaults(false);
     reconcileQuarantineSelection();
@@ -3679,6 +3760,7 @@
 
 
   function diagnosticsSchemaKey(key) {
+    if (["stale", "checkedSourceCount", "unavailableSourceCount", "pruneMs", "commitMs", "pruneInspectedCount"].indexOf(String(key)) !== -1) return true;
     if ("invalidRecordCount inspectedLineCount scannedByteCount scannedByteLimit recordLimit inspectionLimit recentLimit readByteLimitPerFile inspectedCount uninspectedCount selectionScope timestampSource modifiedAt readByteCount readByteLimit sourceStatus sourceReasonCode evidenceScope unknownCount missingCount auditValidationWindow jsonReadByteLimitPerFile snapshotInspectionLimit".split(" ").indexOf(String(key)) !== -1) return true;
     if ("activity events event elapsedMs request modal module line column durationMs httpStatus action fixtureAction reason captureStartedAt limit totalCount includedCount omittedCount browser family majorVersion auroraEnhanced reducedMotion coarsePointer dialog openSections focus scroll top clientHeight scrollHeight horizontalOverflow fixtureOperation pending exportCompletion supportSummary health headline versions match freshness counts reportedRows omittedRows failedRequests activityEvents omittedEvents findings severity nextStep limitations section completedAt browserCapturedAt selectedCount fixtureTools statusLoaded loading requestFailed rootAvailable rootReason fixtureRootReason detected visible selected server visibleRows selectedRows fixtureRoot safetySettings quarantineRegistry ignoredCandidates latestScanMetrics snapshots statusCounts info warning error".split(" ").indexOf(String(key)) !== -1) return true;
     if ("mountInspection mountInventoryCurrent mountReasonCode inspectionStatus reasonCounts refusedCount ttlSeconds entryCount validEntryCount expiredEntryCount invalidEntryCount checkCount failedCheckCount mountCount validation valid modifiedAt sizeBytes runtimeLocks statsCache".split(" ").indexOf(String(key)) !== -1) return true;
@@ -3687,7 +3769,7 @@
     // Fixed schema keys are metadata, not user values. Unknown/path-based keys
     // still go through the full scrub. A folder named "data" must not rename
     // datasetName or appdataSources and make support exports unreadable.
-    return ("schemaVersion generatedAt pluginVersion redaction sanitized enabled version strategy hostTheme name themeClass uiState searchActive searchLength sortMode busy scan dockerRunning scanTokenPresent scanWarningMessage scanVerification summary metrics insights visibleRowCount selectedRowCount pendingStatCount settings appdataSources quarantine notices auditHistory rows visibleRowIds selectedRowIds serverDiagnostics troubleshooting ok runtime state logs collector data path exists readable count limit total safe review blocked deletable ignored id sourceKind sourceLabel sourceDisplay sourceRoot sourceNames sourceSummary sourceCount targetPaths targetSummary targetCount templateRefs storageKind storageLabel storageDetail datasetName datasetMountpoint zfsMappingMatched zfsResolutionKind zfsResolutionMessage zfsResolutionDetail zfsMatchedShareRoot zfsMatchedDatasetRoot zfsResolutionVariants displayPath realPath risk riskLabel riskReason reason status statusLabel canDelete insideDefaultShare insideConfiguredSource shareName depth sizeBytes sizeLabel lastModified lastModifiedIso lastModifiedLabel lastModifiedExact statsPending securityLockReason policyLocked policyReason ignoredAt ignoredAtLabel ignoredReason scanVerificationLocked securityReasonCode policyReasonCode zfsImpactSummary zfsChildDatasets zfsSnapshots zfsPreviewError enablePermanentDelete enableZfsDatasetDelete quarantineRoot defaultQuarantinePurgeDays manualAppdataSources zfsPathMappings startedAt totalMs phases durationMs elapsedMs templateFileCount containerCount engineReachable templateVolumeCount projectCount fileCount protectedPathCount uncertain filesystemVolumeCount directChildDirectoryCount truncated rootMounted beforeCount afterCount rowCount dockerInventoryUnverified composeInventoryUncertain snapshotWritten dockerInventory verified querySucceeded reasonCode receivedCount acceptedCount rejectedCount deadCount unnamedDeadCount nullMountCount inspectCount recoveredCount inspectLimit responseByteLimit issues verification ageSeconds phaseCount slowestPhase warningFlags snapshot verificationLocks protectionLocks").split(" ").indexOf(String(key)) !== -1;
+    return ("schemaVersion generatedAt pluginVersion redaction sanitized enabled version strategy hostTheme name themeClass uiState searchActive searchLength sortMode busy scan dockerRunning scanTokenPresent scanWarningMessage scanVerification summary metrics insights visibleRowCount selectedRowCount pendingStatCount settings appdataSources quarantine notices auditHistory rows visibleRowIds selectedRowIds serverDiagnostics troubleshooting ok runtime state logs collector data path exists readable count limit total safe review blocked deletable ignored id sourceKind sourceLabel sourceDisplay sourceRoot sourceNames sourceSummary sourceCount targetPaths targetSummary targetCount templateRefs storageKind storageLabel storageDetail datasetName datasetMountpoint zfsMappingMatched zfsResolutionKind zfsResolutionMessage zfsResolutionDetail zfsMatchedShareRoot zfsMatchedDatasetRoot zfsResolutionVariants displayPath realPath risk riskLabel riskReason reason status statusLabel canDelete insideDefaultShare insideConfiguredSource shareName depth sizeBytes sizeLabel lastModified lastModifiedIso lastModifiedLabel lastModifiedExact statsPending securityLockReason policyLocked policyReason ignoredAt ignoredAtLabel ignoredReason scanVerificationLocked securityReasonCode policyReasonCode zfsImpactSummary zfsChildDatasets zfsSnapshots zfsPreviewError enablePermanentDelete enableZfsDatasetDelete quarantineRoot defaultQuarantinePurgeDays manualAppdataSources zfsPathMappings startedAt totalMs phases durationMs elapsedMs templateFileCount containerCount engineReachable templateVolumeCount projectCount fileCount protectedPathCount uncertain filesystemVolumeCount directChildDirectoryCount truncated rootMounted beforeCount afterCount rowCount dockerInventoryUnverified composeInventoryUncertain snapshotWritten dockerInventory verified querySucceeded reasonCode receivedCount acceptedCount rejectedCount deadCount unnamedDeadCount nullMountCount inspectCount recoveredCount inspectLimit responseByteLimit issues verification ageSeconds phaseCount slowestPhase warningFlags snapshot verificationLocks protectionLocks pathComparisonCache hitCount missCount entryCount capacityReached pathClassificationMs storageResolutionMs pathSafetyMs folderStatsMs mountEvidenceMs browserTiming requestMs applyResponseMs").split(" ").indexOf(String(key)) !== -1;
   }
 
   function sanitizeDiagnosticsDockerInventory(value) {
@@ -3725,6 +3807,14 @@
     var names = "settings template_glob docker_state docker_query template_scan compose_scan filesystem_discovery candidate_filtering row_build snapshot_write fallback_heavy_row_build filter_installed filter_compose filter_existing filter_parent filter_parent_mounts filter_vm".split(" ");
     var result = {startedAt:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(value.startedAt || "") ? value.startedAt : "",totalMs:Math.max(0, Math.min(100000000, Number(value.totalMs) || 0)),phases:[],dockerInventory:sanitizeDiagnosticsDockerInventory(value.dockerInventory)};
     result.mountInspection = sanitizeDiagnosticsMountInspection(value.mountInspection);
+    if ($.isPlainObject(value.pathComparisonCache)) {
+      result.pathComparisonCache = {};
+      ["hitCount", "missCount", "entryCount"].forEach(function(key) {
+        var count = value.pathComparisonCache[key];
+        if (typeof count === "number" && isFinite(count)) result.pathComparisonCache[key] = diagnosticsBoundedNumber(count, 100000000);
+      });
+      if (typeof value.pathComparisonCache.capacityReached === "boolean") result.pathComparisonCache.capacityReached = value.pathComparisonCache.capacityReached;
+    }
     (Array.isArray(value.phases) ? value.phases : []).slice(0,32).forEach(function(phase) {
       if (!phase || names.indexOf(phase.name) === -1) return;
       var next = {name:phase.name};
@@ -3733,6 +3823,17 @@
       });
       "dockerRunning engineReachable truncated rootMounted uncertain dockerInventoryUnverified composeInventoryUncertain snapshotWritten".split(" ").forEach(function(key) {
         if (typeof phase[key] === "boolean") next[key] = phase[key];
+      });
+      var detailKeys = [];
+      if (phase.name === "row_build" || phase.name === "fallback_heavy_row_build") {
+        detailKeys = ["pathClassificationMs", "storageResolutionMs", "pathSafetyMs", "folderStatsMs", "mountEvidenceMs"];
+      } else if (phase.name === "filesystem_discovery") {
+        detailKeys = ["checkedSourceCount", "unavailableSourceCount"];
+      } else if (phase.name === "snapshot_write") {
+        detailKeys = ["pruneMs", "commitMs", "pruneInspectedCount"];
+      }
+      detailKeys.forEach(function(key) {
+        if (typeof phase[key] === "number" && isFinite(phase[key])) next[key] = diagnosticsBoundedNumber(phase[key], 100000000);
       });
       result.phases.push(next);
     });
@@ -4066,12 +4167,17 @@
       scan: {
         dockerRunning: !!state.dockerRunning,
         scanTokenPresent: !!state.scanToken,
+        stale: state.scanStale,
         scanWarningMessage: sanitizeDiagnosticsFreeText(String(state.scanWarningMessage || ""), redactor),
         scanVerification: state.scanVerification,
         verificationLocks: (state.rows || []).filter(function(row) { return !!row.scanVerificationLocked; }).length,
         protectionLocks: (state.rows || []).filter(function(row) { return !!row.securityLockReason; }).length,
         summary: $.extend({}, state.summary || {}),
         metrics: sanitizeDiagnosticsScanMetrics(state.scanMetrics),
+        browserTiming: state.scanBrowserTiming ? {
+          requestMs: diagnosticsBoundedNumber(state.scanBrowserTiming.requestMs, 86400000),
+          applyResponseMs: diagnosticsBoundedNumber(state.scanBrowserTiming.applyResponseMs, 86400000)
+        } : null,
         insights: sanitizedInsights,
         visibleRowCount: visibleRows.length,
         selectedRowCount: selectedRows.length,
@@ -4778,6 +4884,8 @@
       actions.push('<button type="button" class="acp-button acp-button-secondary acp-row-action" data-row-action="details" data-row-id="' + ACP.escapeHtml(row.id || "") + '">' + ACP.escapeHtml(ACP.t(strings, "rowDetailsActionLabel", "Details")) + "</button>");
     }
 
+    if (state.scanStale) return '<div class="acp-row-actions">' + actions.join("") + "</div>";
+
     if (row.ignored) {
       actions.push('<button type="button" class="acp-button acp-button-secondary acp-row-action" data-row-action="unignore" data-row-id="' + ACP.escapeHtml(row.id || "") + '">' + ACP.escapeHtml(ACP.t(strings, "restoreActionLabel", "Stop ignoring")) + "</button>");
       return '<div class="acp-row-actions">' + actions.join("") + "</div>";
@@ -4830,7 +4938,7 @@
       {
         key: "ready",
         title: ACP.t(strings, "readySectionTitle", "Ready to clean"),
-        message: ACP.t(strings, "readySectionMessage", "Current checks allow cleanup of these folders. Confirm that you no longer need them, then use Dry run. Quarantine is recommended for folders.")
+        message: ACP.t(strings, "readySectionMessage", "Current checks allow cleanup of these folders. Confirm that you no longer need them, then select Preview cleanup. You can restore folders moved to quarantine.")
       },
       {
         key: "zfs",
@@ -4885,6 +4993,13 @@
 
   function getRowActionabilityDescriptor(row) {
     var explanation = ACP.buildRowReviewExplanation(buildContext(), row);
+
+    if (state.scanStale && !row.ignored) {
+      return {
+        kind: "actionability", value: "locked", label: ACP.t(strings, "scanReadOnlyTitle", "Read-only scan"),
+        tone: "locked", title: state.scanWarningMessage, kindClass: "actionability", isPrimary: true
+      };
+    }
 
     if (row.ignored) {
       return {
@@ -5119,6 +5234,10 @@
     var html = [];
 
     if (!state.rows.length) {
+      if (state.scanStale) {
+        renderStateMessage(ACP.t(strings, "scanReadOnlyTitle", "Read-only scan"), state.scanWarningMessage, "rescan", ACP.t(strings, "rescanLabel", "Rescan"));
+        return;
+      }
       renderStateMessage(
         state.scanVerification === "incomplete" ? ACP.tr("Ownership check incomplete") : (hasPartialDiscovery() ? ACP.tr("Scan incomplete") : ACP.t(strings, "emptyTitle", "No orphaned appdata found")),
         state.scanVerification === "incomplete" ? state.scanWarningMessage : (buildEmptyStateMessage() || ACP.t(strings, "emptyMessage", "Nothing currently looks safe to clean up from the configured appdata sources or saved Docker templates.")),
@@ -5299,7 +5418,9 @@
     var totalText = ACP.plural("{count} items total", state.summary.total || 0);
     var detailText = ACP.t(strings, "selectionHintIdle", "Select ready rows to clean them. Protected paths stay blocked.");
 
-    if (!state.scanToken && Number(state.summary.total || 0) > 0) {
+    if (state.scanStale) {
+      detailText = ACP.tr("Showing results from the previous scan. Rescan to enable cleanup.");
+    } else if (!state.scanToken && Number(state.summary.total || 0) > 0) {
       detailText = ACP.t(strings, "selectionHintReadOnly", "Scan results are read-only right now because the secure action snapshot could not be created.");
     } else if (selectedActionRows.length && state.settings.enablePermanentDelete) {
       detailText = ACP.t(strings, "selectionHintDeleteMode", "Permanent delete requires confirmation with a checkbox.");
@@ -5436,10 +5557,15 @@
       }
     }).fail(function(xhr) {
       if (requestVersion !== settingsRequestVersion) return;
-      state.settings = previousSettings;
+      var saved = xhr && xhr.responseJSON || {};
+      state.settings = $.isPlainObject(saved.settings) ? $.extend({}, previousSettings, saved.settings) : previousSettings;
       state.rows = previousRows;
       state.summary = previousSummary;
       state.appdataSources = previousAppdataSources;
+      if (saved.quarantine) {
+        setQuarantineEntries(saved.quarantine.entries, saved.quarantine.summary);
+        state.quarantine.loaded = true;
+      }
       if (normalizedOptions.resetQuarantineScheduleInput) {
         syncQuarantinePurgeInputDefaults(true);
       }
@@ -5603,6 +5729,7 @@
   }
 
   function postCandidateStateIntent(rowIds, intent, options) {
+    if (state.busy || !state.scanToken) return;
     var normalizedOptions = $.isPlainObject(options) ? options : {};
     var normalizedRowIds = [];
 
@@ -5712,20 +5839,20 @@
       operation: operation,
       preview: preview,
       baseOperation: baseOperation,
-      confirmTitle: isDelete ? deleteConfirmTitle : ACP.t(strings, "quarantineConfirmTitle", "Quarantine selected folders?"),
+      confirmTitle: isDelete ? deleteConfirmTitle : ACP.t(strings, "quarantineConfirmTitle", "Move the selected folders to quarantine?"),
       confirmMessage: isDelete ? deleteConfirmMessage : ACP.t(strings, "quarantineConfirmMessage", "Selected folders will be moved into quarantine instead of being permanently deleted."),
       detailMessage: isDelete ? deleteDetailMessage : ACP.t(strings, "quarantineDetailMessage", "The selected folders will be moved into the quarantine root instead of being permanently deleted."),
       confirmButtonLabel: isDelete ? deleteActionLabel : ACP.t(strings, "quarantineConfirmButton", "Quarantine"),
-      loadingTitle: preview ? ACP.t(strings, "dryRunTitle", "Running dry run") : (isDelete ? deleteLoadingTitle : ACP.t(strings, "quarantiningTitle", "Moving selected folders to quarantine")),
+      loadingTitle: preview ? ACP.t(strings, "dryRunTitle", "Preparing cleanup preview") : (isDelete ? deleteLoadingTitle : ACP.t(strings, "quarantiningTitle", "Moving selected folders to quarantine")),
       loadingMessage: preview ? ACP.t(strings, "dryRunMessage", "Reviewing what the current action would do without changing anything.") : (isDelete ? deleteLoadingMessage : ACP.t(strings, "quarantiningMessage", "Selected folders are being moved into a hidden quarantine root.")),
-      resultTitleSuccess: preview ? ACP.t(strings, "dryRunResultTitleSuccess", "Dry run complete") : (isDelete ? ACP.t(strings, "deleteResultTitleSuccess", "Cleanup complete") : ACP.t(strings, "quarantineResultTitleSuccess", "Quarantine complete")),
-      resultTitleWarning: preview ? ACP.t(strings, "dryRunResultTitleWarning", "Dry run finished with warnings") : (isDelete ? ACP.t(strings, "deleteResultTitleWarning", "Cleanup finished with warnings") : ACP.t(strings, "quarantineResultTitleWarning", "Quarantine finished with warnings")),
+      resultTitleSuccess: preview ? ACP.t(strings, "dryRunResultTitleSuccess", "Cleanup preview ready") : (isDelete ? ACP.t(strings, "deleteResultTitleSuccess", "Cleanup complete") : ACP.t(strings, "quarantineResultTitleSuccess", "Quarantine complete")),
+      resultTitleWarning: preview ? ACP.t(strings, "dryRunResultTitleWarning", "Cleanup preview ready with warnings") : (isDelete ? ACP.t(strings, "deleteResultTitleWarning", "Cleanup finished with warnings") : ACP.t(strings, "quarantineResultTitleWarning", "Quarantine finished with warnings")),
       failureTitle: isDelete ? ACP.t(strings, "deleteFailedTitle", "Delete failed") : ACP.t(strings, "quarantineFailedTitle", "Quarantine failed"),
       listTitle: preview
         ? (isDelete ? deleteListTitle : ACP.t(strings, "quarantineListTitle", "Folders to quarantine"))
         : (isDelete ? deleteListTitle : ACP.t(strings, "quarantineListTitle", "Folders to quarantine")),
       successStatus: preview ? "ready" : (isDelete ? "deleted" : "quarantined"),
-      warningLabel: preview ? ACP.t(strings, "previewWarningLabel", "DRY RUN") : ACP.t(strings, "deleteWarningLabel", "WARNING"),
+      warningLabel: preview ? ACP.t(strings, "previewWarningLabel", "PREVIEW") : ACP.t(strings, "deleteWarningLabel", "WARNING"),
       deleteTargetLabelSingular: deleteTargetLabelSingular,
       deleteTargetLabelPlural: deleteTargetLabelPlural,
       targetKind: zfsCount > 0 ? (folderCount > 0 ? "items" : "datasets") : "folders"
@@ -5733,7 +5860,7 @@
   }
 
   function buildActionConfirmButtonText(context, count) {
-    if (context.baseOperation === "quarantine") return ACP.plural("Quarantine {count} folders", count);
+    if (context.baseOperation === "quarantine") return ACP.plural("Move {count} folders to quarantine", count);
     if (context.targetKind === "datasets") return ACP.plural("Destroy {count} datasets", count);
     if (context.targetKind === "items") return ACP.plural("Delete {count} items", count);
     return ACP.plural("Delete {count} folders", count);
@@ -5864,9 +5991,9 @@
     if (settings.showConfirmationCheckbox) {
       var confirmationLabel = ACP.t(strings, "deleteCheckboxConfirmLabel", "I confirm I want to permanently delete the selected folders. This action cannot be undone by this plugin.");
 
-      if (context.deleteTargetLabelPlural === ACP.t(strings, "deleteDatasetPlural", "datasets")) {
+      if (context.targetKind === "datasets") {
         confirmationLabel = ACP.t(strings, "destroyCheckboxConfirmLabel", "I confirm I want to permanently destroy the selected datasets. This action cannot be undone by this plugin.");
-      } else if (context.deleteTargetLabelPlural === ACP.t(strings, "deleteItemPlural", "items")) {
+      } else if (context.targetKind === "items") {
         confirmationLabel = ACP.t(strings, "deleteMixedCheckboxConfirmLabel", "I confirm I want to permanently remove the selected items. This action cannot be undone by this plugin.");
       }
 
@@ -6385,6 +6512,7 @@
 
     if (context.baseOperation === "delete") {
       if (selectionIncludesZfsRows(selectedRows)) {
+        var reviewedScanToken = state.scanToken;
         setBusy(true);
         ACP.applyDeleteModalClass("");
         ACP.showModal({
@@ -6398,7 +6526,7 @@
 
         apiPostForUserAction({
           action: "executeCandidateAction",
-          scanToken: state.scanToken,
+          scanToken: reviewedScanToken,
           candidateIds: JSON.stringify($.map(selectedRows, function(row) {
             return row.id;
           })),
@@ -6412,7 +6540,7 @@
 
           if (hasWarnings) {
             ACP.showModal({
-              title: ACP.t(strings, "dryRunResultTitleWarning", "Dry run finished with warnings"),
+              title: ACP.t(strings, "dryRunResultTitleWarning", "Cleanup preview ready with warnings"),
               text: "",
               type: "warning",
               html: true,
@@ -6439,7 +6567,10 @@
               return false;
             }
 
-            runCandidateOperation(selectedRows, context.operation);
+            runCandidateOperation(selectedRows, context.operation, {
+              scanToken: reviewedScanToken,
+              zfsReview: response.zfsReview
+            });
             return true;
           });
           ACP.applyDeleteModalClass("acp-delete-modal acp-delete-modal-review", buildOperationPreviewHtml(previewResults, context, {
@@ -6492,7 +6623,8 @@
     }));
   }
 
-  function runCandidateOperation(selectedRows, operation) {
+  function runCandidateOperation(selectedRows, operation, review) {
+    if (state.scanStale || !state.scanToken) return;
     var context = buildOperationContext(operation, selectedRows);
     var useProgressModal = !context.preview && context.baseOperation === "delete";
     var operationProgressId = !context.preview ? createOperationProgressId() : "";
@@ -6519,7 +6651,7 @@
 
     requestData = {
       action: "executeCandidateAction",
-      scanToken: state.scanToken,
+      scanToken: review ? review.scanToken : state.scanToken,
       candidateIds: JSON.stringify($.map(selectedRows, function(row) {
         return row.id;
       })),
@@ -6529,6 +6661,7 @@
     if (operationProgressId) {
       requestData.operationProgressId = operationProgressId;
     }
+    if (review && review.zfsReview) requestData.zfsReview = review.zfsReview;
 
     apiPostForUserAction(requestData).done(function(response) {
       setBusy(false);
@@ -6712,7 +6845,7 @@
     html.push("</div>");
     html.push('<div class="acp-modal-inline-actions acp-restore-conflict-actions">');
     html.push('<button type="button" class="acp-button acp-button-secondary" data-action="resolve-restore-conflicts" data-conflict-mode="skip">' + ACP.escapeHtml(ACP.t(strings, "quarantineRestoreConflictSkipLabel", "Skip conflicts")) + "</button>");
-    html.push('<button type="button" class="acp-button acp-button-primary" data-action="resolve-restore-conflicts" data-conflict-mode="custom">' + ACP.escapeHtml(ACP.t(strings, "quarantineRestoreConflictSuffixLabel", "Restore edited names")) + "</button>");
+    html.push('<button type="button" class="acp-button acp-button-primary" data-action="resolve-restore-conflicts" data-conflict-mode="custom">' + ACP.escapeHtml(ACP.t(strings, "quarantineRestoreConflictSuffixLabel", "Restore with these names")) + "</button>");
     html.push("</div>");
     html.push("</div>");
 
@@ -6877,7 +7010,7 @@
     var isBulk = requestedEntryIds.length !== 1;
     var confirmTitle = isRestore
       ? ACP.t(strings, isBulk ? "quarantineRestoreConfirmManyTitle" : "quarantineRestoreConfirmTitle", isBulk ? "Restore selected quarantined folders?" : "Restore quarantined folder?")
-      : ACP.t(strings, isBulk ? "quarantinePurgeConfirmManyTitle" : "quarantinePurgeConfirmTitle", isBulk ? "Purge selected quarantined folders?" : "Purge quarantined folder?");
+      : ACP.t(strings, isBulk ? "quarantinePurgeConfirmManyTitle" : "quarantinePurgeConfirmTitle", isBulk ? "Permanently delete the selected quarantined folders?" : "Permanently delete this quarantined folder?");
     var confirmButton = isRestore
       ? ACP.t(strings, "quarantineRestoreActionLabel", "Restore")
       : ACP.t(strings, "quarantinePurgeActionLabel", "Purge");
@@ -6920,6 +7053,11 @@
 
     inspectQuarantineRestoreConflicts(requestedEntryIds, function(preview) {
       var conflictCount = Number((preview && preview.summary && preview.summary.conflicts) || 0);
+      var blockedCount = Number((preview && preview.summary && preview.summary.blocked) || 0);
+      if (blockedCount === requestedEntryIds.length) {
+        ACP.showModal(ACP.tr("Restore blocked"), ACP.tr("The restore path is protected. Review the original location before restoring."), "warning");
+        return;
+      }
 
       if (conflictCount > 0) {
         openRestoreConflictDialog(requestedEntryIds, preview);

@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "appdata.cleanup.plus">
 <!ENTITY author    "alexphillips-dev">
-<!ENTITY version "2026.11.23.02">
-<!ENTITY md5 "c426bf5478430f8cc2a41430fe46321b">
+<!ENTITY version "2026.12.07.07">
+<!ENTITY md5 "a6bca3409f1977a8474cde8025e2aeba">
 <!ENTITY launch    "Settings/AppdataCleanupPlus">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github    "alexphillips-dev/Appdata-Cleanup-Plus">
@@ -13,6 +13,55 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" min="7.0.0" launch="&launch;" pluginURL="&pluginURL;" icon="appdata.cleanup.plus.png" support="https://forums.unraid.net/topic/197975-plugin-appdata-cleanup-plus/">
 
 <CHANGES>
+###2026.12.07.07
+Includes all changes since stable 2026.11.23.02.
+
+**Faster scans and clearer diagnostics**
+- Show scan status as soon as Settings opens, reuse path comparisons during each scan, and check up to four Compose projects at a time.
+- Recover from busy or timed-out scans. Keep previous results visible in read-only mode until a fresh scan succeeds, and warn when an appdata source is unavailable.
+- Add browser request and render timings, server scan and snapshot timings, and aggregate cache counts to sanitized diagnostics.
+
+**Safer cleanup and better recovery**
+- Discover stopped Compose Manager stacks in configured project locations, including environment files, overrides, and supported local includes. Preserve nested Docker bind mounts during cleanup.
+- Verify live ZFS mount identity and require a fresh delete review when the selected dataset, descendants, or snapshots change. Block affected cleanup when storage ownership cannot be verified.
+- Preserve existing quarantine data and verify restore provenance. Support configured dedicated sources outside /mnt and continue large quarantine recovery scans through Quarantine Manager refreshes.
+- Preserve explicitly disabled purge schedules, refresh timers after saving, and pause affected operations when safety settings or quarantine records cannot be read.
+
+**Installation and wording**
+- Reinstall the requested package and prune older cached archives by exact filename.
+- Clarify cleanup previews, quarantine, permanent deletion, and restore across all 42 languages, with consistent Docker path mapping terminology and clearer safety and countdown wording.
+
+###2026.12.07.06
+- Clarify the cleanup preview, quarantine, permanent deletion, and restore actions across all 42 languages.
+- Use consistent Docker path mapping terminology and correct Irish, Arabic, and Traditional Chinese safety and countdown wording.
+- Expand safety-language review fixtures to cover each permanent-action confirmation.
+
+###2026.12.07.05
+- Report unreadable safety settings and quarantine records, preserve damaged state, and pause affected operations including scheduled purge.
+- Warn when an appdata source is unavailable and retain results discovered on accessible sources.
+- Recover from busy or timed-out scans and show previous results read-only until a fresh scan succeeds.
+- Include snapshot pruning and commit timings and inspected file counts in diagnostics.
+
+###2026.12.07.04
+- Speed up dashboard scans by reusing path comparisons while the scan runs. Cleanup still checks current ownership before acting.
+- Add browser request and dashboard rendering timings, detailed server row timings, and aggregate cache counters to sanitized diagnostics exports.
+
+###2026.12.07.03
+- Run up to four Compose project checks concurrently to shorten the initial appdata scan while preserving ownership checks and timeouts.
+- Show the scan status as soon as the Settings page loads.
+
+###2026.12.07.02
+- Discover stopped Compose Manager stacks in configured project locations, including stack environment files, overrides, and supported local Compose includes.
+- Preserve nested Docker appdata paths and verify live ZFS mount identity before reviewing or destroying a dataset.
+- Reinstall the requested plugin package and prune older cached archives by exact filename.
+
+###2026.12.07.01
+- Protect nested mounts and existing quarantine data in cleanup previews, quarantine moves and permanent deletion.
+- Keep Compose bind ownership when environment files contain inline comments. Lock uncertain user-share storage when ZFS inventory is unavailable.
+- Require a fresh ZFS delete review if the selected dataset, children or snapshots change before execution.
+- Keep explicitly cleared purge schedules disabled across default changes and refresh timers in the open Quarantine Manager after saving.
+- Verify restore provenance, support configured dedicated sources outside /mnt and continue large quarantine recovery scans through Quarantine Manager refreshes.
+
 ###2026.11.23.02
 - Fix quarantine on direct pool paths by keeping moves on the source mount. Dry runs now report when the destination cannot be verified, and recovery preserves the original pool path.
 
@@ -1659,19 +1708,20 @@ Harden client error handling and complete CI security coverage.
 </INLINE>
 </FILE>
 
-<FILE Run="/bin/bash">
-<INLINE>
-rm -f $(ls /boot/config/plugins/&name;/&name;*.txz 2>/dev/null &#124; grep -v '&version;')
-</INLINE>
-</FILE>
-
-<FILE Name="/boot/config/plugins/&name;/&name;-&version;-x86_64-1.txz" Run="upgradepkg --install-new">
+<FILE Name="/boot/config/plugins/&name;/&name;-&version;-x86_64-1.txz" Run="upgradepkg --install-new --reinstall">
 <URL>https://raw.githubusercontent.com/&github;/dev/archive/&name;-&version;-x86_64-1.txz</URL>
 <MD5>&md5;</MD5>
 </FILE>
 
 <FILE Run="/bin/bash">
 <INLINE>
+package_dir="/boot/config/plugins/&name;"
+current_package="$package_dir/&name;-&version;-x86_64-1.txz"
+if [ -f "$current_package" ]; then
+  for archive in "$package_dir"/&name;-*-x86_64-1.txz; do
+    [ "$archive" = "$current_package" ] &#124;&#124; rm -f -- "$archive"
+  done
+fi
 rm -rf /usr/local/emhttp/plugins/ca.cleanup.appdata/CA.page
 rm -rf /usr/local/emhttp/plugins/ca.cleanup.appdata/caHelp.page
 rm -rf /usr/local/emhttp/plugins/ca.cleanup.appdata

@@ -55,9 +55,9 @@
     "one": "{count}টি ডেটাসেট ধ্বংস করুন",
     "other": "{count}টি ডেটাসেট ধ্বংস করুন"
   },
-  "Quarantine {count} folders": {
-    "one": "কোয়ারেন্টাইন {count} ফোল্ডার",
-    "other": "কোয়ারেন্টাইন {count} ফোল্ডার"
+  "Move {count} folders to quarantine": {
+    "one": "কোয়ারেন্টাইনে {count}টি ফোল্ডার সরান",
+    "other": "কোয়ারেন্টাইনে {count}টি ফোল্ডার সরান"
   },
   "{count} conflicts found.": {
     "one": "{count}টি বিরোধ পাওয়া গেছে।",

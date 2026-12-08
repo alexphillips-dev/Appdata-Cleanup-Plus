@@ -146,6 +146,7 @@ behaviorSmokeAssertTrue(ensureAppdataCleanupPlusConfigDir(), "State root should 
 // Purge revalidates current ownership too. Establish a real, verified synthetic
 // inventory and final managed-path configuration before its early lifecycle cases.
 ensureAppdataCleanupPlusDirectory($stateRoot . "/docker-runtime");
+ensureAppdataCleanupPlusDirectory($composeProjectsFixtureDir);
 ensureAppdataCleanupPlusDirectory(dirname($dockerConfigFixture));
 ensureAppdataCleanupPlusDirectory($shareConfigFixtureDir);
 file_put_contents($dockerConfigFixture, "DOCKER_APP_CONFIG_PATH=\"" . $appdataShareRoot . "\"\nDOCKER_IMAGE_FILE=\"" . $appdataShareRoot . "/docker-system/docker.img\"\n");
@@ -395,6 +396,13 @@ behaviorSmokeAssertTrue(setAppdataCleanupPlusSafetySettings(array(
   "defaultQuarantinePurgeDays" => 5
 )), "Default purge settings should save before syncing tracked quarantine entries.");
 $defaultSyncResult = syncTrackedQuarantineEntriesToDefaultPurgeSchedule(getAppdataCleanupPlusSafetySettings());
+behaviorSmokeAssertSame(0, (int)$defaultSyncResult["updatedCount"], "A cleared per-entry timer must stay disabled when the default changes.");
+behaviorSmokeAssertSame("", getAppdataCleanupPlusQuarantineRegistry()["entry-one"]["purgeAt"], "Clearing the timer must persist across settings changes and reload.");
+mutateAppdataCleanupPlusQuarantineRegistry(function($registry) {
+  $registry["entry-one"]["purgeScheduleSource"] = "default";
+  return $registry;
+});
+$defaultSyncResult = syncTrackedQuarantineEntriesToDefaultPurgeSchedule(getAppdataCleanupPlusSafetySettings());
 behaviorSmokeAssertSame(1, (int)$defaultSyncResult["updatedCount"], "Changing the default purge timer should update existing tracked quarantine entries.");
 $defaultSyncedEntries = getActiveAppdataCleanupPlusQuarantineEntries(false);
 $expectedDefaultSyncedPurgeAt = buildAppdataCleanupPlusDefaultPurgeAtForTimestamp(getAppdataCleanupPlusSafetySettings(), strtotime($entryOneQuarantinedAt));
@@ -464,7 +472,7 @@ setAppdataCleanupPlusQuarantineRegistry(array());
 
 $restoreCollisionSource = $appdataShareRoot . "/restore-collision";
 $restoreCollisionQuarantineRoot = $stateRoot . "/restore-collision-quarantine";
-$restoreCollisionDestination = $restoreCollisionQuarantineRoot . "/20260331-120500/mnt/user/appdata/restore-collision";
+$restoreCollisionDestination = $restoreCollisionQuarantineRoot . "/20260331-120500/" . ltrim($restoreCollisionSource, "/");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($restoreCollisionSource), "Restore collision source fixture should be created.");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($restoreCollisionDestination), "Restore collision quarantine fixture should be created.");
 $restoreCollisionEntry = array(
@@ -477,6 +485,7 @@ $restoreCollisionEntry = array(
   "sourceSummary" => "restore-collision",
   "targetSummary" => "/config"
 );
+behaviorSmokeAssertTrue(registerAppdataCleanupPlusQuarantineRecord($restoreCollisionEntry), "The conflict fixture must be tracked before restore.");
 $restoreConflictPreview = inspectTrackedQuarantineRestoreConflicts(array($restoreCollisionEntry));
 behaviorSmokeAssertSame(1, $restoreConflictPreview["summary"]["conflicts"], "Restore preview should report restore path collisions.");
 behaviorSmokeAssertContains("-restored", $restoreConflictPreview["conflicts"][0]["suggestedPath"], "Restore preview should suggest a suffix restore path.");
@@ -498,7 +507,7 @@ behaviorSmokeAssertTrue(! is_dir($restoreCollisionDestination), "Suffix restore 
 
 $restoreCustomSource = $appdataShareRoot . "/restore-custom";
 $restoreCustomQuarantineRoot = $stateRoot . "/restore-custom-quarantine";
-$restoreCustomDestination = $restoreCustomQuarantineRoot . "/20260331-120600/mnt/user/appdata/restore-custom";
+$restoreCustomDestination = $restoreCustomQuarantineRoot . "/20260331-120600/" . ltrim($restoreCustomSource, "/");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($restoreCustomSource), "Restore custom source fixture should be created.");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($restoreCustomDestination), "Restore custom quarantine fixture should be created.");
 $restoreCustomEntry = array(
@@ -511,6 +520,7 @@ $restoreCustomEntry = array(
   "sourceSummary" => "restore-custom",
   "targetSummary" => "/config"
 );
+behaviorSmokeAssertTrue(registerAppdataCleanupPlusQuarantineRecord($restoreCustomEntry), "The custom restore fixture must be tracked.");
 $restoreCustomPreview = inspectTrackedQuarantineRestoreConflicts(array($restoreCustomEntry));
 behaviorSmokeAssertSame("restore-custom-restored", $restoreCustomPreview["conflicts"][0]["suggestedName"], "Restore preview should expose the editable suggested restore name.");
 $restoreCustomResult = restoreTrackedQuarantineEntry($restoreCustomEntry, array(
@@ -527,7 +537,7 @@ behaviorSmokeAssertTrue(! is_dir($restoreCustomDestination), "Custom restore mod
 
 $restoreCustomInvalidSource = $appdataShareRoot . "/restore-custom-invalid";
 $restoreCustomInvalidQuarantineRoot = $stateRoot . "/restore-custom-invalid-quarantine";
-$restoreCustomInvalidDestination = $restoreCustomInvalidQuarantineRoot . "/20260331-120700/mnt/user/appdata/restore-custom-invalid";
+$restoreCustomInvalidDestination = $restoreCustomInvalidQuarantineRoot . "/20260331-120700/" . ltrim($restoreCustomInvalidSource, "/");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($restoreCustomInvalidSource), "Restore custom invalid source fixture should be created.");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($restoreCustomInvalidDestination), "Restore custom invalid quarantine fixture should be created.");
 $restoreCustomInvalidEntry = array(
@@ -540,6 +550,7 @@ $restoreCustomInvalidEntry = array(
   "sourceSummary" => "restore-custom-invalid",
   "targetSummary" => "/config"
 );
+behaviorSmokeAssertTrue(registerAppdataCleanupPlusQuarantineRecord($restoreCustomInvalidEntry), "The invalid-name fixture must be tracked.");
 $restoreCustomInvalidResult = restoreTrackedQuarantineEntry($restoreCustomInvalidEntry, array(
   "conflictMode" => "custom",
   "customRestoreNames" => array(
@@ -548,6 +559,7 @@ $restoreCustomInvalidResult = restoreTrackedQuarantineEntry($restoreCustomInvali
 ));
 behaviorSmokeAssertSame("error", $restoreCustomInvalidResult["status"], "Custom restore mode should reject invalid edited restore names.");
 behaviorSmokeAssertTrue(is_dir($restoreCustomInvalidDestination), "Invalid custom restore names should leave the quarantine folder in place.");
+removeAppdataCleanupPlusQuarantineRecord("restore-custom-invalid");
 
 appendAppdataCleanupPlusAuditEntry(array(
   "timestamp" => "2026-03-30T12:00:00+00:00",
@@ -1011,6 +1023,12 @@ behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($manualCustomOrphanPat
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($zfsDatasetRoot . "/templated-orphan"), "ZFS dataset templated orphan fixture should be created.");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($zfsDatasetRoot . "/Sonarr"), "ZFS dataset case-sensitive fixture should be created.");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($zfsDatasetRoot . "/Sonarr/library"), "Recursive child mountpoint fixture should exist.");
+require_once __DIR__ . '/fixtures/mountinfo.php';
+$baseZfsMounts = array();
+foreach (array("templated-orphan", "Sonarr", "Sonarr/library", "Busy") as $dataset) {
+  $baseZfsMounts[$zfsDatasetRoot . "/" . $dataset] = "docker_vm_nvme/" . $appdataShareName . "/" . $dataset;
+}
+$GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNTINFO"] = acpFixtureMountInfo($baseZfsMounts);
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($zfsDatasetRoot . "/Busy"), "Busy ZFS dataset fixture should be created.");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($vmDomainTemplatePath), "VM domains fixture should be created.");
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($vmIsosPath), "VM ISO fixture should be created.");
@@ -1584,7 +1602,7 @@ $zfsDeleteExecution = executeCandidateOperation(array(array(
   "realPath" => (string)@realpath($templatedOrphanPath),
   "storageKind" => "zfs",
   "datasetName" => "docker_vm_nvme/" . $appdataShareName . "/templated-orphan"
-)), getAppdataCleanupPlusSafetySettings(), "delete");
+)), getAppdataCleanupPlusSafetySettings(), "delete", array("zfsReviewScopes" => $zfsPreviewExecution["zfsReviewScopes"]));
 behaviorSmokeAssertSame("deleted", $zfsDeleteExecution["results"][0]["status"], "ZFS-backed deletes should report deleted when the dataset destroy succeeds.");
 behaviorSmokeAssertSame(false, is_dir($templatedOrphanPath), "Successful ZFS-backed deletes should remove the mapped share path.");
 array_pop($GLOBALS["acpTestDockerRecords"]);
@@ -1618,7 +1636,7 @@ foreach ($unsafeInventories as $inventory) {
   file_put_contents($inventoryFile, json_encode($inventory));
   foreach (array("preview_delete", "delete") as $operation) {
     $attempt = executeCandidateOperation(array($recursiveCandidate), getAppdataCleanupPlusSafetySettings(), $operation);
-    behaviorSmokeAssertSame("error", $attempt["results"][0]["status"], "Unsafe or unverifiable recursive children must block preview and deletion.");
+    behaviorSmokeAssertTrue(in_array($attempt["results"][0]["status"], array("error", "blocked"), true), "Unsafe or unverifiable recursive children must block preview and deletion.");
   }
   behaviorSmokeAssertSame(false, appdataCleanupPlusDestroyZfsDataset($recursiveDataset, true, getAppdataCleanupPlusSafetySettings(), $zfsCaseSensitivePath, $zfsDatasetRoot . "/Sonarr")["ok"], "The final destroy boundary must independently revalidate descendants.");
   behaviorSmokeAssertSame(false, is_file($destroyLog), "Blocked recursion must never invoke the destructive ZFS command.");
@@ -1626,13 +1644,21 @@ foreach ($unsafeInventories as $inventory) {
 }
 // A previously safe preview must not authorize a child newly owned at confirmation.
 file_put_contents($inventoryFile, json_encode($parentInventory));
-behaviorSmokeAssertSame(true, appdataCleanupPlusPreviewZfsDatasetDestroy($recursiveDataset)["ok"], "Verified unowned children remain previewable.");
+$scopeMounts = array_diff_key($baseZfsMounts, array($zfsDatasetRoot . "/Sonarr/library" => true));
+foreach ($parentInventory as $line) {
+  list($name, , $mount) = explode("\t", $line);
+  $scopeMounts[$mount] = $name;
+}
+$GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNTINFO"] = acpFixtureMountInfo($scopeMounts);
+$verifiedScope = appdataCleanupPlusPreviewZfsDatasetDestroy($recursiveDataset);
+behaviorSmokeAssertSame(true, $verifiedScope["ok"], "Verified unowned children remain previewable.");
 $GLOBALS["acpTestDockerRecords"][] = array("Id" => "late-owner", "Names" => array("/late-owner"), "Mounts" => array(array("Type" => "bind", "Source" => $zfsDatasetRoot . "/Sonarr/child-4", "Destination" => "/config")));
-behaviorSmokeAssertSame(false, appdataCleanupPlusDestroyZfsDataset($recursiveDataset, true, getAppdataCleanupPlusSafetySettings(), $zfsCaseSensitivePath, $zfsDatasetRoot . "/Sonarr")["ok"], "A new owner after preview must block the actual destroy.");
+behaviorSmokeAssertSame(false, appdataCleanupPlusDestroyZfsDataset($recursiveDataset, true, getAppdataCleanupPlusSafetySettings(), $zfsCaseSensitivePath, $zfsDatasetRoot . "/Sonarr", $verifiedScope["scopeDigest"])["ok"], "A new owner after preview must block the actual destroy.");
 behaviorSmokeAssertSame(false, is_file($destroyLog), "Late ownership must prevent the destructive command.");
 array_pop($GLOBALS["acpTestDockerRecords"]);
 putenv("APPDATA_CLEANUP_PLUS_TEST_ZFS_INVENTORY_FILE");
 putenv("APPDATA_CLEANUP_PLUS_TEST_ZFS_DESTROY_LOG");
+$GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNTINFO"] = acpFixtureMountInfo($baseZfsMounts);
 $zfsRecursiveDeleteExecution = executeCandidateOperation(array(array(
   "id" => "sonarr-zfs",
   "name" => "Sonarr",
@@ -1641,7 +1667,7 @@ $zfsRecursiveDeleteExecution = executeCandidateOperation(array(array(
   "realPath" => (string)@realpath($zfsCaseSensitivePath),
   "storageKind" => "zfs",
   "datasetName" => "docker_vm_nvme/" . $appdataShareName . "/Sonarr"
-)), getAppdataCleanupPlusSafetySettings(), "delete");
+)), getAppdataCleanupPlusSafetySettings(), "delete", array("zfsReviewScopes" => $zfsRecursivePreviewExecution["zfsReviewScopes"]));
 behaviorSmokeAssertSame("deleted", $zfsRecursiveDeleteExecution["results"][0]["status"], "Recursive ZFS-backed deletes should still report deleted when the dataset destroy succeeds.");
 behaviorSmokeAssertSame(true, ! empty($zfsRecursiveDeleteExecution["results"][0]["recursive"]), "Recursive ZFS-backed deletes should report that -r was used.");
 behaviorSmokeAssertContains("Recursive destroy will also remove", $zfsRecursiveDeleteExecution["results"][0]["zfsImpactSummary"], "Recursive ZFS-backed deletes should preserve recursive impact details in the results.");

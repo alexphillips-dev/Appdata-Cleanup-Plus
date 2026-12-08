@@ -325,7 +325,7 @@ function appdataCleanupPlusGetZfsDatasetMountMap($refresh=false) {
     return $cache;
   }
 
-  $commandResult = appdataCleanupPlusRunZfsCommand(array("list", "-H", "-o", "name,mountpoint", "-t", "filesystem"));
+  $commandResult = appdataCleanupPlusRunZfsCommand(array("list", "-H", "-o", "name,mounted,mountpoint", "-t", "filesystem"));
   if ( ! $commandResult["ok"] ) {
     $cache = array(
       "ok" => false,
@@ -336,23 +336,58 @@ function appdataCleanupPlusGetZfsDatasetMountMap($refresh=false) {
     return $cache;
   }
 
-  foreach ( $commandResult["output"] as $line ) {
-    $parts = preg_split('/\t+/', trim((string)$line));
-    $datasetName = isset($parts[0]) ? trim((string)$parts[0]) : "";
-    $mountpoint = isset($parts[1]) ? appdataCleanupPlusCanonicalizeZfsPath($parts[1]) : "";
+  $live = appdataCleanupPlusLiveZfsMounts();
+  $invalid = array("ok" => false, "message" => "The ZFS dataset could not be destroyed safely.");
+  if ($live === null) return $cache = $invalid;
 
-    if ( $datasetName === "" || ! appdataCleanupPlusIsAbsoluteZfsPath($mountpoint) ) {
+  $unverified = $live["paths"];
+  $listed = array();
+  $claimedMounts = array();
+  foreach ( $commandResult["output"] as $line ) {
+    if ( count($commandResult["output"]) === 1 && $line === "no datasets available" ) break;
+    $parts = explode("\t", $line);
+    if (count($parts) !== 3 || $parts[0] === "" || isset($listed[$parts[0]]) ||
+        !in_array($parts[1], array("yes", "no"), true)) return $cache = $invalid;
+    list($datasetName, $mounted, $mountpoint) = $parts;
+    $listed[$datasetName] = true;
+    if ($mounted === "no" && !isset($live["datasets"][$datasetName])) continue;
+    if ( in_array($mountpoint, array("none", "legacy", "-"), true) ) continue;
+    $canonical = appdataCleanupPlusCanonicalizeZfsPath($mountpoint);
+    if (!appdataCleanupPlusIsAbsoluteZfsPath($canonical) || isset($claimedMounts[$canonical])) return $cache = $invalid;
+    $claimedMounts[$canonical] = true;
+    if ($mounted !== "yes" || $canonical !== $mountpoint || ($live["datasets"][$datasetName] ?? array()) !== array($mountpoint) ||
+        ($live["paths"][$mountpoint] ?? null) !== $datasetName) {
+      $unverified[$canonical] = false;
       continue;
     }
-
     $mountMap[$mountpoint] = $datasetName;
+    unset($unverified[$mountpoint]);
   }
 
   $cache = array(
     "ok" => true,
-    "mountMap" => $mountMap
+    "mountMap" => $mountMap,
+    "unverifiedMounts" => array_keys($unverified)
   );
   return $cache;
+}
+
+function appdataCleanupPlusLiveZfsMounts() {
+  $records = appdataCleanupPlusReadMountInfoRecords();
+  if ($records === null) return null;
+  $paths = $datasets = $seen = $mountIds = array();
+  foreach ($records as $record) {
+    $path = $record["path"];
+    $seen[$path] = ($seen[$path] ?? 0) + 1;
+    if ($record["type"] !== "zfs") continue;
+    $paths[$path] = $record["root"] === "/" ? $record["source"] : false;
+    $datasets[$record["source"]][] = $path;
+    $mountIds[$path] = $record["id"];
+  }
+  foreach ($paths as $path => $name) {
+    if ($seen[$path] !== 1) $paths[$path] = false;
+  }
+  return array("paths" => $paths, "datasets" => $datasets, "mountIds" => $mountIds);
 }
 
 function appdataCleanupPlusFindMatchingZfsMappingsForVariants($variants, $settings=null) {
@@ -478,6 +513,8 @@ function appdataCleanupPlusResolveStorageForPath($path, $settings=null, $refresh
     );
   }
 
+  $sharePath = preg_match('#^/mnt/(?:user|user0)(?:/|$)#', $normalizedPath) ||
+    preg_match('#^/mnt/(?:user|user0)(?:/|$)#', (string)@realpath($normalizedPath));
   $datasetMap = appdataCleanupPlusGetZfsDatasetMountMap($refresh);
   if ( ! $datasetMap["ok"] ) {
     if ( $mappingMatched ) {
@@ -495,11 +532,29 @@ function appdataCleanupPlusResolveStorageForPath($path, $settings=null, $refresh
         "resolutionVariants" => array_values($variants),
         "lockReason" => "A configured ZFS path mapping matched this path, but the zfs CLI could not be queried safely."
       );
+    } elseif ( $sharePath ) {
+      $cache[$cacheKey]["kind"] = "zfs_unavailable";
+      $cache[$cacheKey]["label"] = "ZFS unavailable";
+      $cache[$cacheKey]["resolutionKind"] = "zfs_unavailable";
+      $cache[$cacheKey]["lockReason"] = "ZFS backing could not be verified because the dataset inventory was unavailable.";
+      $cache[$cacheKey]["resolutionDetail"] = $cache[$cacheKey]["lockReason"];
     }
 
     return $cache[$cacheKey];
   }
 
+  foreach ($datasetMap["unverifiedMounts"] as $mountpoint) {
+    foreach ($variants as $variant) {
+      $match = $sharePath
+        ? appdataCleanupPlusPathMatchesZfsRoot(appdataCleanupPlusShareLikeComparisonPath($mountpoint), appdataCleanupPlusShareLikeComparisonPath($variant))
+        : appdataCleanupPlusPathMatchesZfsRoot($mountpoint, $variant);
+      if (!$match) continue;
+      $cache[$cacheKey]["kind"] = $cache[$cacheKey]["resolutionKind"] = "zfs_unavailable";
+      $cache[$cacheKey]["label"] = "ZFS unavailable";
+      $cache[$cacheKey]["lockReason"] = $cache[$cacheKey]["resolutionDetail"] = "ZFS dataset mapping changed since the last scan. Rescan before continuing.";
+      return $cache[$cacheKey];
+    }
+  }
   $matchedMounts = array_intersect_key($datasetMap["mountMap"], array_fill_keys($variants, true));
   if (count(array_unique(array_values($matchedMounts))) > 1) {
     $cache[$cacheKey]["kind"] = "zfs_unavailable";
@@ -535,7 +590,7 @@ function appdataCleanupPlusResolveStorageForPath($path, $settings=null, $refresh
   // A share-relative spelling is protection evidence, never physical identity.
   // Explicit pool paths must not inherit a different pool's dataset. FUSE share
   // paths with a possible dataset backing remain locked until mapped explicitly.
-  if ( preg_match('#^/mnt/(?:user|user0)/#', $normalizedPath) ) {
+  if ( $sharePath ) {
     foreach ( $datasetMap["mountMap"] as $mountpoint => $datasetName ) {
       if (appdataCleanupPlusPathMatchesZfsRoot(appdataCleanupPlusShareLikeComparisonPath($mountpoint), appdataCleanupPlusShareLikeComparisonPath($normalizedPath))) {
         $cache[$cacheKey]["kind"] = "zfs_unavailable";
@@ -553,208 +608,136 @@ function appdataCleanupPlusResolveStorageForPath($path, $settings=null, $refresh
 
 // Dataset ancestry is independent of filesystem ancestry. Never use the
 // abbreviated UI impact list or the cached mount map to authorize recursion.
-function appdataCleanupPlusRecursiveZfsLockReason($datasetName, $settings=null) {
-  $failure = "The ZFS dataset could not be destroyed safely.";
-  if ($settings === null) $settings = getAppdataCleanupPlusSafetySettings();
-  $result = appdataCleanupPlusRunZfsCommand(array("list", "-H", "-o", "name,type,mountpoint", "-t", "filesystem,volume", "-r", $datasetName));
-  if (!$result["ok"] || !$result["output"] || count($result["output"]) > 10000) return $failure;
-  $paths = array();
-  $seen = array();
+function appdataCleanupPlusReadZfsDestroyScope($datasetName, $recursive) {
+  $result = appdataCleanupPlusRunZfsCommand(array(
+    "list", "-H", "-p", "-o", "name,type,mountpoint,guid,mounted", "-t", "filesystem,volume,snapshot", "-r", $datasetName
+  ));
+  if (!$result["ok"] || !$result["output"] || count($result["output"]) > 10000) return null;
+  $live = appdataCleanupPlusLiveZfsMounts();
+  if ($live === null) return null;
+
+  $filesystems = array();
+  $snapshots = array();
+  $mountpoints = array();
   foreach ($result["output"] as $line) {
     $fields = explode("\t", $line);
-    if (count($fields) !== 3) return $failure;
-    list($name, $type, $mountpoint) = $fields;
-    if (isset($seen[$name]) || ($name !== $datasetName && strpos($name, $datasetName . "/") !== 0)) return $failure;
-    $seen[$name] = true;
-    // Volumes, legacy and unresolvable mountpoints cannot be checked using
-    // folder ownership rules. Refuse them rather than infer that they are idle.
-    if ($type !== "filesystem" || !appdataCleanupPlusIsAbsoluteZfsPath($mountpoint) || appdataCleanupPlusPathContainsUnsafeSegments($mountpoint)) return $failure;
-    $classification = classifyAppdataCandidate($mountpoint, $settings);
-    if (empty($classification["canDelete"])) return $classification["riskReason"];
-    $reason = buildPathSecurityLockReason($mountpoint, $settings, array("kind" => "zfs"));
-    if ($reason !== "") return $reason;
-    $quarantineRoot = buildCandidateQuarantineRoot($mountpoint, $settings);
-    if (appdataCleanupPlusPathsOverlap($quarantineRoot, $mountpoint)) return "Quarantine folders cannot be acted on here.";
-    $paths[] = $mountpoint;
+    if (count($fields) !== 5) return null;
+    list($name, $type, $mountpoint, $guid, $mounted) = $fields;
+    if (!preg_match('/^\d{1,20}$/D', $guid) || $guid === "0" || preg_match('/[\x00-\x1f\x7f]/', $name) ||
+        isset($filesystems[$name]) || isset($snapshots[$name]) ||
+        ($name !== $datasetName && strpos($name, $datasetName . "/") !== 0 && strpos($name, $datasetName . "@") !== 0)) return null;
+
+    if ($type === "snapshot" && strpos($name, "@") !== false) {
+      $snapshots[$name] = $guid;
+      continue;
+    }
+
+    // Unmounted, legacy and volume descendants have no verifiable folder identity.
+    if ($type !== "filesystem" || $mounted !== "yes" || strpos($name, "@") !== false ||
+        appdataCleanupPlusPathContainsUnsafeSegments($mountpoint) ||
+        !appdataCleanupPlusIsAbsoluteZfsPath($mountpoint)) return null;
+    if (appdataCleanupPlusCanonicalizeZfsPath($mountpoint) !== $mountpoint ||
+        ($live["datasets"][$name] ?? array()) !== array($mountpoint) ||
+        ($live["paths"][$mountpoint] ?? null) !== $name) return null;
+    if (isset($mountpoints[$mountpoint])) return null;
+    $mountpoints[$mountpoint] = true;
+    $filesystems[$name] = array("mountpoint" => $mountpoint, "guid" => $guid, "mountId" => $live["mountIds"][$mountpoint]);
   }
-  if (!isset($seen[$datasetName])) return $failure;
+  if (!isset($filesystems[$datasetName]) || (!$recursive && (count($filesystems) !== 1 || $snapshots))) return null;
+  $rootMount = $filesystems[$datasetName]["mountpoint"];
+  foreach ($live["datasets"] as $name => $paths) {
+    if (strpos($name, $datasetName . "/") === 0 && !isset($filesystems[$name])) return null;
+  }
+  foreach ($filesystems as $name => $filesystem) {
+    if ($name !== $datasetName && strpos($filesystem["mountpoint"], rtrim($rootMount, "/") . "/") !== 0) return null;
+  }
+  foreach ($snapshots as $name => $guid) {
+    if (!isset($filesystems[explode("@", $name, 2)[0]])) return null;
+  }
+  ksort($filesystems, SORT_STRING);
+  ksort($snapshots, SORT_STRING);
+  return array(
+    "filesystems" => $filesystems,
+    "snapshots" => $snapshots,
+    "mountpoint" => $filesystems[$datasetName]["mountpoint"],
+    "digest" => hash("sha256", appdataCleanupPlusJsonEncode(array($datasetName, (bool)$recursive, $filesystems, $snapshots)))
+  );
+}
+
+function appdataCleanupPlusZfsDestroyScopeLockReason($scope, $settings) {
+  $paths = array_column($scope["filesystems"], "mountpoint");
   $inventory = appdataCleanupPlusDockerInventory();
   if (!$inventory["ok"]) return $inventory["message"];
   $meta = array();
   $composePaths = appdataCleanupPlusComposeReferencedPaths($settings, $meta);
   if (!empty($meta["uncertain"])) return appdataCleanupPlusComposeInventoryUncertainMessage();
+
   foreach ($paths as $path) {
+    $classification = classifyAppdataCandidate($path, $settings);
+    if (empty($classification["canDelete"])) return $classification["riskReason"];
+    $reason = buildPathSecurityLockReason($path, $settings, array("kind" => "zfs"));
+    if ($reason === "") $reason = appdataCleanupPlusCandidateQuarantineReason($path, $settings);
+    if ($reason !== "") return $reason;
     if (appdataCleanupPlusMountEvidence($path, $inventory["containers"], $settings)) return "An installed container now mounts this folder, a parent folder, or a child folder. Rescan before continuing.";
     foreach ($composePaths as $composePath) {
       if (appdataCleanupPlusPathsOverlap($path, $composePath) && !appdataCleanupPlusIsBroadMountAccess($path, $composePath, $settings)) return "A Docker Compose stack now references this folder. Rescan before continuing.";
     }
   }
+
+  // Inspect the verified physical trees once.
+  // A nested mount outside the verified destroy scope is never traversed.
+  foreach ($paths as $path) {
+    foreach ($paths as $otherPath) {
+      if ($path !== $otherPath && strpos($path, rtrim($otherPath, "/") . "/") === 0) continue 2;
+    }
+    $reason = inspectDirectoryTreeForUnsafeEntries($path, array(
+      "allowRootMount" => true, "allowedMounts" => $paths,
+      "allowSymlinkEntries" => true, "protectQuarantine" => true
+    ));
+    if ($reason !== "") return $reason;
+  }
   return "";
 }
 
 function appdataCleanupPlusPreviewZfsDatasetDestroy($datasetName, $settings=null) {
-  $normalizedDatasetName = trim((string)$datasetName);
-  $basePreview = array();
-  $recursivePreview = array();
-  $impact = array();
-  $basePreviewOutput = "";
+  $datasetName = trim((string)$datasetName);
+  if ($datasetName === "") return array("ok" => false, "message" => "The ZFS dataset name was missing.");
+  if ($settings === null) $settings = getAppdataCleanupPlusSafetySettings();
+  $failure = "The ZFS dataset could not be destroyed safely.";
 
-  if ( $normalizedDatasetName === "" ) {
-    return array(
-      "ok" => false,
-      "message" => "The ZFS dataset name was missing."
-    );
+  $preview = appdataCleanupPlusRunZfsCommand(array("destroy", "-nvp", $datasetName));
+  $recursive = false;
+  if (!$preview["ok"] && preg_match('/child|snapshot|dependent|clone/i', $preview["outputText"])) {
+    $recursive = true;
+    $preview = appdataCleanupPlusRunZfsCommand(array("destroy", "-nrvp", $datasetName));
   }
+  if (!$preview["ok"]) return array("ok" => false, "message" => $preview["outputText"] ?: $failure);
 
-  $basePreview = appdataCleanupPlusRunZfsCommand(array("destroy", "-nvp", $normalizedDatasetName));
-  if ( $basePreview["ok"] ) {
-    $impact = appdataCleanupPlusDescribeZfsDatasetDestroyImpact($normalizedDatasetName, false);
-    return array(
-      "ok" => true,
-      "recursive" => false,
-      "message" => acpMessage("Would destroy ZFS dataset '{dataset}'.", array("dataset" => $normalizedDatasetName)),
-      "impactSummary" => isset($impact["summary"]) ? $impact["summary"] : "",
-      "childDatasets" => isset($impact["childDatasets"]) ? $impact["childDatasets"] : array(),
-      "snapshots" => isset($impact["snapshots"]) ? $impact["snapshots"] : array(),
-      "childDatasetCount" => isset($impact["childDatasetCount"]) ? (int)$impact["childDatasetCount"] : 0,
-      "snapshotCount" => isset($impact["snapshotCount"]) ? (int)$impact["snapshotCount"] : 0
-    );
-  }
+  $scope = appdataCleanupPlusReadZfsDestroyScope($datasetName, $recursive);
+  if ($scope === null) return array("ok" => false, "recursive" => $recursive, "message" => $failure);
+  $reason = appdataCleanupPlusZfsDestroyScopeLockReason($scope, $settings);
+  if ($reason !== "") return array("ok" => false, "recursive" => $recursive, "message" => $reason);
 
-  $basePreviewOutput = strtolower((string)$basePreview["outputText"]);
-  if (
-    strpos($basePreviewOutput, "child") === false &&
-    strpos($basePreviewOutput, "snapshot") === false &&
-    strpos($basePreviewOutput, "dependent") === false &&
-    strpos($basePreviewOutput, "clone") === false
-  ) {
-    return array(
-      "ok" => false,
-      "recursive" => false,
-      "message" => $basePreview["outputText"] !== ""
-        ? $basePreview["outputText"]
-        : "The ZFS dataset could not be destroyed safely."
-    );
-  }
-
-  $recursivePreview = appdataCleanupPlusRunZfsCommand(array("destroy", "-nrvp", $normalizedDatasetName));
-  if ( $recursivePreview["ok"] ) {
-    $lockReason = appdataCleanupPlusRecursiveZfsLockReason($normalizedDatasetName, $settings);
-    if ($lockReason !== "") return array("ok" => false, "recursive" => true, "message" => $lockReason);
-    $impact = appdataCleanupPlusDescribeZfsDatasetDestroyImpact($normalizedDatasetName, true);
-    return array(
-      "ok" => true,
-      "recursive" => true,
-      "message" => acpMessage("Would destroy ZFS dataset '{dataset}' recursively.", array("dataset" => $normalizedDatasetName)),
-      "impactSummary" => isset($impact["summary"]) ? $impact["summary"] : "",
-      "childDatasets" => isset($impact["childDatasets"]) ? $impact["childDatasets"] : array(),
-      "snapshots" => isset($impact["snapshots"]) ? $impact["snapshots"] : array(),
-      "childDatasetCount" => isset($impact["childDatasetCount"]) ? (int)$impact["childDatasetCount"] : 0,
-      "snapshotCount" => isset($impact["snapshotCount"]) ? (int)$impact["snapshotCount"] : 0
-    );
-  }
-
+  $childDatasets = array_values(array_diff(array_keys($scope["filesystems"]), array($datasetName)));
+  $snapshots = array_keys($scope["snapshots"]);
+  $summary = array();
+  if ($childDatasets) $summary[] = acpCountMessage("Recursive destroy will also remove {count} child datasets.", count($childDatasets));
+  if ($snapshots) $summary[] = acpCountMessage("Recursive destroy will also remove {count} snapshots.", count($snapshots));
   return array(
-    "ok" => false,
-    "message" => $recursivePreview["outputText"] !== ""
-      ? $recursivePreview["outputText"]
-      : ($basePreview["outputText"] !== "" ? $basePreview["outputText"] : "The ZFS dataset could not be destroyed safely.")
+    "ok" => true,
+    "recursive" => $recursive,
+    "message" => acpMessage($recursive ? "Would destroy ZFS dataset '{dataset}' recursively." : "Would destroy ZFS dataset '{dataset}'.", array("dataset" => $datasetName)),
+    "impactSummary" => $summary ? acpJoinMessages($summary) : ($recursive ? "Recursive destroy is required for this dataset." : ""),
+    "childDatasets" => array_slice($childDatasets, 0, 4),
+    "snapshots" => array_slice($snapshots, 0, 4),
+    "childDatasetCount" => count($childDatasets),
+    "snapshotCount" => count($snapshots),
+    "scopeDigest" => $scope["digest"],
+    "scopeMountpoint" => $scope["mountpoint"]
   );
 }
 
-function appdataCleanupPlusSummarizeZfsImpactCount($count, $singular, $plural) {
-  $normalizedCount = (int)$count;
-  if ( $normalizedCount <= 0 ) {
-    return "";
-  }
-
-  return $normalizedCount . " " . ($normalizedCount === 1 ? $singular : $plural);
-}
-
-function appdataCleanupPlusDescribeZfsDatasetDestroyImpact($datasetName, $recursive=false) {
-  $normalizedDatasetName = trim((string)$datasetName);
-  $childDatasets = array();
-  $snapshots = array();
-  $allChildDatasets = array();
-  $allSnapshots = array();
-  $commandResult = array();
-  $summaryParts = array();
-  $summary = "";
-  $childDatasetCount = 0;
-  $snapshotCount = 0;
-
-  if ( $normalizedDatasetName === "" ) {
-    return array(
-      "summary" => "",
-      "childDatasets" => array(),
-      "snapshots" => array(),
-      "childDatasetCount" => 0,
-      "snapshotCount" => 0
-    );
-  }
-
-  $commandResult = appdataCleanupPlusRunZfsCommand(array("list", "-H", "-o", "name", "-t", "filesystem,snapshot", "-r", $normalizedDatasetName));
-  if ( ! $commandResult["ok"] ) {
-    return array(
-      "summary" => "",
-      "childDatasets" => array(),
-      "snapshots" => array(),
-      "childDatasetCount" => 0,
-      "snapshotCount" => 0
-    );
-  }
-
-  foreach ( $commandResult["output"] as $line ) {
-    $name = trim((string)$line);
-
-    if ( $name === "" || $name === $normalizedDatasetName ) {
-      continue;
-    }
-
-    if ( strpos($name, "@") !== false ) {
-      if ( strpos($name, $normalizedDatasetName . "@") === 0 || strpos($name, $normalizedDatasetName . "/") === 0 ) {
-        $allSnapshots[$name] = true;
-      }
-      continue;
-    }
-
-    if ( strpos($name, $normalizedDatasetName . "/") === 0 ) {
-      $allChildDatasets[$name] = true;
-    }
-  }
-
-  $childDatasetCount = count($allChildDatasets);
-  $snapshotCount = count($allSnapshots);
-  $childDatasets = array_values(array_slice(array_keys($allChildDatasets), 0, 4));
-  $snapshots = array_values(array_slice(array_keys($allSnapshots), 0, 4));
-
-  if ( $recursive ) {
-    if ($childDatasetCount > 0) $summaryParts[] = acpCountMessage("Recursive destroy will also remove {count} child datasets.", $childDatasetCount);
-  }
-
-  if ($snapshotCount > 0) $summaryParts[] = acpCountMessage($recursive ? "Recursive destroy will also remove {count} snapshots." : "Destroy will also remove {count} snapshots.", $snapshotCount);
-  $summaryParts = array_values(array_filter($summaryParts, "strlen"));
-
-  if ( $recursive ) {
-    if ( ! empty($summaryParts) ) {
-      $summary = acpJoinMessages($summaryParts);
-    } else {
-      $summary = "Recursive destroy is required for this dataset.";
-    }
-  } elseif ( ! empty($summaryParts) ) {
-    $summary = acpJoinMessages($summaryParts);
-  }
-
-  return array(
-    "summary" => $summary,
-    "childDatasets" => $childDatasets,
-    "snapshots" => $snapshots,
-    "childDatasetCount" => $recursive ? $childDatasetCount : 0,
-    "snapshotCount" => $snapshotCount
-  );
-}
-
-function appdataCleanupPlusDestroyZfsDataset($datasetName, $recursive=false, $settings=null, $candidatePath="", $expectedMountpoint="") {
+function appdataCleanupPlusDestroyZfsDataset($datasetName, $recursive=false, $settings=null, $candidatePath="", $expectedMountpoint="", $reviewedScope="") {
   $normalizedDatasetName = trim((string)$datasetName);
   $arguments = array("destroy");
   $result = array();
@@ -768,23 +751,31 @@ function appdataCleanupPlusDestroyZfsDataset($datasetName, $recursive=false, $se
 
   $failure = "ZFS dataset mapping changed since the last scan. Rescan before continuing.";
   if ($candidatePath === "" || $expectedMountpoint === "") return array("ok" => false, "message" => $failure);
+  $reviewFailure = "The ZFS delete scope changed or the review expired. Review the deletion again.";
+  if ($reviewedScope === "") return array("ok" => false, "message" => $reviewFailure);
   if ($settings === null) $settings = getAppdataCleanupPlusSafetySettings();
   // Discovery caches are useful for display only. Refresh after preview and
   // independently for every batch item immediately before destructive dispatch.
   $storage = appdataCleanupPlusResolveStorageForPath($candidatePath, $settings, true);
   if ($storage["kind"] !== "zfs" || $storage["datasetName"] !== $normalizedDatasetName || $storage["datasetMountpoint"] !== appdataCleanupPlusCanonicalizeZfsPath($expectedMountpoint)) return array("ok" => false, "message" => $failure);
-  foreach (array_unique(array($candidatePath, $storage["datasetMountpoint"])) as $path) {
-    $reason = appdataCleanupPlusCurrentOwnershipLockReason($path, $settings);
-    if ($reason === "") $reason = buildPathSecurityLockReason($path, $settings, $storage);
+  if ($candidatePath !== $storage["datasetMountpoint"]) {
+    $reason = appdataCleanupPlusCurrentOwnershipLockReason($candidatePath, $settings);
+    if ($reason === "") $reason = buildPathSecurityLockReason($candidatePath, $settings, $storage);
+    if ($reason === "") $reason = appdataCleanupPlusCandidateQuarantineReason($candidatePath, $settings);
     if ($reason !== "") return array("ok" => false, "message" => $reason);
   }
 
-  if ( $recursive ) {
-    $lockReason = appdataCleanupPlusRecursiveZfsLockReason($normalizedDatasetName, $settings);
-    if ($lockReason !== "") return array("ok" => false, "message" => $lockReason);
-    $arguments[] = "-r";
-  }
+  $scope = appdataCleanupPlusReadZfsDestroyScope($normalizedDatasetName, $recursive);
+  if ($scope === null || $scope["mountpoint"] !== $storage["datasetMountpoint"] ||
+      !hash_equals($reviewedScope, $scope["digest"])) return array("ok" => false, "message" => $reviewFailure);
+  $reason = appdataCleanupPlusZfsDestroyScopeLockReason($scope, $settings);
+  if ($reason !== "") return array("ok" => false, "message" => $reason);
 
+  // Recheck after the ownership and filesystem inspection, as close to
+  // dispatch as the CLI allows. Never upgrade a reviewed scope in place.
+  $current = appdataCleanupPlusReadZfsDestroyScope($normalizedDatasetName, $recursive);
+  if ($current === null || !hash_equals($reviewedScope, $current["digest"])) return array("ok" => false, "message" => $reviewFailure);
+  if ($recursive) $arguments[] = "-r";
   $arguments[] = $normalizedDatasetName;
   $result = appdataCleanupPlusRunZfsCommand($arguments);
 

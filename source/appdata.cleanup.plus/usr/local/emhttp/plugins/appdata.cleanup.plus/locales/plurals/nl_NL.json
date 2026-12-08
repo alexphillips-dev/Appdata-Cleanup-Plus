@@ -55,9 +55,9 @@
     "one": "Vernietig {count} dataset",
     "other": "Vernietig {count} datasets"
   },
-  "Quarantine {count} folders": {
-    "one": "{count} map in quarantaine plaatsen",
-    "other": "{count} mappen in quarantaine plaatsen"
+  "Move {count} folders to quarantine": {
+    "one": "Verplaats {count} map naar quarantaine",
+    "other": "Verplaats {count} mappen naar quarantaine"
   },
   "{count} conflicts found.": {
     "one": "{count} conflict gevonden.",

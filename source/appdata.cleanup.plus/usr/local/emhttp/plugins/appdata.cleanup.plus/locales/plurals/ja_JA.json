@@ -41,8 +41,8 @@
   "Destroy {count} datasets": {
     "other": "{count} つのデータセットを破棄する"
   },
-  "Quarantine {count} folders": {
-    "other": "{count} 個のフォルダーを隔離"
+  "Move {count} folders to quarantine": {
+    "other": "{count} 個のフォルダーを隔離に移動"
   },
   "{count} conflicts found.": {
     "other": "{count} 件の競合が見つかりました。"

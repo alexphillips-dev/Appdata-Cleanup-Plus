@@ -113,6 +113,14 @@ try {
   $scope = appdataCleanupPlusSnapshotScopeKey();
   auditApiCheck(closeAppdataCleanupPlusSession(), "Session closes after validation.");
   auditApiCheck(resolveSnapshotCandidates($snapshot["token"], array("synthetic"))["ok"] && session_status() === PHP_SESSION_NONE, "Resolving after close does not restart the session.");
+  $scopes = array("synthetic" => str_repeat("a", 64));
+  $payload = base64_encode(json_encode($scopes));
+  $review = $payload . "." . appdataCleanupPlusSignZfsReview($snapshot, array("synthetic"), $payload);
+  auditApiCheck(appdataCleanupPlusReadZfsReview($snapshot, array("synthetic"), $review) === $scopes, "The API accepts a signed review for the exact scan and selection.");
+  auditApiCheck(appdataCleanupPlusReadZfsReview($snapshot, array("different"), $review) === null &&
+    appdataCleanupPlusReadZfsReview(array_merge($snapshot, array("token" => "different")), array("synthetic"), $review) === null &&
+    appdataCleanupPlusReadZfsReview($snapshot, array("synthetic"), $review . "0") === null,
+    "A different scan, selection or modified signature cannot reuse a review.");
   auditApiCheck(appdataCleanupPlusSnapshotScopeKey() === $scope && appdataCleanupPlusDiagnosticsCurrentSnapshot($snapshot["token"])["status"] === "valid" && session_status() === PHP_SESSION_NONE, "Diagnostics reuse the verified closed-session scope without reopening.");
   session_id("acp-audit-api-other"); session_start();
   auditApiCheck(!validateAppdataCleanupPlusCsrfToken($csrf) && getValidatedAppdataCleanupPlusSnapshot($snapshot["token"]) === null, "Other sessions cannot reuse CSRF or snapshot authority.");

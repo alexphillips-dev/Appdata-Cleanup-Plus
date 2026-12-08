@@ -59,13 +59,19 @@ function appdataCleanupPlusFinalizeScanMetrics($metrics) {
   $started = isset($metrics["startedMicrotime"]) ? (float)$metrics["startedMicrotime"] : $now;
   $phases = isset($metrics["phases"]) && is_array($metrics["phases"]) ? $metrics["phases"] : array();
 
-  return array(
+  $result = array(
     "startedAt" => isset($metrics["startedAt"]) ? (string)$metrics["startedAt"] : "",
     "totalMs" => (int)round(($now - $started) * 1000),
     "phases" => $phases,
     "dockerInventory" => appdataCleanupPlusSanitizeDockerDiagnostics($metrics["dockerInventory"] ?? array()),
     "mountInspection" => $mountInspection
   );
+  if (isset($store["scanPathComparison"])) {
+    $cache = $store["scanPathComparison"];
+    $result["pathComparisonCache"] = array("hitCount" => $cache["hitCount"], "missCount" => $cache["missCount"],
+      "entryCount" => count($cache["entries"]), "capacityReached" => $cache["capacityReached"]);
+  }
+  return $result;
 }
 
 function appdataCleanupPlusScanVerification($metrics) {
@@ -91,7 +97,32 @@ function appdataCleanupPlusSanitizeScanMetrics($metrics) {
     $next = array("name" => $phase["name"]);
     foreach ($counts as $key) if (isset($phase[$key]) && is_numeric($phase[$key])) $next[$key] = max(0, min(100000000, (int)$phase[$key]));
     foreach ($flags as $key) if (isset($phase[$key]) && is_bool($phase[$key])) $next[$key] = $phase[$key];
+    switch ($phase["name"]) {
+      case "row_build":
+      case "fallback_heavy_row_build":
+        $detailKeys = array("pathClassificationMs", "storageResolutionMs", "pathSafetyMs", "folderStatsMs", "mountEvidenceMs");
+        break;
+      case "filesystem_discovery":
+        $detailKeys = array("checkedSourceCount", "unavailableSourceCount");
+        break;
+      case "snapshot_write":
+        $detailKeys = array("pruneMs", "commitMs", "pruneInspectedCount");
+        break;
+      default:
+        $detailKeys = array();
+    }
+    foreach ($detailKeys as $key) {
+      if (is_int($phase[$key] ?? null)) $next[$key] = max(0, min(100000000, $phase[$key]));
+    }
     $out["phases"][] = $next;
+  }
+  if (is_array($metrics["pathComparisonCache"] ?? null)) {
+    $cache = $metrics["pathComparisonCache"];
+    $out["pathComparisonCache"] = array();
+    foreach (array("hitCount", "missCount", "entryCount") as $key) {
+      if (is_int($cache[$key] ?? null)) $out["pathComparisonCache"][$key] = max(0, min(100000000, $cache[$key]));
+    }
+    if (is_bool($cache["capacityReached"] ?? null)) $out["pathComparisonCache"]["capacityReached"] = $cache["capacityReached"];
   }
   $out["dockerInventory"] = appdataCleanupPlusSanitizeDockerDiagnostics($metrics["dockerInventory"] ?? array());
   $out["mountInspection"] = appdataCleanupPlusSanitizeMountInspection($metrics["mountInspection"] ?? array());
@@ -123,22 +154,7 @@ function buildAuditHistoryPayload($limit=0) {
 }
 
 function buildDashboardQuarantineSummaryPayload() {
-  $summary = array(
-    "count" => 0,
-    "sizeBytes" => 0,
-    "sizeLabel" => "0 B"
-  );
-
-  try {
-    $quarantineManager = buildQuarantineManagerPayload(false);
-    if ( ! empty($quarantineManager["summary"]) && is_array($quarantineManager["summary"]) ) {
-      $summary = $quarantineManager["summary"];
-    }
-  } catch ( Throwable $throwable ) {
-    error_log("Appdata Cleanup Plus quarantine summary failed during dashboard load: " . $throwable->getMessage());
-  }
-
-  return $summary;
+  return buildQuarantineManagerPayload(false)["summary"];
 }
 
 function appdataCleanupPlusOperationProgressDir() {
@@ -1335,6 +1351,9 @@ function appdataCleanupPlusDiagnosticsLatestScanSummary() {
     if ( ! empty($phase["truncated"]) ) {
       $warningFlags[] = "filesystem-discovery-truncated";
     }
+    if ( ! empty($phase["unavailableSourceCount"]) ) {
+      $warningFlags[] = "filesystem-discovery-source-unavailable";
+    }
     if ( array_key_exists("snapshotWritten", $phase) && empty($phase["snapshotWritten"]) ) {
       $warningFlags[] = "snapshot-write-failed";
     }
@@ -1711,10 +1730,32 @@ function resolveSnapshotCandidates($token, $candidateIds) {
 }
 
 function buildDashboardPayload() {
+  $store =& appdataCleanupPlusRuntimeStore();
+  $store["scanPathComparison"] = array("entries" => array(), "hitCount" => 0, "missCount" => 0,
+    "estimatedBytes" => 0, "capacityReached" => false);
+  try {
+    return appdataCleanupPlusBuildDashboardScan();
+  } finally {
+    unset($store["scanPathComparison"], $store["scanMountInspection"]);
+  }
+}
+
+function appdataCleanupPlusBuildProfiledScanRows($volumes, $containers, $dockerRunning, $settings, $includeHeavyStats, &$timing) {
+  $timing = array();
+  $rows = buildCandidateRows($volumes, $dockerRunning, $settings, $includeHeavyStats, $timing);
+  $started = microtime(true);
+  $rows = appdataCleanupPlusApplyMountEvidence($rows, $containers, $settings);
+  $timing["mountEvidenceMs"] = (microtime(true) - $started) * 1000;
+  $timing = array_map(function($value) { return (int)round($value); }, $timing);
+  return $rows;
+}
+
+function appdataCleanupPlusBuildDashboardScan() {
   $scanMetrics = appdataCleanupPlusCreateScanMetrics();
   $filesystemDiscoveryMeta = array();
   $composeMeta = array();
   $settings = getAppdataCleanupPlusSafetySettings();
+  getAppdataCleanupPlusQuarantineRegistry();
   appdataCleanupPlusMarkScanPhase($scanMetrics, "settings");
 
   $allFiles = glob(appdataCleanupPlusDockerTemplateDir() . "/*.xml");
@@ -1758,6 +1799,8 @@ function buildDashboardPayload() {
   appdataCleanupPlusMarkScanPhase($scanMetrics, "filesystem_discovery", array(
     "filesystemVolumeCount" => count($filesystemVolumes),
     "directChildDirectoryCount" => isset($filesystemDiscoveryMeta["directChildDirectoryCount"]) ? (int)$filesystemDiscoveryMeta["directChildDirectoryCount"] : 0,
+    "checkedSourceCount" => $filesystemDiscoveryMeta["checkedSourceCount"],
+    "unavailableSourceCount" => $filesystemDiscoveryMeta["unavailableSourceCount"],
     "truncated" => ! empty($filesystemDiscoveryMeta["truncated"]),
     "rootMounted" => ! empty($filesystemDiscoveryMeta["rootMounted"])
   ));
@@ -1782,8 +1825,7 @@ function buildDashboardPayload() {
     "afterCount" => count($availableVolumes)
   ));
 
-  $rows = buildCandidateRows($availableVolumes, $dockerRunning, $settings, false);
-  $rows = appdataCleanupPlusApplyMountEvidence($rows, $containers, $settings);
+  $rows = appdataCleanupPlusBuildProfiledScanRows($availableVolumes, $containers, $dockerRunning, $settings, false, $rowTiming);
   if ( $dockerInventoryUnverified ) {
     $rows = appdataCleanupPlusApplyDockerInventorySafetyToRows($rows);
   }
@@ -1795,12 +1837,13 @@ function buildDashboardPayload() {
     "rowCount" => count($rows),
     "dockerInventoryUnverified" => $dockerInventoryUnverified,
     "composeInventoryUncertain" => ! empty($composeMeta["uncertain"])
-  ));
+  ) + $rowTiming);
 
-  $snapshot = writeAppdataCleanupPlusSnapshot(buildSnapshotCandidateMap($rows));
+  $snapshotTiming = array();
+  $snapshot = writeAppdataCleanupPlusSnapshot(buildSnapshotCandidateMap($rows), $snapshotTiming);
   appdataCleanupPlusMarkScanPhase($scanMetrics, "snapshot_write", array(
     "snapshotWritten" => (bool)$snapshot
-  ));
+  ) + $snapshotTiming);
 
   $scanWarningMessage = "";
 
@@ -1810,6 +1853,10 @@ function buildDashboardPayload() {
 
   if ( ! empty($filesystemDiscoveryMeta["rootMounted"]) ) {
     $scanWarningMessage = acpJoinMessages(array("Folder discovery was skipped because an installed container maps the configured appdata root. Review its Docker path mappings; keep required mappings. Saved-template results may still appear. Stopped containers are checked too.", $scanWarningMessage));
+  }
+
+  if ( ! empty($filesystemDiscoveryMeta["unavailableSourceCount"]) ) {
+    $scanWarningMessage = acpJoinMessages(array("One or more appdata sources could not be read. Check Appdata Sources and rescan.", $scanWarningMessage));
   }
 
   if ( ! empty($composeMeta["uncertain"]) ) {
@@ -1822,8 +1869,7 @@ function buildDashboardPayload() {
 
   if ( ! $snapshot ) {
     error_log("Appdata Cleanup Plus could not persist a scan snapshot. Returning read-only dashboard payload.");
-    $rows = buildCandidateRows($availableVolumes, $dockerRunning, $settings, true);
-    $rows = appdataCleanupPlusApplyMountEvidence($rows, $containers, $settings);
+    $rows = appdataCleanupPlusBuildProfiledScanRows($availableVolumes, $containers, $dockerRunning, $settings, true, $rowTiming);
     if ( $dockerInventoryUnverified ) {
       $rows = appdataCleanupPlusApplyDockerInventorySafetyToRows($rows);
     }
@@ -1834,13 +1880,13 @@ function buildDashboardPayload() {
     $scanWarningMessage = acpJoinMessages(array($scanWarningMessage, "Scan results loaded, but actions are disabled because a secure snapshot could not be created right now."));
     appdataCleanupPlusMarkScanPhase($scanMetrics, "fallback_heavy_row_build", array(
       "rowCount" => count($rows)
-    ));
+    ) + $rowTiming);
   }
 
   $finalScanMetrics = appdataCleanupPlusFinalizeScanMetrics($scanMetrics);
   appdataCleanupPlusPersistLatestScanMetrics($finalScanMetrics);
 
-  return appdataCleanupPlusBuildDashboardPayload(
+  $dashboard = appdataCleanupPlusBuildDashboardPayload(
     $dockerRunning,
     $settings,
     $rows,
@@ -1849,6 +1895,9 @@ function buildDashboardPayload() {
     $scanWarningMessage,
     $finalScanMetrics
   );
+  // Local UI details. Keep stack names out of persistent metrics and exports.
+  $dashboard["payload"]["composeUnverifiedProjects"] = $composeMeta["unverifiedProjects"];
+  return $dashboard;
 }
 
 function handleGetOrphanAppdata() {
@@ -1986,6 +2035,7 @@ function handleGetCandidateDetails() {
 
 function handleSaveSafetySettings() {
   $currentSettings = getAppdataCleanupPlusSafetySettings();
+  if (isset($_POST["defaultQuarantinePurgeDays"])) getAppdataCleanupPlusQuarantineRegistry();
   $defaultDays = (int)$currentSettings["defaultQuarantinePurgeDays"];
   if (isset($_POST["defaultQuarantinePurgeDays"])) {
     $rawDefaultDays = getPostedString("defaultQuarantinePurgeDays");
@@ -2056,11 +2106,13 @@ function handleSaveSafetySettings() {
   }
 
   $nextSettings = getAppdataCleanupPlusSafetySettings();
+  $quarantine = null;
 
   if ( isset($_POST["defaultQuarantinePurgeDays"]) || (int)$currentSettings["defaultQuarantinePurgeDays"] !== (int)$nextSettings["defaultQuarantinePurgeDays"] ) {
     $synchronized = syncTrackedQuarantineEntriesToDefaultPurgeSchedule($nextSettings, $currentSettings);
+    $quarantine = buildQuarantineManagerPayload(true, false);
     if (empty($synchronized["ok"])) {
-      jsonResponse(array("ok" => false, "settings" => $nextSettings,
+      jsonResponse(array("ok" => false, "settings" => $nextSettings, "quarantine" => $quarantine,
         "message" => "Safety settings were saved, but quarantine purge schedules could not be synchronized. Existing timers may still be active."), 500);
     }
   }
@@ -2068,6 +2120,7 @@ function handleSaveSafetySettings() {
   jsonResponse(array(
     "ok" => true,
     "settings" => $nextSettings,
+    "quarantine" => $quarantine,
     "appdataSourceInfo" => buildAppdataCleanupPlusSourceInfo($nextSettings)
   ));
 }
@@ -2133,12 +2186,31 @@ function handleUpdateCandidateState() {
   ));
 }
 
+function appdataCleanupPlusSignZfsReview($snapshot, $candidateIds, $payload) {
+  $key = $snapshot["zfsReviewKey"] ?? "";
+  if (!is_string($key) || !preg_match('/^[0-9a-f]{64}$/D', $key)) return "";
+  sort($candidateIds, SORT_STRING);
+  return hash_hmac("sha256", appdataCleanupPlusJsonEncode(array($snapshot["token"], $candidateIds, $payload)), $key);
+}
+
+function appdataCleanupPlusReadZfsReview($snapshot, $candidateIds, $review) {
+  if (strlen($review) > 240000) return null;
+  $parts = explode(".", $review, 2);
+  if (count($parts) !== 2) return null;
+  list($payload, $signature) = $parts;
+  $expected = appdataCleanupPlusSignZfsReview($snapshot, $candidateIds, $payload);
+  if ($expected === "" || !hash_equals($expected, $signature)) return null;
+  $decoded = json_decode(base64_decode($payload, true) ?: "", true);
+  return is_array($decoded) ? $decoded : null;
+}
+
 function handleExecuteCandidateAction() {
   $token = getRequestedToken();
   $candidateIds = parseCandidateIds(getPostedString("candidateIds"));
   $operation = getRequestedOperation();
   $resolvedCandidates = resolveSnapshotCandidates($token, $candidateIds);
   $settings = getAppdataCleanupPlusSafetySettings();
+  getAppdataCleanupPlusQuarantineRegistry();
   $progressId = appdataCleanupPlusOperationProgressId(getPostedString("operationProgressId"));
   $baseOperation = getBaseOperation($operation);
   $trackProgress = ! isPreviewOperation($operation);
@@ -2157,6 +2229,15 @@ function handleExecuteCandidateAction() {
     ), 400);
   }
 
+  $review = getPostedString("zfsReview");
+  $reviewedScopes = array();
+  if ( $operation === "delete" && $review !== "" ) {
+    $reviewedScopes = appdataCleanupPlusReadZfsReview($resolvedCandidates["snapshot"], $candidateIds, $review);
+    if ($reviewedScopes === null) jsonResponse(array(
+      "ok" => false, "message" => "The ZFS delete scope changed or the review expired. Review the deletion again."
+    ), 409);
+  }
+
   if ( $trackProgress ) {
     if ( $progressId === "" ) $progressId = "op-" . bin2hex(random_bytes(16));
     if ( ! appdataCleanupPlusInitializeOperationProgress($progressId, $baseOperation, count($candidateIds)) ) {
@@ -2165,8 +2246,19 @@ function handleExecuteCandidateAction() {
   }
 
   $execution = executeCandidateOperation($resolvedCandidates["candidates"], $settings, $operation, array(
-    "operationProgressId" => $trackProgress ? $progressId : ""
+    "operationProgressId" => $trackProgress ? $progressId : "",
+    "zfsReviewScopes" => $reviewedScopes
   ));
+
+  $zfsReview = "";
+  if ( $execution["preview"] && $execution["zfsReviewScopes"] ) {
+    $payload = base64_encode(appdataCleanupPlusJsonEncode($execution["zfsReviewScopes"]));
+    $signature = appdataCleanupPlusSignZfsReview($resolvedCandidates["snapshot"], $candidateIds, $payload);
+    if ($signature === "") jsonResponse(array(
+      "ok" => false, "message" => "This scan expired or is no longer valid. Rescan and try again."
+    ), 409);
+    $zfsReview = $payload . "." . $signature;
+  }
 
   if ( ! $execution["preview"] ) {
     appendAppdataCleanupPlusAuditEntry(array(
@@ -2188,6 +2280,7 @@ function handleExecuteCandidateAction() {
     "operationProgressId" => $trackProgress ? $progressId : "",
     "operation" => $execution["operation"],
     "preview" => $execution["preview"],
+    "zfsReview" => $zfsReview,
     "results" => $execution["results"],
     "summary" => $execution["summary"]
   ));

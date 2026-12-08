@@ -83,11 +83,11 @@
     "many": "Zničte datové sady {count}",
     "other": "Zničte {count} datových sad"
   },
-  "Quarantine {count} folders": {
-    "one": "Karanténa {count} složka",
-    "few": "Karanténa {count} složky",
-    "many": "Karanténa {count} složek",
-    "other": "Karanténa {count} složek"
+  "Move {count} folders to quarantine": {
+    "one": "Přesunout {count} složku do karantény",
+    "few": "Přesuňte {count} složky do karantény",
+    "many": "Přesunout složky {count} do karantény",
+    "other": "Přesuňte {count} složek do karantény"
   },
   "{count} conflicts found.": {
     "one": "Nalezen {count} konflikt.",

@@ -141,9 +141,9 @@
     var selectedCount = 0;
     var selectionDisabled = false;
     var summary = quarantine.summary || { count: 0, sizeLabel: "0 B" };
-    var subtitle = summary.count
+    var subtitle = quarantine.summaryError || (summary.count
       ? (ACP.plural("{count} quarantined folders tracked", summary.count) + (summary.sizeLabel ? " | " + summary.sizeLabel : ""))
-      : ACP.t(strings, "quarantineSummaryEmpty", "No quarantined folders are tracked right now.");
+      : ACP.t(strings, "quarantineSummaryEmpty", "No quarantined folders are tracked right now."));
     $.each(entries, function(_, entry) {
       if (selected[String(entry.id || "")]) {
         selectedCount += 1;
@@ -156,8 +156,8 @@
       '<button type="button" class="acp-button acp-button-secondary" data-action="refresh-quarantine"' + (quarantine.loading ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "quarantineRefreshLabel", "Refresh")) + "</button>",
       '<button type="button" class="acp-button acp-button-secondary" data-action="select-all-quarantine"' + (quarantine.loading || !entries.length || allSelected ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "selectAllLabel", "Select all")) + "</button>",
       '<button type="button" class="acp-button acp-button-secondary" data-action="clear-quarantine-selection"' + (selectionDisabled ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "clearLabel", "Clear")) + "</button>",
-      '<button type="button" class="acp-button acp-button-secondary" data-action="restore-selected-quarantine"' + (selectionDisabled ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "restoreSelectedLabel", "Restore selected")) + "</button>",
-      '<button type="button" class="acp-button acp-button-secondary" data-action="purge-selected-quarantine"' + (selectionDisabled ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "purgeSelectedLabel", "Purge selected")) + "</button>"
+      '<button type="button" class="acp-button acp-button-secondary" data-action="restore-selected-quarantine"' + (selectionDisabled ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "restoreSelectedLabel", "Restore selected folders")) + "</button>",
+      '<button type="button" class="acp-button acp-button-secondary" data-action="purge-selected-quarantine"' + (selectionDisabled ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "purgeSelectedLabel", "Delete permanently")) + "</button>"
     ].join("");
     var scheduleHtml = [
       '<label class="acp-quarantine-schedule-field">',
@@ -181,6 +181,7 @@
         '<span class="acp-simple-pill acp-quarantine-selected-summary">' + ACP.escapeHtml(selectedSummary) + "</span>"
       ),
       '<p class="acp-simple-modal-copyline">' + ACP.escapeHtml(ACP.tr("Restore moves folders back. Purge permanently deletes them. Quarantine normally does not free space.")) + "</p>",
+      summary.recoveryPending ? '<p class="acp-simple-modal-copyline" role="status">' + ACP.escapeHtml(ACP.tr("Quarantine recovery is incomplete. Refresh to continue scanning.")) + "</p>" : "",
       buildSimpleModalCard(
         ACP.t(strings, "quarantineActionsTitle", "Actions"),
         '<div class="acp-simple-modal-actions">' + bulkActions + "</div>" +
@@ -205,7 +206,7 @@
         var missing = entry.restoreStatus === "missing";
         var restoreBlocked = missing || entry.restoreStatus === "blocked";
         var restoreLabel = missing ? ACP.tr("Missing from storage") : (entry.restoreStatus === "conflict" ? ACP.tr("Restore destination conflict") : (restoreBlocked ? ACP.tr("Restore blocked") : ACP.tr("Ready to restore")));
-        var restoreHelp = missing ? ACP.tr("Check that quarantine storage is mounted and available, then refresh. The tracking record is retained.") : (entry.restoreStatus === "conflict" ? ACP.tr("The original location exists. Restore lets you skip it or choose another name without overwriting it.") : (restoreBlocked ? ACP.tr("The restore path is protected. Review the original location before restoring.") : ACP.tr("The original location is available. Safety checks run again when you restore.")));
+        var restoreHelp = missing ? ACP.tr("Check that quarantine storage is mounted and available, then refresh. The tracking record is retained.") : (entry.restoreStatus === "conflict" ? ACP.tr("The original location exists. Restore lets you skip it or choose another name without overwriting it.") : (restoreBlocked ? (entry.restoreLockReason || ACP.tr("The restore path is protected. Review the original location before restoring.")) : ACP.tr("The original location is available. Safety checks run again when you restore.")));
         html.push('<li class="acp-simple-list-item acp-quarantine-entry' + (isSelected ? ' is-selected' : "") + '" data-entry-id="' + ACP.escapeHtml(entryId) + '">');
         html.push('<div class="acp-simple-list-main">');
         html.push('<label class="acp-quarantine-entry-check acp-simple-list-check">');
@@ -673,7 +674,9 @@
     }
 
     if ((row.mountEvidence || []).length) {
-      return ACP.tr("Review Specific container mounts in Details. Keep required mappings. Correct obsolete mappings in the container configuration, then rescan. Stopping the container or changing Safe Mode does not remove this protection.");
+      return ACP.tr("In Details, open “{section}”. Keep required mappings. Correct obsolete mappings in the container configuration, then rescan. This protection still applies to stopped containers and in every cleanup mode.", {
+        section: ACP.tr("Docker path mappings")
+      });
     }
 
     if (row.securityLockReason || row.risk === "blocked") {
@@ -781,7 +784,7 @@
     if (!$.isArray(evidence) || !evidence.length) return '';
     var title = broadAccess
       ? (detailLayout ? ACP.tr("Other containers with access") : ACP.tr("Broad container access"))
-      : ACP.tr("Specific container mounts");
+      : ACP.tr("Docker path mappings");
     var explanation = broadAccess ? ACP.tr("These containers can access this folder through a mount above the appdata source. This does not establish ownership and does not block cleanup.") : ACP.tr("These containers mount this folder or a related path within an appdata source. Cleanup is blocked, including when the containers are stopped.");
     var html = ['<details class="acp-mount-evidence' + (detailLayout ? ' acp-mount-evidence-detail' : '') + '"' + (detailLayout ? ' data-detail-section="' + (broadAccess ? 'broad_access' : 'specific_mounts') + '"' : '') + (expanded ? ' open' : '') + '><summary>' + ACP.escapeHtml(title) + (detailLayout ? ' <span class="acp-mount-count">' + ACP.escapeHtml(ACP.formatCount(evidence.length)) + '</span>' : '') + '</summary><p>' + ACP.escapeHtml(explanation) + '</p>'];
     $.each(evidence, function(_, entry) {
@@ -1097,12 +1100,12 @@
       "</details></div>"
     );
 
-    if (row.canDelete && !row.ignored) {
+    if (!context.state.scanStale && row.canDelete && !row.ignored) {
       actionButtons.push('<button type="button" class="acp-button acp-button-primary" data-action="row-detail-select" data-row-id="' + ACP.escapeHtml(row.id || "") + '">' + ACP.escapeHtml(ACP.t(strings, "selectFolderLabel", "Select folder")) + "</button>");
     }
-    if (row.ignored) {
+    if (!context.state.scanStale && row.ignored) {
       actionButtons.push('<button type="button" class="acp-button acp-button-secondary" data-action="row-detail-restore" data-row-id="' + ACP.escapeHtml(row.id || "") + '">' + ACP.escapeHtml(ACP.t(strings, "restoreActionLabel", "Stop ignoring")) + "</button>");
-    } else {
+    } else if (!context.state.scanStale) {
       actionButtons.push('<button type="button" class="acp-button acp-button-secondary" data-action="row-detail-ignore" data-row-id="' + ACP.escapeHtml(row.id || "") + '">' + ACP.escapeHtml(ACP.t(strings, "ignoreActionLabel", "Ignore")) + "</button>");
     }
     html.push('<div class="acp-row-details-actions">' + actionButtons.join("") + "</div></div>");

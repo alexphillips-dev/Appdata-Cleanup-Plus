@@ -55,9 +55,9 @@
     "one": "{count} डेटासेट नष्ट करें",
     "other": "{count} डेटासेट नष्ट करें"
   },
-  "Quarantine {count} folders": {
-    "one": "संगरोध {count} फ़ोल्डर",
-    "other": "{count} फ़ोल्डरों को संगरोधित करें"
+  "Move {count} folders to quarantine": {
+    "one": "{count} फ़ोल्डर को संगरोध में ले जाएं",
+    "other": "{count} फ़ोल्डरों को संगरोध में ले जाएं"
   },
   "{count} conflicts found.": {
     "one": "{count} विरोध पाया गया.",

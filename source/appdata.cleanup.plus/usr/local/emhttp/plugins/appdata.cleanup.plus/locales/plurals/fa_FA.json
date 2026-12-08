@@ -55,9 +55,9 @@
     "one": "{count} مجموعه داده را از بین ببرید",
     "other": "{count} مجموعه داده را از بین ببرید"
   },
-  "Quarantine {count} folders": {
-    "one": "قرنطینه {count} پوشه",
-    "other": "{count} پوشه را قرنطینه کنید"
+  "Move {count} folders to quarantine": {
+    "one": "{count} پوشه را به قرنطینه منتقل کنید",
+    "other": "{count} پوشه را به قرنطینه منتقل کنید"
   },
   "{count} conflicts found.": {
     "one": "{count} تضاد پیدا شد.",

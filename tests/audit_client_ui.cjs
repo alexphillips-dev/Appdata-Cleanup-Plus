@@ -44,6 +44,10 @@ async function fixture(browser, {version='7.3', theme='black', timezoneId='Ameri
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => route.abort());
   await setFixtureContent(page,execFileSync('php',[path.join(__dirname,'render_i18n_page.php'),'en_US',theme],{encoding:'utf8',maxBuffer:4e6}));
+  if (startup) {
+    assert.match(await page.locator('#acp-results [aria-busy="true"]').textContent(), /Scanning appdata sources/, 'Initial HTML shows scan status before plugin scripts load');
+    assert.ok(await page.locator('#acp-primary-action').isDisabled(), 'Cleanup is disabled before verification starts');
+  }
   const css = version === '7.0' ? [`default-${theme}.css`,'jquery.sweetalert.css',`dynamix-${theme}.css`] : ['default-color-palette.css','default-base.css','jquery.sweetalert.css','default-dynamix.css',`themes/${theme}.css`];
   for (const file of css) await page.addStyleTag({content:await reference(version,file)});
   await page.addStyleTag({path:path.join(plugin,'styles/appdata.cleanup.plus.css')});
@@ -54,7 +58,7 @@ async function fixture(browser, {version='7.3', theme='black', timezoneId='Ameri
     window.pending = action => requests.findLast(item => !item.settled && item.data.action === action);
     $.ajax = options => {
       const deferred = $.Deferred();
-      const request = {data:options.data,deferred,settled:false};
+      const request = {data:options.data,timeout:options.timeout,deferred,settled:false};
       requests.push(request);
       deferred.always(() => { request.settled = true; });
       return deferred.promise();
@@ -69,7 +73,7 @@ async function fixture(browser, {version='7.3', theme='black', timezoneId='Ameri
     await page.waitForFunction(()=>!!pending('getOrphanAppdata'));
     return {page,errors};
   }
-  const hook = 'window.client={state,loadScan,saveSafetySettings,openRowDetailsModal,openHelpModal,openToolsModal,openQuarantineManagerModal,startScanStatHydration,apiPostForUserAction,renderAll}; cacheElements(); bindEvents();';
+  const hook = 'window.client={state,loadScan,saveSafetySettings,loadQuarantineManager,openRowDetailsModal,openHelpModal,openToolsModal,openQuarantineManagerModal,startPrimaryActionFlow,startScanStatHydration,apiPostForUserAction,renderAll}; cacheElements(); bindEvents();';
   await page.addScriptTag({content:main.replace('$(init);',hook)});
   await page.evaluate(known => {
     client.state.settingsLoaded = known;
@@ -148,6 +152,44 @@ async function scheduling(page) {
     assert.equal(await page.evaluate(()=>client.state.quarantine.purgeAtInput),local,'Picker state stays browser-local');
   }
 }
+
+async function refreshedPurgeTimers(page) {
+  await page.evaluate(() => {
+    window.staleQuarantine = {id:'entry',name:'Synthetic',sourcePath:'/synthetic/appdata/entry',purgeScheduled:true,purgeAt:'2040-01-01T00:00:00Z',purgeBadgeLabel:'Old countdown marker'};
+    client.state.quarantine.loaded = true;
+    client.state.quarantine.entries = [staleQuarantine];
+    client.openQuarantineManagerModal(false);
+    client.loadQuarantineManager(false);
+    client.saveSafetySettings({defaultQuarantinePurgeDays:0}, {syncQuarantineModal:true});
+    const refreshed = {...staleQuarantine,purgeScheduled:false,purgeAt:'',purgeBadgeLabel:''};
+    pending('saveSafetySettings').deferred.resolve({ok:true,settings:{defaultQuarantinePurgeDays:0},quarantine:{entries:[refreshed],summary:{count:1}}});
+    pending('getQuarantineEntries').deferred.resolve({ok:true,quarantine:{entries:[staleQuarantine],summary:{count:1}}});
+  });
+  assert.equal(await page.evaluate(()=>client.state.quarantine.entries[0].purgeScheduled),false,'The settings response must replace cached schedules and an earlier list must not overwrite it.');
+  assert.equal(await page.getByText('Old countdown marker',{exact:true}).count(),0,'The open manager must discard the stale timer.');
+}
+
+async function zfsReviewSubmission(page) {
+  await page.evaluate(() => {
+    client.state.settings.enablePermanentDelete = true;
+    client.state.rows = [row('zfs',{storageKind:'zfs',datasetName:'synthetic/appdata'})];
+    client.state.selected = {zfs:true};
+    client.startPrimaryActionFlow();
+    const preview = pending('executeCandidateAction');
+    if (preview.data.operation !== 'preview_delete') throw new Error('Expected a ZFS delete preview');
+    preview.deferred.resolve({ok:true,zfsReview:'signed-fixture-review',summary:{ready:1},results:[row('zfs',{status:'ready',datasetName:'synthetic/appdata'})]});
+    client.state.scanToken = 'another-scan';
+  });
+  const reviewDialog = page.locator('.sweet-alert.visible.acp-delete-modal-review');
+  await reviewDialog.waitFor();
+  await reviewDialog.locator('.acp-delete-confirm-checkbox').check();
+  await reviewDialog.locator('button.confirm').click();
+  await page.waitForFunction(()=>pending('executeCandidateAction')?.data.operation === 'delete');
+  const request = await page.evaluate(()=>pending('executeCandidateAction').data);
+  assert.equal(request.operation,'delete');
+  assert.equal(request.scanToken,'synthetic-scan','The confirmation must retain the scan reviewed.');
+  assert.equal(request.zfsReview,'signed-fixture-review','The execution request must carry the issued scope review.');
+}
 async function settings(page) {
   const saved={enablePermanentDelete:true,quarantineRoot:'/synthetic/custom-quarantine',defaultQuarantinePurgeDays:100,manualAppdataSources:['/synthetic/custom-appdata'],zfsPathMappings:[{shareRoot:'/synthetic/share',datasetRoot:'/synthetic/pool'}]};
   await page.evaluate(saved=>{Object.assign(client.state.settings,saved);client.loadScan();pending('getOrphanAppdata').deferred.reject({status:500,responseJSON:{message:'Synthetic scan failure'}});},saved);
@@ -175,6 +217,8 @@ async function unknownSettings(page) {
   assert.equal(await page.evaluate(()=>pending('saveSafetySettings').data.manualAppdataSources),'/synthetic/repair','Explicit source repair remains available without known settings');
 }
 async function startup(page) {
+  assert.ok(await page.locator('#acp-results .acp-results-section-loading').isVisible(), 'The loading state stays visible while ownership checks run');
+  assert.ok(await page.locator('#acp-primary-action').isDisabled(), 'Cleanup stays disabled while ownership checks run');
   await page.evaluate(()=>{pending('getOrphanAppdata').deferred.reject({status:500,responseJSON:{message:'Synthetic startup failure'}});pending('getRecentOperations').deferred.resolve({operations:[]});});
   assert.match(await page.locator('#acp-mode-strip').textContent(),/Mode unavailable/,'Unmodified startup keeps guessed settings unavailable');
   await page.locator('#acp-rescan').click();
@@ -232,11 +276,57 @@ async function details(page) {
   assert.equal(await page.locator('#acp-selection-summary').textContent(),'0 folders selected','Fresh protection updates selection count');
 }
 async function scanGeneration(page) {
-  await page.evaluate(()=>{client.loadScan();client.loadScan();const scans=requests.filter(r=>r.data.action==='getOrphanAppdata');scans[1].deferred.resolve({scanToken:'new-scan',settings:{},rows:[row('new')],summary:{total:1}});scans[0].deferred.resolve({scanToken:'old-scan',settings:{enablePermanentDelete:true},rows:[row('old')],summary:{total:1}});});
+  const timing = await page.evaluate(()=>{
+    client.loadScan();
+    client.loadScan();
+    pending('getOrphanAppdata').deferred.resolve({scanToken:'new-scan',settings:{},rows:[row('new')],summary:{total:1},scanMetrics:{totalMs:10}});
+    return client.state.scanBrowserTiming;
+  });
+  assert.ok(Number.isInteger(timing.requestMs) && timing.requestMs >= 0, 'Accepted scan measures request wait.');
+  assert.ok(Number.isInteger(timing.applyResponseMs) && timing.applyResponseMs >= 0, 'Accepted scan measures synchronous response application.');
+  await page.evaluate(()=>pending('getOrphanAppdata').deferred.resolve({scanToken:'old-scan',settings:{enablePermanentDelete:true},rows:[row('old')],summary:{total:1},scanMetrics:{totalMs:20}}));
   assert.equal(await page.evaluate(()=>client.state.scanToken),'new-scan','Superseded scan never replaces latest scan');
+  assert.deepEqual(await page.evaluate(()=>({browser:client.state.scanBrowserTiming,server:client.state.scanMetrics})),{browser:timing,server:{totalMs:10}},'Superseded scan never replaces the accepted timing pair.');
   await page.evaluate(()=>{client.state.rows=[row('a',{storageKind:'zfs'})];client.openRowDetailsModal(client.state.rows[0]);client.loadScan();pending('getOrphanAppdata').deferred.resolve({scanToken:'third-scan',settings:{},rows:[row('a',{storageKind:'zfs',canDelete:false})],summary:{total:1}});pending('getCandidateDetails').deferred.resolve({row:row('a',{storageKind:'zfs',name:'Stale preview',canDelete:true})});});
   assert.equal(await page.evaluate(()=>client.state.rows[0].name),'Synthetic a','AUD-15/16: old scan Details never updates matching new ID');
   assert.equal(await page.evaluate(()=>client.state.rows[0].canDelete),false);
+  const failed = await page.evaluate(()=>{
+    client.loadScan();
+    pending('getOrphanAppdata').deferred.reject({status:0}, 'timeout');
+    return {stale:client.state.scanStale,token:client.state.scanToken,rows:client.state.rows.map(row=>row.id),timed:!!client.state.scanBrowserTiming,busy:client.state.busy};
+  });
+  assert.deepEqual(failed,{stale:true,token:'',rows:['a'],timed:true,busy:false},'Timeouts retain the last rows and their timing as stale without a token.');
+  assert.match(await page.locator('.acp-notice-message').textContent(), /Showing results from the previous scan/);
+  assert.ok(await page.locator('#acp-primary-action').isDisabled());
+  assert.equal(await page.locator('.acp-row [data-row-action="ignore"],.acp-row [data-row-action="unignore"]').count(),0);
+  assert.equal(await page.locator('.sweet-alert [data-action="row-detail-ignore"],.sweet-alert [data-action="row-detail-select"]').count(),0,'An open Details modal becomes read-only too.');
+  await page.evaluate(()=>{
+    client.loadScan();
+    pending('getOrphanAppdata').deferred.resolve({scanToken:'recovered',settings:{},rows:[row('fresh')],summary:{total:1,deletable:1}});
+  });
+  assert.deepEqual(await page.evaluate(()=>({stale:client.state.scanStale,token:client.state.scanToken,rows:client.state.rows.map(row=>row.id)})),{stale:false,token:'recovered',rows:['fresh']});
+}
+async function scanBusyRetry(page) {
+  const options = await page.evaluate(()=>{
+    client.loadScan();
+    const request = pending('getOrphanAppdata');
+    request.deferred.reject({status:429,getResponseHeader:()=> '1'});
+    return {timeout:request.timeout,busy:client.state.busy};
+  });
+  assert.deepEqual(options,{timeout:45000,busy:true},'The scan uses a deadline and remains pending during one busy retry.');
+  await page.waitForFunction(()=>requests.filter(r=>r.data.action==='getOrphanAppdata').length===2);
+  await page.evaluate(()=>{pending('getOrphanAppdata').deferred.reject({status:429,getResponseHeader:()=> '1'});});
+  assert.equal(await page.evaluate(()=>client.state.busy),false,'A second busy response ends the retry.');
+  await page.evaluate(()=>{
+    client.loadScan();
+    pending('getOrphanAppdata').deferred.reject({status:429,getResponseHeader:()=> '1'});
+    client.loadScan();
+    pending('getOrphanAppdata').deferred.resolve({scanToken:'fresher',settings:{},rows:[],summary:{total:0},
+      scanWarningMessage:'Synthetic unavailable source',scanMetrics:{phases:[{name:'filesystem_discovery',checkedSourceCount:0,unavailableSourceCount:1}]}});
+  });
+  await page.waitForTimeout(1100);
+  assert.equal(await page.evaluate(()=>requests.filter(r=>r.data.action==='getOrphanAppdata').length),4,'A superseded busy scan does not retry.');
+  assert.match(await page.locator('#acp-results').textContent(),/Scan incomplete/);
 }
 async function hydration(page) {
   for(const fails of [false,true]) {
@@ -292,11 +382,14 @@ async function colors(page) {
   try {
     await check(browser,'AUD-08/09 native schedule inputs, New York',scheduling);
     await check(browser,'AUD-08/09 native schedule inputs, Tokyo',scheduling,{timezoneId:'Asia/Tokyo',version:'7.0'});
+    await check(browser,'default retention refresh fences older responses',refreshedPurgeTimers);
+    await check(browser,'ZFS confirmation submits the reviewed scan and scope',zfsReviewSubmission);
     await check(browser,'AUD-10 settings preservation and reload',settings);
     await check(browser,'AUD-10 initial unknown settings',unknownSettings,{known:false});
     await check(browser,'AUD-10 unmodified startup and rescan events',startup,{startup:true});
     await check(browser,'AUD-15/16 independent Details and mode generations',details);
     await check(browser,'AUD-15/16 scan generations',scanGeneration);
+    await check(browser,'bounded scan retry and partial discovery',scanBusyRetry);
     await check(browser,'AUD-17 balanced statistics resume',hydration);
     await check(browser,'AUD-18 native modal errors and closed host cleanup',nativeError);
     await check(browser,'AUD-21 ignored search',ignored);

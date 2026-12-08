@@ -55,9 +55,9 @@
     "one": "Destroy {count} dataset",
     "other": "Destroy {count} datasets"
   },
-  "Quarantine {count} folders": {
-    "one": "Quarantine {count} folder",
-    "other": "Quarantine {count} folders"
+  "Move {count} folders to quarantine": {
+    "one": "Move {count} folder to quarantine",
+    "other": "Move {count} folders to quarantine"
   },
   "{count} conflicts found.": {
     "one": "{count} conflict found.",

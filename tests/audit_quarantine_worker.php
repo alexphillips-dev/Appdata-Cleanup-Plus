@@ -5,6 +5,20 @@ if (!$root || dirname($root) !== realpath(sys_get_temp_dir()) || strpos(basename
 $include = dirname(__DIR__) . "/source/appdata.cleanup.plus/usr/local/emhttp/plugins/appdata.cleanup.plus/include/";
 foreach (array("helpers.php", "pathUtils.php", "dashboard.php", "quarantine.php", "http.php", "api.php") as $file) require_once $include . $file;
 $mode = $argv[2] ?? "";
+if ($mode === "exec") {
+  $action = $argv[3] ?? "";
+  if (!in_array($action, array("getOrphanAppdata", "getQuarantineSummary", "getQuarantineEntries", "executeCandidateAction", "saveSafetySettings"), true)) exit(2);
+  putenv("APPDATA_CLEANUP_PLUS_STATE_ROOT=" . $root . "/state");
+  putenv("APPDATA_CLEANUP_PLUS_RUNTIME_ROOT=" . $root . "/runtime");
+  session_save_path($root . "/sessions");
+  session_id("synthetic-state-check");
+  session_start();
+  $token = getAppdataCleanupPlusCsrfToken();
+  closeAppdataCleanupPlusSession();
+  $_SERVER["REQUEST_METHOD"] = "POST";
+  $_POST = array("action" => $action, "csrfToken" => $token);
+  require $include . "exec.php";
+}
 if ($mode === "list") {
   @unlink(appdataCleanupPlusStatsCacheFile());
   buildQuarantineManagerPayload(true);

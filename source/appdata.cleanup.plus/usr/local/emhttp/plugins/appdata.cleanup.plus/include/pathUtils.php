@@ -28,10 +28,10 @@ function appdataCleanupPlusDecodeMountInfoPath($path) {
   );
 }
 
-function appdataCleanupPlusReadMountInfoPaths(&$reasonCode=null) {
+function appdataCleanupPlusReadMountInfoRecords(&$reasonCode=null) {
   $reasonCode = "mount_inventory_unavailable";
   $contents = false;
-  $mountPaths = array();
+  $records = array();
 
   if ( array_key_exists("APPDATA_CLEANUP_PLUS_TEST_MOUNTINFO", $GLOBALS) ) {
     $contents = $GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNTINFO"];
@@ -47,15 +47,32 @@ function appdataCleanupPlusReadMountInfoPaths(&$reasonCode=null) {
   foreach ( preg_split('/\r\n|\r|\n/', $contents) as $line ) {
     $fields = preg_split('/\s+/', trim((string)$line));
     if ( trim((string)$line) === "" ) continue;
-    if ( ! is_array($fields) || count($fields) < 10 || ! ctype_digit($fields[0]) || ! in_array("-", $fields, true) ) return null;
+    $separator = array_search("-", $fields, true);
+    if ( count($fields) < 10 || !ctype_digit($fields[0]) || $separator === false ||
+         $separator < 6 || count($fields) !== $separator + 4 ) return null;
+    $mountPath = appdataCleanupPlusDecodeMountInfoPath($fields[4]);
+    if ( $mountPath === "" || $mountPath[0] !== "/" ) return null;
+    $records[] = array("id" => $fields[0], "path" => $mountPath, "root" => appdataCleanupPlusDecodeMountInfoPath($fields[3]),
+      "type" => $fields[$separator+1], "source" => appdataCleanupPlusDecodeMountInfoPath($fields[$separator+2]));
+  }
+  $reasonCode = "verified";
+  return $records;
+}
 
-    $mountPath = appdataCleanupPlusCanonicalizePath(appdataCleanupPlusDecodeMountInfoPath($fields[4]));
-    if ( $mountPath === "" ) return null;
+function appdataCleanupPlusReadMountInfoPaths(&$reasonCode=null) {
+  $records = appdataCleanupPlusReadMountInfoRecords($reasonCode);
+  if ($records === null) return null;
+  $mountPaths = array();
+  foreach ($records as $record) {
+    $mountPath = appdataCleanupPlusCanonicalizePath($record["path"]);
+    if ($mountPath === "") {
+      $reasonCode = "mount_inventory_invalid";
+      return null;
+    }
     // A stacked mount cannot be identified from its path alone.
-    $mountPaths[$mountPath] = isset($mountPaths[$mountPath]) ? false : $fields[0];
+    $mountPaths[$mountPath] = isset($mountPaths[$mountPath]) ? false : $record["id"];
   }
 
-  $reasonCode = "verified";
   return $mountPaths;
 }
 
@@ -112,7 +129,7 @@ function appdataCleanupPlusMountStatus($path, &$reasonCode=null) {
   return $status;
 }
 
-function appdataCleanupPlusInspectMountStatus($path, &$reasonCode=null) {
+function appdataCleanupPlusInspectMountStatus($path, &$reasonCode=null, $mountInfoPaths=null) {
   $reasonCode = "filesystem_metadata_failed";
   $path = appdataCleanupPlusCanonicalizePath($path);
   clearstatcache(true, $path);
@@ -126,7 +143,7 @@ function appdataCleanupPlusInspectMountStatus($path, &$reasonCode=null) {
     return $reasonCode;
   }
 
-  $mountInfoPaths = appdataCleanupPlusReadMountInfoPaths($reasonCode);
+  if ( $mountInfoPaths === null ) $mountInfoPaths = appdataCleanupPlusReadMountInfoPaths($reasonCode);
   if ( $mountInfoPaths === null ) return "unknown";
   if ( isset($mountInfoPaths[$path]) ) {
     $reasonCode = "mount";
@@ -255,6 +272,8 @@ function pathHasSymlinkSegment($path) {
 
 function inspectDirectoryTreeForUnsafeEntries($path, $options=array()) {
   $allowSymlinkEntries = ! empty($options["allowSymlinkEntries"]);
+  $protectQuarantine = ! empty($options["protectQuarantine"]);
+  $allowedMounts = array_fill_keys($options["allowedMounts"] ?? array(), true);
 
   if ( @is_link($path) ) {
     return buildSymlinkLockReason($path, "Folder");
@@ -264,8 +283,12 @@ function inspectDirectoryTreeForUnsafeEntries($path, $options=array()) {
     return "Path no longer exists.";
   }
 
-  $mountReason = appdataCleanupPlusMountSafetyReason($path);
-  if ( $mountReason !== "" ) return $mountReason;
+  $mountInfoPaths = isset($GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNT_POINTS"])
+    ? array() : appdataCleanupPlusReadMountInfoPaths();
+  if ( $mountInfoPaths === null ) return "Folder contents could not be inspected safely.";
+  $rootStatus = appdataCleanupPlusInspectMountStatus($path, $mountReasonCode, $mountInfoPaths);
+  if ( $rootStatus === "unknown" ) return "Folder contents could not be inspected safely.";
+  if ( $rootStatus === "mount" && empty($options["allowRootMount"]) ) return "Mount-point folders are locked for safety.";
 
   try {
     $iterator = new RecursiveIteratorIterator(
@@ -276,14 +299,23 @@ function inspectDirectoryTreeForUnsafeEntries($path, $options=array()) {
     foreach ( $iterator as $item ) {
       $itemPath = $item->getPathname();
 
-      if ( $item->isLink() && ! $allowSymlinkEntries ) {
-        return buildSymlinkLockReason($itemPath, "Folder entry");
+      if ( $protectQuarantine ) {
+        $name = $item->getFilename();
+        $rootMarkerAllowed = !empty($options["allowRootQuarantineMarker"]) && dirname($itemPath) === $path;
+        if ($name === ".appdata-cleanup-plus-quarantine" || ($name === ".appdata-cleanup-plus-entry.json" && !$rootMarkerAllowed)) {
+          return "Quarantine folders cannot be acted on here.";
+        }
+      }
+
+      if ( $item->isLink() ) {
+        if ( ! $allowSymlinkEntries ) return buildSymlinkLockReason($itemPath, "Folder entry");
+        continue;
       }
 
       if ( $item->isDir() ) {
-        $mountStatus = appdataCleanupPlusMountStatus($itemPath);
+        $mountStatus = appdataCleanupPlusInspectMountStatus($itemPath, $mountReasonCode, $mountInfoPaths);
         if ( $mountStatus === "unknown" ) return "Folder contents could not be inspected safely.";
-        if ( $mountStatus === "mount" ) return "Folders containing nested mount points are locked for safety.";
+        if ( $mountStatus === "mount" && !isset($allowedMounts[$itemPath]) ) return "Folders containing nested mount points are locked for safety.";
       }
 
       if ( ! $item->isDir() && ! $item->isFile() ) {

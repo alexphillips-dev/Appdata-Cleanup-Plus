@@ -41,8 +41,8 @@
   "Destroy {count} datasets": {
     "other": "销毁 {count} 个数据集"
   },
-  "Quarantine {count} folders": {
-    "other": "隔离 {count} 个文件夹"
+  "Move {count} folders to quarantine": {
+    "other": "将 {count} 个文件夹移至隔离区"
   },
   "{count} conflicts found.": {
     "other": "发现 {count} 个冲突。"

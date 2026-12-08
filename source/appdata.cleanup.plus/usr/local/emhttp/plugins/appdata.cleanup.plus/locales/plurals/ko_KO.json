@@ -41,8 +41,8 @@
   "Destroy {count} datasets": {
     "other": "데이터세트 {count}개 삭제"
   },
-  "Quarantine {count} folders": {
-    "other": "격리 {count} 폴더"
+  "Move {count} folders to quarantine": {
+    "other": "폴더 {count}개를 격리 저장소로 이동"
   },
   "{count} conflicts found.": {
     "other": "{count}개의 충돌이 발견되었습니다."

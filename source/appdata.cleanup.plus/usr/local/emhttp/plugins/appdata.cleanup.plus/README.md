@@ -83,7 +83,7 @@ Buttons, help, dialogs, scan explanations, safety errors, action results, schedu
 3. Click `Rescan`.
 4. Review the ready-to-clean table, folder sizes, last-modified ages, paths, and source badges. Modification time describes the folder itself, not the last time a container used its contents.
 5. Select the rows you want to act on.
-6. Use `Dry Run` to preview the action without changing files.
+6. Use `Preview cleanup` to preview the action without changing files.
 7. Keep Safe Mode on to quarantine selected folders first, then restore or purge from `Show Quarantine`.
 
 Recommended first cleanup:
@@ -118,7 +118,7 @@ Default quarantine root:
 /mnt/user/appdata/.appdata-cleanup-plus-quarantine
 ```
 
-For a folder reached through a configured pool path, quarantine stays under that pool's appdata source. Dry run checks whether the destination is on the same mounted filesystem before any folders are moved.
+For a folder reached through a configured pool path, quarantine stays under that pool's appdata source. Dry run checks whether the destination is on the same mounted filesystem before any folders are moved. A folder containing a nested mount or quarantine data is protected.
 
 Quarantine manager tools:
 
@@ -128,9 +128,11 @@ Quarantine manager tools:
 - Review original paths, quarantine paths, age, and size.
 - Recover tracked entries from quarantine markers when possible.
 
+If recovery reaches its scan limit, use **Refresh** in the quarantine manager to continue.
+
 Restore behavior:
 
-- If the original path is free, the folder is moved back.
+- If the original path is free and the quarantined folder can be verified, the folder is moved back. Restoring to a dedicated source outside /mnt requires that source to be configured.
 - If the original path already exists, the plugin stops and shows a conflict flow.
 - Conflicts can be skipped or restored with a generated suffix where supported.
 
@@ -157,7 +159,7 @@ Recommended workflow:
 
 1. Add the ZFS mapping.
 2. Rescan.
-3. Run `Dry Run`.
+3. Run `Preview cleanup`.
 4. Disable Safe Mode only when you intentionally want permanent dataset destroy.
 5. Confirm the delete action.
 
@@ -169,7 +171,7 @@ Recommended workflow:
 
 After a refresh or connection loss, **Recent operations** offers **Review operation** for active or unacknowledged cleanup, quarantine, restore, and manual purge actions. Status and recorded outcomes come from the server; losing the connection does not automatically retry the action. An interrupted operation can have completed some work. Review its recorded results and audit history, then rescan before deciding what to do. **Dismiss reminder** hides a finished/interrupted reminder while retaining evidence. Status records live in runtime storage, cover the last 24 hours, and are bounded to 100 records, 20 reminders, and up to the most recent 500 item outcomes per operation within a 16 MiB status-file limit. Larger ZFS lists retain up to 100 child datasets/snapshots in this view; check audit history for full recorded results when the limit notice appears. Reboot clears the runtime records; the persistent audit history and quarantine records remain. Dry runs do not create operation records, and status reads never resume cleanup.
 
-Expand **Specific container mounts** to see mappings that block cleanup, including stopped containers. Mounts strictly above the configured appdata source, such as `/mnt` or `/mnt/user`, appear separately as **Broad container access** and do not establish ownership or block cleanup. Mappings to the appdata source itself, an app folder, or its contents remain protective. The disclosures work with keyboard, mouse, and touch; Escape closes them. Diagnostics retain both evidence categories with export-scoped container and path aliases.
+Expand **Docker path mappings** to see mappings that block cleanup, including stopped containers. Mounts strictly above the configured appdata source, such as `/mnt` or `/mnt/user`, appear separately as **Broad container access** and do not establish ownership or block cleanup. Mappings to the appdata source itself, an app folder, or its contents remain protective. The disclosures work with keyboard, mouse, and touch; Escape closes them. Diagnostics retain both evidence categories with export-scoped container and path aliases.
 
 The dev interface distinguishes **Protected**, **Verification incomplete**, **Requires permanent delete**, and **Ignored**. Open **Details** for **Why cleanup is unavailable** and **What to check next**. Blocking container mappings are expanded there. Keep required mappings; correct obsolete configuration only after reviewing what the container needs, then rescan. Stopping the container or disabling Safe Mode does not override safety protection. **Ready** means the current checks allow cleanup, so confirm that you no longer need the data before selecting it.
 
@@ -185,7 +187,7 @@ Dry runs distinguish folders to quarantine, folders to delete, selected dataset 
 
 The quarantine manager shows restore readiness, destination conflicts, protected restore paths, missing storage, and recovery from markers or folder layout. Missing records remain available for review when storage is offline and cannot be selected for actions. Restore checks run again before changing files, and existing destinations are never silently overwritten.
 
-The default purge timer applies to new entries and eligible existing entries that follow the default. Age is measured from the original quarantine time, so changing or enabling a default can make older entries immediately due. Zero disables default timers; explicitly set individual timers are preserved. **Set purge** schedules permanent deletion for selected entries, and **Clear purge timer** removes those entries' schedules. Quarantine normally does not free space; purge is permanent.
+The default purge timer applies to new entries and eligible existing entries that follow the default. Age is measured from the original quarantine time, so changing or enabling a default can make older entries immediately due. Zero disables default timers. Explicitly set individual timers are preserved. **Set purge** schedules permanent deletion for selected entries. **Clear purge timer** keeps those entries off the default schedule. Use **Set purge** to schedule them again. Quarantine normally does not free space. Purge is permanent.
 
 | Tool | What it is for |
 |---|---|
@@ -193,7 +195,7 @@ The default purge timer applies to new entries and eligible existing entries tha
 | Show Quarantine | Restore, purge, schedule purge timers, and review tracked quarantined folders. |
 | History | Review cleanup, quarantine, restore, purge, skipped, missing, and failed item results. |
 | Tools | Manage supporting workflows such as ZFS path mappings and plugin maintenance tools. |
-| Dry Run | Preview the selected cleanup action before changing files. |
+| Preview cleanup | Preview the selected cleanup action before changing files. |
 | Safe Mode | Switch between quarantine-first cleanup and confirmed permanent delete. |
 
 ## Documentation

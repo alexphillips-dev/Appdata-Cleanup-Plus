@@ -55,9 +55,9 @@
     "one": "Καταστρέψτε {count} σύνολο δεδομένων",
     "other": "Καταστρέψτε {count} σύνολα δεδομένων"
   },
-  "Quarantine {count} folders": {
-    "one": "Καραντίνα {count} φάκελο",
-    "other": "Σε καραντίνα {count} φακέλους"
+  "Move {count} folders to quarantine": {
+    "one": "Μετακίνηση {count} φακέλου σε καραντίνα",
+    "other": "Μετακινήστε {count} φακέλους σε καραντίνα"
   },
   "{count} conflicts found.": {
     "one": "Βρέθηκε {count} διένεξη.",

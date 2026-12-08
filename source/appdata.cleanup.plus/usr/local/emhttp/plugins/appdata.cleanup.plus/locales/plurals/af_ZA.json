@@ -55,9 +55,9 @@
     "one": "Vernietig {count} datastel",
     "other": "Vernietig {count} datastelle"
   },
-  "Quarantine {count} folders": {
-    "one": "Kwarantyn {count} gids",
-    "other": "Kwarantyn {count} dopgehou"
+  "Move {count} folders to quarantine": {
+    "one": "Skuif {count} vouer na kwarantyn",
+    "other": "Skuif {count} vouers na kwarantyn"
   },
   "{count} conflicts found.": {
     "one": "{count} konflik gevind.",
