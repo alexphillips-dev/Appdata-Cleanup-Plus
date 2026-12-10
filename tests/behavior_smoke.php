@@ -1912,6 +1912,38 @@ if ( function_exists("symlink") && @symlink($symlinkTargetPath, $symlinkLinkPath
   behaviorSmokeAssertContains($symlinkLinkPath, $symlinkReason, "Symlink lock reasons should identify the exact offending path segment.");
 }
 
+$sourceProbeRoot = $appdataShareRoot . "-source-probe";
+$sourceProbeConfig = $stateRoot . "/source-probe-docker.cfg";
+$sourceProbeNestedLink = $sourceProbeRoot . "/symlink-link";
+behaviorSmokeAssertTrue(is_link($symlinkLinkPath), "The nested symlink fixture should exist.");
+file_put_contents($sourceProbeConfig, "DOCKER_APP_CONFIG_PATH=\"" . $sourceProbeRoot . "\"\n");
+file_put_contents($shareConfigFixtureDir . "/" . basename($sourceProbeRoot) . ".cfg", "shareUseCache=\"yes\"\n");
+behaviorSmokeAssertTrue(symlink($appdataShareRoot, $sourceProbeRoot), "A separate Docker appdata share symlink should be created.");
+
+// Exercise source discovery before the request has populated its symlink allowlist.
+$sourceRootProbe = <<<'PHP'
+require $argv[1];
+putenv("APPDATA_CLEANUP_PLUS_DOCKER_CONFIG_PATH=" . $argv[2]);
+echo json_encode(array(
+  getAppdataCleanupPlusConfiguredSourceRoots(array()),
+  getPathSymlinkSegment($argv[3]),
+  getPathSymlinkSegment($argv[4])
+));
+PHP;
+$sourceRootWorker = proc_open(array(
+  PHP_BINARY, "-d", "memory_limit=64M", "-r", $sourceRootProbe,
+  $repoRoot . "/source/appdata.cleanup.plus/usr/local/emhttp/plugins/appdata.cleanup.plus/include/helpers.php",
+  $sourceProbeConfig, $sourceProbeRoot . "/symlink-target/child", $sourceProbeNestedLink . "/child"
+), array(1 => array("pipe", "w"), 2 => array("redirect", 1)), $sourceRootPipes, null, null, array("bypass_shell" => true));
+behaviorSmokeAssertTrue(is_resource($sourceRootWorker), "The source root probe should start in a fresh PHP process.");
+$sourceRootOutput = stream_get_contents($sourceRootPipes[1]);
+fclose($sourceRootPipes[1]);
+$sourceRootExit = proc_close($sourceRootWorker);
+unlink($sourceProbeRoot);
+behaviorSmokeAssertSame(0, $sourceRootExit, "A symlinked Docker appdata share should resolve without recursion: " . trim($sourceRootOutput));
+behaviorSmokeAssertSame(array(array($sourceProbeRoot), "", $sourceProbeNestedLink), json_decode($sourceRootOutput, true),
+  "A fresh request should resolve the configured share and allow only the share-root symlink.");
+
 $progressDeletePath = $stateRoot . "/progress-delete";
 $progressDeleteId = "smoke-progress-delete";
 behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($progressDeletePath . "/nested"), "Progress delete fixture should be created.");

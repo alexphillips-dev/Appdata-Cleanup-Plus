@@ -468,7 +468,8 @@ function appdataCleanupPlusPathMatchesOrIsDescendantByVariants($parentPath, $chi
 
 function getDefaultAppdataCleanupPlusSourceRoot() {
   $configured = appdataCleanupPlusConfiguredDockerAppdataPath();
-  if ($configured !== "" && is_dir($configured) && !pathHasSymlinkSegment($configured)) {
+  // The symlink allowlist depends on this source root, so detect links directly here.
+  if ($configured !== "" && is_dir($configured) && getPathSymlinkSegment($configured, false) === "") {
     $segments = explode("/", $configured);
     $mountRoot = "/mnt/" . $segments[2];
     if ((in_array($segments[2], array("user", "user0", "cache"), true) && getAppdataShareName() !== "") ||

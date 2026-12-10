@@ -231,7 +231,7 @@ function appdataCleanupPlusIsAllowedSymlinkSegment($segmentPath) {
   return false;
 }
 
-function getPathSymlinkSegment($path) {
+function getPathSymlinkSegment($path, $allowConfiguredRootSymlinks=true) {
   $trimmed = trim((string)$path);
 
   if ( ! $trimmed || $trimmed[0] !== "/" ) {
@@ -245,7 +245,7 @@ function getPathSymlinkSegment($path) {
     $currentPath .= "/" . $segment;
 
     if ( @is_link($currentPath) ) {
-      if ( appdataCleanupPlusIsAllowedSymlinkSegment($currentPath) ) {
+      if ( $allowConfiguredRootSymlinks && appdataCleanupPlusIsAllowedSymlinkSegment($currentPath) ) {
         continue;
       }
 
