@@ -195,20 +195,37 @@ function buildSymlinkLockReason($path, $prefix="Path") {
 
 function appdataCleanupPlusAllowedSymlinkSegmentRoots() {
   static $allowedRoots = null;
+  static $resolving = false;
   $roots = array();
 
   if ( $allowedRoots !== null ) {
     return $allowedRoots;
   }
 
-  foreach ( getAppdataCleanupPlusConfiguredSourceRoots() as $rootPath ) {
-    $normalizedRoot = appdataCleanupPlusCanonicalizePath($rootPath);
+  // #11: re-entrancy guard. Resolving configured source roots can re-enter
+  // this function (helpers.php getDefaultAppdataCleanupPlusSourceRoot() ->
+  // pathHasSymlinkSegment() -> appdataCleanupPlusIsAllowedSymlinkSegment()
+  // -> here) BEFORE $allowedRoots is populated, recursing until PHP exhausts
+  // memory (HTTP 500 on every appdata-root request). While resolving, return
+  // the empty set: the outer frame is already building the authoritative
+  // list, and no nested call may recurse further.
+  if ( $resolving ) {
+    return array();
+  }
 
-    if ( ! $normalizedRoot || isset($roots[$normalizedRoot]) ) {
-      continue;
+  $resolving = true;
+  try {
+    foreach ( getAppdataCleanupPlusConfiguredSourceRoots() as $rootPath ) {
+      $normalizedRoot = appdataCleanupPlusCanonicalizePath($rootPath);
+
+      if ( ! $normalizedRoot || isset($roots[$normalizedRoot]) ) {
+        continue;
+      }
+
+      $roots[$normalizedRoot] = true;
     }
-
-    $roots[$normalizedRoot] = true;
+  } finally {
+    $resolving = false;
   }
 
   $allowedRoots = array_keys($roots);
