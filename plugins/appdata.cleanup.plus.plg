@@ -2,17 +2,20 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "appdata.cleanup.plus">
 <!ENTITY author    "alexphillips-dev">
-<!ENTITY version "2026.12.10.01">
-<!ENTITY md5 "e77d3a973835d339502cd04f5b67cdea">
+<!ENTITY version "2026.12.10.02">
+<!ENTITY md5 "bcf38c04ad87f54b0c26c31f2ef8f17e">
 <!ENTITY launch    "Settings/AppdataCleanupPlus">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github    "alexphillips-dev/Appdata-Cleanup-Plus">
-<!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/dev/plugins/&name;.plg">
+<!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/plugins/&name;.plg">
 ]>
 
 <PLUGIN name="&name;" author="&author;" version="&version;" min="7.0.0" launch="&launch;" pluginURL="&pluginURL;" icon="appdata.cleanup.plus.png" support="https://forums.unraid.net/topic/197975-plugin-appdata-cleanup-plus/">
 
 <CHANGES>
+###2026.12.10.02
+Fixed a startup crash when Docker appdata is configured through a symbolic link. Scans and diagnostics can use supported linked appdata shares while nested links still receive the existing safety checks.
+
 ###2026.12.10.01
 Fixed a startup crash when Docker appdata is configured through a symbolic link. Scans and diagnostics can use supported linked appdata shares while nested links still receive the existing safety checks.
 
@@ -1712,7 +1715,7 @@ Harden client error handling and complete CI security coverage.
 </FILE>
 
 <FILE Name="/boot/config/plugins/&name;/&name;-&version;-x86_64-1.txz" Run="upgradepkg --install-new --reinstall">
-<URL>https://raw.githubusercontent.com/&github;/dev/archive/&name;-&version;-x86_64-1.txz</URL>
+<URL>https://raw.githubusercontent.com/&github;/main/archive/&name;-&version;-x86_64-1.txz</URL>
 <MD5>&md5;</MD5>
 </FILE>
 
