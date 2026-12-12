@@ -1079,7 +1079,7 @@
   "template file: could not be written": "ไฟล์เทมเพลต: ไม่สามารถเขียนได้",
   "template file: fixture folder is unavailable": "ไฟล์เทมเพลต: โฟลเดอร์ฟิกซ์เจอร์ไม่พร้อมใช้งาน",
   "template file: template directory could not be created": "ไฟล์เทมเพลต: ไม่สามารถสร้างไดเร็กทอรีเทมเพลตได้",
-  "tracked container paths": "ติดตามเส้นทางคอนเทนเนอร์",
+  "tracked container paths": "เส้นทางคอนเทนเนอร์ที่บันทึกไว้",
   "unknown time": "เวลาที่ไม่รู้จัก",
   "upstream timed out": "หมดเวลาต้นน้ำ",
   "visible": "มองเห็นได้",

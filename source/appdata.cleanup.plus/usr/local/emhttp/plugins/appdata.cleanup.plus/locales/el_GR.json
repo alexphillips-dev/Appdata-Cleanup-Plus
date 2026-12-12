@@ -1079,7 +1079,7 @@
   "template file: could not be written": "αρχείο προτύπου: δεν μπόρεσε να γραφτεί",
   "template file: fixture folder is unavailable": "αρχείο προτύπου: Ο φάκελος του εξαρτήματος δεν είναι διαθέσιμος",
   "template file: template directory could not be created": "αρχείο προτύπου: ο κατάλογος προτύπων δεν μπόρεσε να δημιουργηθεί",
-  "tracked container paths": "ιχνηλάτες διαδρομές κοντέινερ",
+  "tracked container paths": "καταγεγραμμένες διαδρομές κοντέινερ",
   "unknown time": "άγνωστη ώρα",
   "upstream timed out": "έληξε το upstream",
   "visible": "ορατή",

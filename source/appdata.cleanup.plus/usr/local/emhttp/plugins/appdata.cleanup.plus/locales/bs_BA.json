@@ -1079,7 +1079,7 @@
   "template file: could not be written": "predložak: nije bilo moguće napisati",
   "template file: fixture folder is unavailable": "fajl šablona: fascikla za učvršćenje nije dostupna",
   "template file: template directory could not be created": "datoteka šablona: nije moguće kreirati direktorij šablona",
-  "tracked container paths": "praćene putevima kontejnera",
+  "tracked container paths": "zabilježene putanje kontejnera",
   "unknown time": "nepoznato vrijeme",
   "upstream timed out": "upstream time out",
   "visible": "vidljivo",

@@ -97,7 +97,8 @@
     "Preview cleanup": "Pregled čišćenja",
     "Docker path mappings": "Mapiranja putanja u Dockeru",
     "Review Docker path mappings": "Pregledajte mapiranja putanja u Dockeru",
-    "PREVIEW": "PREGLED"
+    "PREVIEW": "PREGLED",
+    "tracked container paths": "zabilježene putanje kontejnera"
   },
   "ca_CA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus cerca carpetes Docker appdata sense ús i candidats de conjunts de dades ZFS amb coincidència exacta. El tauler de neteja permet revisar elements, simular accions sense fer canvis, posar-los en quarantena, restaurar-los, consultar l'historial o suprimir-los definitivament.",
@@ -180,7 +181,8 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Δεν ήταν δυνατή η αποθήκευση των προγραμμάτων εκκαθάρισης. Τα υπάρχοντα χρονόμετρα ενδέχεται να είναι ακόμα ενεργά.",
     "Preview cleanup": "Προεπισκόπηση καθαρισμού",
     "Docker path mappings": "Αντιστοιχίσεις διαδρομών Docker",
-    "Review Docker path mappings": "Ελέγξτε τις αντιστοιχίσεις διαδρομών Docker"
+    "Review Docker path mappings": "Ελέγξτε τις αντιστοιχίσεις διαδρομών Docker",
+    "tracked container paths": "καταγεγραμμένες διαδρομές κοντέινερ"
   },
   "es_ES": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus busca carpetas Docker appdata sin uso y conjuntos de datos ZFS candidatos con coincidencia exacta. Desde el panel de limpieza puede revisarlos, simular acciones sin hacer cambios, ponerlos en cuarentena, restaurarlos, consultar el historial o eliminarlos permanentemente.",
@@ -614,7 +616,8 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} ไม่สามารถบันทึกกำหนดการล้างข้อมูลได้ ตัวจับเวลาที่มีอยู่อาจยังคงทำงานอยู่",
     "Preview cleanup": "ดูตัวอย่างการล้างข้อมูล",
     "Docker path mappings": "การแมปเส้นทาง Docker",
-    "Review Docker path mappings": "ตรวจสอบการแมปเส้นทาง Docker"
+    "Review Docker path mappings": "ตรวจสอบการแมปเส้นทาง Docker",
+    "tracked container paths": "เส้นทางคอนเทนเนอร์ที่บันทึกไว้"
   },
   "tr_TR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus, kullanılmayan Docker appdata klasörlerini ve tam eşleşen ZFS veri kümesi adaylarını bulur. Temizleme panelinden bunları inceleyebilir, değişiklik yapmadan işlemleri simüle edebilir, karantinaya alabilir, geri yükleyebilir, işlem geçmişini görüntüleyebilir veya kalıcı olarak silebilirsiniz.",
