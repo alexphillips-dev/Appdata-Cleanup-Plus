@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "appdata.cleanup.plus">
 <!ENTITY author    "alexphillips-dev">
-<!ENTITY version "2026.12.10.02">
-<!ENTITY md5 "ae25b5d75bf65d024063aa2e89157619">
+<!ENTITY version "2026.12.14.01">
+<!ENTITY md5 "6cfdad077eb620d15c775fb9d480e838">
 <!ENTITY launch    "Settings/AppdataCleanupPlus">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github    "alexphillips-dev/Appdata-Cleanup-Plus">
@@ -13,6 +13,11 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" min="7.0.0" launch="&launch;" pluginURL="&pluginURL;" icon="appdata.cleanup.plus.png" support="https://forums.unraid.net/topic/197975-plugin-appdata-cleanup-plus/">
 
 <CHANGES>
+###2026.12.14.01
+- Correct Simplified Chinese cleanup, quarantine, restore, and permanent deletion wording. The empty scan message now says when nothing looks safe to clean up.
+- Show the full localized warning when failed scheduled purges cannot be paused, including when opening previously recorded audit history.
+- Translate the legacy recorded container paths label and preserve user-supplied container names and paths.
+
 ###2026.12.10.02
 Fixed a startup crash when Docker appdata is configured through a symbolic link. Scans and diagnostics can use supported linked appdata shares while nested links still receive the existing safety checks.
 
