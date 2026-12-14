@@ -34,9 +34,11 @@ xml_plugin_url="$(sed -n 's|.*<PluginURL>\(.*\)</PluginURL>.*|\1|p' "${XML_FILE}
 case "${plugin_url}" in
     "https://raw.githubusercontent.com/&github;/main/plugins/&name;.plg")
         expected_branch="main"
+        other_branch="dev"
         ;;
     "https://raw.githubusercontent.com/&github;/dev/plugins/&name;.plg")
         expected_branch="dev"
+        other_branch="main"
         ;;
     *)
         fail "Manifest pluginURL is not one of the registered canonical branch URLs: ${plugin_url}"
@@ -57,5 +59,16 @@ grep -Fq "${REGISTERED_BASE}/dev/plugins/appdata.cleanup.plus.plg" "${README_FIL
     fail "README is missing the canonical dev install URL."
 cmp -s "${README_FILE}" "${PACKAGED_README}" ||
     fail "Root and packaged README files must stay identical."
+
+(
+    unset APPDATA_CLEANUP_PLUS_EXPECT_PLUGIN_BRANCH
+    export GITHUB_REF_NAME="10/merge"
+    GITHUB_BASE_REF="${expected_branch}" bash "${ROOT_DIR}/scripts/release_guard.sh"
+    if guard_output="$(GITHUB_BASE_REF="${other_branch}" bash "${ROOT_DIR}/scripts/release_guard.sh" 2>&1)"; then
+        fail "The release guard accepted a pull request targeting ${other_branch} for a ${expected_branch} manifest."
+    fi
+    [[ "${guard_output}" == *"pluginURL branch mismatch."* ]] ||
+        fail "Unexpected release guard failure: ${guard_output}"
+)
 
 echo "test_ca_canonical_urls: registered CA plugin identities are preserved."

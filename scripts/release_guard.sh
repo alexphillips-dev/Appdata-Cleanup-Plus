@@ -84,13 +84,13 @@ if [[ "${VERSION_DATE}" > "${TODAY_DATE}" ]]; then
     exit 1
 fi
 
-EXPECTED_BRANCH="${APPDATA_CLEANUP_PLUS_EXPECT_PLUGIN_BRANCH:-}"
-if [[ -z "${EXPECTED_BRANCH}" ]]; then
-    if [[ -n "${GITHUB_REF_NAME:-}" ]]; then
-        EXPECTED_BRANCH="${GITHUB_REF_NAME#refs/heads/}"
-    elif command -v git >/dev/null 2>&1 && git -C "${ROOT_DIR}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-        EXPECTED_BRANCH="$(git -C "${ROOT_DIR}" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
-    fi
+# Pull requests use a merge ref such as 10/merge. The base is the channel
+# whose metadata is being validated.
+WORKFLOW_BRANCH="${GITHUB_BASE_REF:-${GITHUB_REF_NAME:-}}"
+EXPECTED_BRANCH="${APPDATA_CLEANUP_PLUS_EXPECT_PLUGIN_BRANCH:-${WORKFLOW_BRANCH#refs/heads/}}"
+if [[ -z "${EXPECTED_BRANCH}" ]] &&
+    command -v git >/dev/null 2>&1 && git -C "${ROOT_DIR}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    EXPECTED_BRANCH="$(git -C "${ROOT_DIR}" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
 fi
 if [[ "${EXPECTED_BRANCH}" != "dev" ]]; then
     EXPECTED_BRANCH="main"
