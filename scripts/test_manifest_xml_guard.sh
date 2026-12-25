@@ -32,7 +32,7 @@ validate_manifest() {
 
 validate_manifest "${MANIFEST_FILE}"
 
-sed "s|&lt;&lt;'EOF'|<<'EOF'|" "${MANIFEST_FILE}" > "${INVALID_MANIFEST}"
+sed "s|^rm -rf &plugdir;$|cat <<'EOF'|" "${MANIFEST_FILE}" > "${INVALID_MANIFEST}"
 if validate_manifest "${INVALID_MANIFEST}" >"${ERROR_OUTPUT}" 2>&1; then
     echo "ERROR: Malformed inline shell XML unexpectedly passed validation." >&2
     exit 1

@@ -291,6 +291,7 @@
   "Folder to purge": "Tühjendatav kaust",
   "Folder to restore": "Taastatav kaust",
   "Folders and datasets found": "Leiti kaustu ja andmekogusid",
+  "Folders are deleted in the first nightly run after this time.": "Kaustad kustutatakse esimesel öisel käivitusel pärast seda aega.",
   "Folders containing nested mount points are locked for safety.": "Pesastatud kinnituspunkte sisaldavad kaustad on ohutuse tagamiseks lukustatud.",
   "Folders containing special filesystem entries are locked for safety.": "Spetsiaalseid failisüsteemi kirjeid sisaldavad kaustad on turvalisuse huvides lukustatud.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Kaustad, mis leitakse otse konfigureeritud appdata allikatest ilma salvestatud malli või reaalajas konteineri viiteta.",

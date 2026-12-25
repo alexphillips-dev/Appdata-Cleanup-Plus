@@ -167,7 +167,7 @@
       '<label class="acp-quarantine-schedule-field acp-quarantine-schedule-at-field">',
       '<span class="acp-modal-result-label">' + ACP.escapeHtml(ACP.t(strings, "quarantinePurgeScheduleAtLabel", "Set purge at")) + "</span>",
       '<input type="datetime-local" class="acp-input acp-quarantine-schedule-at-input" value="' + ACP.escapeHtml(purgeAtInput) + '"' + (quarantine.loading ? ' disabled="disabled"' : "") + '>',
-      '<span class="acp-modal-hint">' + ACP.escapeHtml(ACP.tr("Uses your browser's local time.")) + '</span>',
+      '<span class="acp-modal-hint">' + ACP.escapeHtml(ACP.tr("Uses your browser's local time.") + " " + ACP.tr("Folders are deleted in the first nightly run after this time.")) + '</span>',
       "</label>",
       '<button type="button" class="acp-button acp-button-secondary" data-action="set-quarantine-purge-schedule"' + (selectionDisabled ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "quarantinePurgeScheduleSetLabel", "Set purge")) + "</button>",
       '<button type="button" class="acp-button acp-button-secondary" data-action="clear-quarantine-purge-schedule"' + (selectionDisabled ? ' disabled="disabled"' : "") + '>' + ACP.escapeHtml(ACP.t(strings, "quarantinePurgeScheduleClearLabel", "Clear purge timer")) + "</button>"

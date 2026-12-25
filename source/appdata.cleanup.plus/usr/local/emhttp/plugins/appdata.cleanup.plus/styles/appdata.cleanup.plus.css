@@ -3081,6 +3081,11 @@
   min-width: 214px;
 }
 
+.acp-quarantine-schedule-at-field .acp-modal-hint {
+  min-width: 100%;
+  width: 0;
+}
+
 .acp-quarantine-schedule-at-input {
   min-height: 30px;
   width: 214px;

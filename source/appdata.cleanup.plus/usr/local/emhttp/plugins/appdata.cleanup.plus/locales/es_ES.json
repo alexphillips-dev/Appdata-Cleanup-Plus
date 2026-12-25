@@ -291,6 +291,7 @@
   "Folder to purge": "Carpeta para purgar",
   "Folder to restore": "Carpeta para restaurar",
   "Folders and datasets found": "Carpetas y conjuntos de datos encontrados",
+  "Folders are deleted in the first nightly run after this time.": "Las carpetas se eliminan en la primera ejecución nocturna después de esta hora.",
   "Folders containing nested mount points are locked for safety.": "Las carpetas que contienen puntos de montaje anidados están bloqueadas por seguridad.",
   "Folders containing special filesystem entries are locked for safety.": "Las carpetas que contienen entradas especiales del sistema de archivos están bloqueadas por seguridad.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Carpetas que se encuentran directamente en las fuentes appdata configuradas sin plantilla guardada ni referencia de contenedor activo.",

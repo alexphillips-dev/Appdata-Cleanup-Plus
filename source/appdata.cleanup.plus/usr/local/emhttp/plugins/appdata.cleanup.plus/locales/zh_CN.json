@@ -291,6 +291,7 @@
   "Folder to purge": "要永久删除的隔离文件夹",
   "Folder to restore": "要恢复的文件夹",
   "Folders and datasets found": "已找到的文件夹和数据集",
+  "Folders are deleted in the first nightly run after this time.": "文件夹会在此时间之后的首次夜间运行时删除。",
   "Folders containing nested mount points are locked for safety.": "包含嵌套挂载点的文件夹已锁定，以确保安全。",
   "Folders containing special filesystem entries are locked for safety.": "为了安全起见，包含特殊文件系统条目的文件夹被锁定。",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "在已配置的 appdata 数据源中直接发现，且没有已保存模板或现有容器引用的文件夹。",

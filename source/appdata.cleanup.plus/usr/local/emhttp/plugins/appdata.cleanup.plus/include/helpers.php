@@ -2041,9 +2041,55 @@ function getAppdataCleanupPlusQuarantineRegistry() {
 }
 
 function setAppdataCleanupPlusQuarantineRegistry($registry) {
-  return mutateAppdataCleanupPlusJsonFile(appdataCleanupPlusQuarantineRegistryFile(), array(), function() use ($registry) {
+  $saved = mutateAppdataCleanupPlusJsonFile(appdataCleanupPlusQuarantineRegistryFile(), array(), function() use ($registry) {
     return is_array($registry) ? $registry : array();
   }, "quarantine-registry");
+  if ( $saved ) syncAppdataCleanupPlusScheduledPurgeJob();
+  return $saved;
+}
+
+function appdataCleanupPlusScheduledPurgeJobFile() {
+  $override = trim(str_replace("\\", "/", (string)getenv("APPDATA_CLEANUP_PLUS_PURGE_JOB_FILE")));
+  if ( $override !== "" ) return $override;
+  // An overridden state root is a test or a tool, never the server's own registry.
+  return appdataCleanupPlusConfiguredStateRoot() === "" ? "/etc/cron.daily/appdata.cleanup.plus" : "";
+}
+
+function appdataCleanupPlusHasPurgeDate($registry) {
+  foreach ( is_array($registry) ? $registry : array() as $record ) {
+    if ( is_array($record) && isset($record["purgeAt"]) && trim((string)$record["purgeAt"]) !== "" ) return true;
+  }
+  return false;
+}
+
+// The daily job exists only while an entry has a purge date.
+function syncAppdataCleanupPlusScheduledPurgeJob() {
+  $jobFile = appdataCleanupPlusScheduledPurgeJobFile();
+  if ( $jobFile === "" ) return true;
+  if ( ! ensureAppdataCleanupPlusConfigDir() ) return false;
+  $lock = appdataCleanupPlusOpenJsonFileLock(appdataCleanupPlusQuarantineRegistryFile());
+  if ( ! is_resource($lock) ) return false;
+
+  try {
+    try {
+      $needed = appdataCleanupPlusHasPurgeDate(getAppdataCleanupPlusQuarantineRegistry());
+    } catch ( AppdataCleanupPlusStateReadException $exception ) {
+      // Unreadable is not empty: keep the job, it reports the damage.
+      $needed = true;
+    }
+
+    if ( ! $needed ) return ! file_exists($jobFile) || @unlink($jobFile);
+
+    $job = "#!/bin/sh\n/usr/bin/php " . escapeshellarg(dirname(__DIR__) . "/scripts/scheduled-purge.php") . " 2>&1 >/dev/null | /usr/bin/logger -t appdata.cleanup.plus-scheduled-purge\n";
+    if ( @file_get_contents($jobFile) === $job && is_executable($jobFile) ) return true;
+    $newFile = $jobFile . ".new"; // run-parts skips .new files
+    if ( @file_put_contents($newFile, $job) === strlen($job) && @chmod($newFile, 0755) && @rename($newFile, $jobFile) ) return true;
+    @unlink($newFile);
+    error_log("appdata.cleanup.plus: daily-purge-job-not-installed " . $jobFile);
+    return false;
+  } finally {
+    appdataCleanupPlusCloseJsonFileLock($lock);
+  }
 }
 
 function mutateAppdataCleanupPlusQuarantineRegistry($mutator, &$committedRegistry=null) {
@@ -2052,20 +2098,24 @@ function mutateAppdataCleanupPlusQuarantineRegistry($mutator, &$committedRegistr
   $path = appdataCleanupPlusQuarantineRegistryFile();
   $lock = appdataCleanupPlusOpenJsonFileLock($path);
   if ( ! is_resource($lock) ) return false;
+  $changed = false;
   try {
     // Missing state can be initialized; unreadable or corrupt existing state
     // must not be replaced by a mutation based on an assumed empty registry.
     $registry = appdataCleanupPlusReadRequiredState($path, "quarantine-registry");
     $next = call_user_func($mutator, $registry);
     if ( ! is_array($next) ) return false;
-    if ( $next !== $registry && ! appdataCleanupPlusWriteJsonFileUnlocked($path, $next) ) return false;
+    $changed = $next !== $registry;
+    if ( $changed && ! appdataCleanupPlusWriteJsonFileUnlocked($path, $next) ) return false;
     $committedRegistry = $next;
-    return true;
   } catch (AppdataCleanupPlusStateReadException $exception) {
     return false;
   } finally {
     appdataCleanupPlusCloseJsonFileLock($lock);
   }
+  // Also when nothing changed: saving the same date again repairs a missing job.
+  syncAppdataCleanupPlusScheduledPurgeJob();
+  return true;
 }
 
 function appdataCleanupPlusStatsCacheState($nextState=null, $replace=false) {

@@ -291,6 +291,7 @@
   "Folder to purge": "পরিষ্কার করার জন্য ফোল্ডার",
   "Folder to restore": "পুনরুদ্ধার করার জন্য ফোল্ডার",
   "Folders and datasets found": "ফোল্ডার এবং ডেটাসেট পাওয়া গেছে",
+  "Folders are deleted in the first nightly run after this time.": "এই সময়ের পরে প্রথম রাতের রানে ফোল্ডারগুলি মুছে ফেলা হয়।",
   "Folders containing nested mount points are locked for safety.": "নেস্টেড মাউন্ট পয়েন্ট ধারণকারী ফোল্ডার নিরাপত্তার জন্য লক করা হয়.",
   "Folders containing special filesystem entries are locked for safety.": "বিশেষ ফাইল সিস্টেম এন্ট্রি ধারণকারী ফোল্ডার নিরাপত্তার জন্য লক করা হয়.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "কোন সংরক্ষিত টেমপ্লেট বা লাইভ কন্টেইনার রেফারেন্স ছাড়াই সরাসরি কনফিগার করা appdata উত্সগুলিতে ফোল্ডারগুলি পাওয়া যায়৷",

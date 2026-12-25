@@ -291,6 +291,7 @@
   "Folder to purge": "Dossier à purger",
   "Folder to restore": "Dossier à restaurer",
   "Folders and datasets found": "Dossiers et ensembles de données trouvés",
+  "Folders are deleted in the first nightly run after this time.": "Les dossiers sont supprimés lors de la première exécution nocturne après cette heure.",
   "Folders containing nested mount points are locked for safety.": "Les dossiers contenant des points de montage imbriqués sont verrouillés pour des raisons de sécurité.",
   "Folders containing special filesystem entries are locked for safety.": "Les dossiers contenant des entrées spéciales du système de fichiers sont verrouillés pour des raisons de sécurité.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Dossiers trouvés directement dans les sources appdata configurées sans modèle enregistré ni référence de conteneur dynamique.",

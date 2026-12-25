@@ -12,6 +12,10 @@ require_once(__DIR__ . "/../include/quarantine.php");
 
 register_shutdown_function("releaseAllAppdataCleanupPlusRuntimeLocks");
 
+if ( in_array("--install-job", isset($argv) && is_array($argv) ? $argv : array(), true) ) {
+  exit(syncAppdataCleanupPlusScheduledPurgeJob() ? 0 : 1);
+}
+
 $emitJson = in_array("--json", isset($argv) && is_array($argv) ? $argv : array(), true);
 $response = array(
   "ok" => true,

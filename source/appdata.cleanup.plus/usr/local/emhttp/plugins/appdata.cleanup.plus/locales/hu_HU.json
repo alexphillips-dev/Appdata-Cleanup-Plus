@@ -291,6 +291,7 @@
   "Folder to purge": "Törölendő mappa",
   "Folder to restore": "Visszaállítandó mappa",
   "Folders and datasets found": "Mappák és adatkészletek találhatók",
+  "Folders are deleted in the first nightly run after this time.": "A mappák az időpont utáni első éjszakai futáskor törlődnek.",
   "Folders containing nested mount points are locked for safety.": "A beágyazott rögzítési pontokat tartalmazó mappák a biztonság kedvéért zárolva vannak.",
   "Folders containing special filesystem entries are locked for safety.": "A speciális fájlrendszer-bejegyzéseket tartalmazó mappák a biztonság kedvéért zárolva vannak.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Közvetlenül a konfigurált appdata forrásokban található mappák mentett sablon vagy élő tárolóreferencia nélkül.",

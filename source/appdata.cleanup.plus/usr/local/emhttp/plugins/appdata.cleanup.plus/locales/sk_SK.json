@@ -291,6 +291,7 @@
   "Folder to purge": "Priečinok na vyčistenie",
   "Folder to restore": "Priečinok na obnovenie",
   "Folders and datasets found": "Našli sa priečinky a množiny údajov",
+  "Folders are deleted in the first nightly run after this time.": "Priečinky sa odstránia pri prvom nočnom spustení po tomto čase.",
   "Folders containing nested mount points are locked for safety.": "Priečinky obsahujúce vnorené montážne body sú z bezpečnostných dôvodov uzamknuté.",
   "Folders containing special filesystem entries are locked for safety.": "Priečinky obsahujúce špeciálne položky súborového systému sú z bezpečnostných dôvodov uzamknuté.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Priečinky nájdené priamo v nakonfigurovaných zdrojoch appdata bez uloženej šablóny alebo odkazu na živý kontajner.",

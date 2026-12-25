@@ -291,6 +291,7 @@
   "Folder to purge": "Fascikla za čišćenje",
   "Folder to restore": "Fascikla za vraćanje",
   "Folders and datasets found": "Pronađeni su folderi i skupovi podataka",
+  "Folders are deleted in the first nightly run after this time.": "Fascikle se brišu pri prvom noćnom pokretanju nakon ovog vremena.",
   "Folders containing nested mount points are locked for safety.": "Fascikle koji sadrže ugniježđene točke montiranja su zaključane radi sigurnosti.",
   "Folders containing special filesystem entries are locked for safety.": "Fascikle koje sadrže posebne unose sistema datoteka su zaključane radi sigurnosti.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Fascikle pronađene direktno u konfigurisanim izvorima appdata bez sačuvanog predloška ili žive reference kontejnera.",

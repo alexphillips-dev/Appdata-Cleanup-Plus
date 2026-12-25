@@ -291,6 +291,7 @@
   "Folder to purge": "תיקיה לטיהור",
   "Folder to restore": "תיקיה לשחזור",
   "Folders and datasets found": "נמצאו תיקיות ומערכי נתונים",
+  "Folders are deleted in the first nightly run after this time.": "התיקיות נמחקות בהרצה הלילית הראשונה לאחר מועד זה.",
   "Folders containing nested mount points are locked for safety.": "תיקיות המכילות נקודות הרכבה מקוננות ננעלות ליתר ביטחון.",
   "Folders containing special filesystem entries are locked for safety.": "תיקיות המכילות ערכי מערכת קבצים מיוחדות ננעלות ליתר ביטחון.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "תיקיות שנמצאו ישירות במקורות ה-appdata המוגדרים ללא תבנית שמורה או הפניה למאגר חי.",

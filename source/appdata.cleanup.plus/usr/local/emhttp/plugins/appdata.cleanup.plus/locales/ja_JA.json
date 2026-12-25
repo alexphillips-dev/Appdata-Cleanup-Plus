@@ -291,6 +291,7 @@
   "Folder to purge": "パージするフォルダー",
   "Folder to restore": "復元するフォルダー",
   "Folders and datasets found": "見つかったフォルダーとデータセット",
+  "Folders are deleted in the first nightly run after this time.": "フォルダーは、この時刻の後の最初の夜間処理で削除されます。",
   "Folders containing nested mount points are locked for safety.": "ネストされたマウント ポイントを含むフォルダーは、安全のためにロックされています。",
   "Folders containing special filesystem entries are locked for safety.": "特別なファイルシステム エントリを含むフォルダーは、安全のためにロックされています。",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "保存されたテンプレートやライブコンテナ参照を持たない、構成された appdata ソース内で直接見つかったフォルダー。",
