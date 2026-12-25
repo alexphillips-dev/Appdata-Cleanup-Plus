@@ -904,6 +904,38 @@ behaviorSmokeAssertContains("nested mount", isset($nestedMountDeleteResult["mess
 behaviorSmokeAssertSame(true, is_dir($stateRoot . "/mountinfo-parent/bind-child"), "Nested mount rejection should leave the folder tree intact.");
 unset($GLOBALS["APPDATA_CLEANUP_PLUS_TEST_MOUNTINFO"]);
 
+// The daily job follows the purge dates in the registry.
+$purgeJobRegistry = getAppdataCleanupPlusQuarantineRegistry();
+$purgeJobRoot = $stateRoot . "/purge-job";
+$purgeJobFile = $purgeJobRoot . "/appdata.cleanup.plus";
+behaviorSmokeAssertSame("", appdataCleanupPlusScheduledPurgeJobFile(), "An overridden state root must never touch the server's own daily job.");
+behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($purgeJobRoot), "Purge job fixture directory should be created.");
+putenv("APPDATA_CLEANUP_PLUS_PURGE_JOB_FILE=" . $purgeJobFile);
+$purgeJobEntry = array("id" => "purge-job", "name" => "purge-job", "sourcePath" => $stateRoot . "/purge-job-source", "destination" => $stateRoot . "/purge-job-offline", "quarantineRoot" => $stateRoot, "quarantinedAt" => "2026-03-30T12:30:00+00:00", "purgeAt" => "", "purgeScheduleSource" => "disabled");
+behaviorSmokeAssertTrue(setAppdataCleanupPlusQuarantineRegistry(array("purge-job" => $purgeJobEntry)) && ! file_exists($purgeJobFile), "Quarantined folders without a purge date need no daily job.");
+$purgeJobSetDate = function($date) {
+  return mutateAppdataCleanupPlusQuarantineRegistry(function($registry) use ($date) { $registry["purge-job"]["purgeAt"] = $date; return $registry; });
+};
+behaviorSmokeAssertTrue($purgeJobSetDate("2099-01-01T00:00:00+00:00") && is_file($purgeJobFile), "The first purge date should install the daily job.");
+@unlink($purgeJobFile);
+behaviorSmokeAssertTrue($purgeJobSetDate("2099-01-01T00:00:00+00:00") && is_file($purgeJobFile), "Saving the same date again should repair a missing daily job.");
+behaviorSmokeAssertTrue(is_executable($purgeJobFile) && strpos(file_get_contents($purgeJobFile), "/scripts/scheduled-purge.php") !== false && ! file_exists($purgeJobFile . ".new"), "run-parts only runs executable files, and the job should call the worker.");
+$purgeJobWorker = $repoRoot . "/source/appdata.cleanup.plus/usr/local/emhttp/plugins/appdata.cleanup.plus/scripts/scheduled-purge.php";
+@unlink($purgeJobFile);
+exec(escapeshellarg(PHP_BINARY) . " " . escapeshellarg($purgeJobWorker) . " --install-job 2>&1", $purgeJobOutput, $purgeJobExitCode);
+behaviorSmokeAssertTrue($purgeJobExitCode === 0 && is_file($purgeJobFile), "The installer should put the daily job back after a reboot.");
+$purgeJobSaved = file_get_contents(appdataCleanupPlusQuarantineRegistryFile());
+file_put_contents(appdataCleanupPlusQuarantineRegistryFile(), "{invalid");
+behaviorSmokeAssertTrue(syncAppdataCleanupPlusScheduledPurgeJob() && is_file($purgeJobFile), "An unreadable registry must not remove the daily job.");
+file_put_contents(appdataCleanupPlusQuarantineRegistryFile(), $purgeJobSaved);
+behaviorSmokeAssertTrue($purgeJobSetDate("") && ! file_exists($purgeJobFile), "Clearing the last purge date should remove the daily job.");
+// A due entry on storage that is offline stays tracked, and is not purged.
+behaviorSmokeAssertTrue($purgeJobSetDate("2000-01-01T00:00:00+00:00"), "Offline due entry should be saved.");
+$purgeJobExecution = sweepExpiredAppdataCleanupPlusQuarantineEntries();
+behaviorSmokeAssertTrue(empty($purgeJobExecution["results"]) && isset(getAppdataCleanupPlusQuarantineRegistry()["purge-job"]) && is_file($purgeJobFile), "A due entry on offline storage should wait for the next night.");
+putenv("APPDATA_CLEANUP_PLUS_PURGE_JOB_FILE");
+setAppdataCleanupPlusQuarantineRegistry($purgeJobRegistry);
+
 $workerPurgeRoot = $stateRoot . "/worker-purge-quarantine";
 $workerPurgeSource = $stateRoot . "/worker-purge-source";
 $workerPurgeDestination = $workerPurgeRoot . "/20260330-123000/" . trim($workerPurgeSource, "/");

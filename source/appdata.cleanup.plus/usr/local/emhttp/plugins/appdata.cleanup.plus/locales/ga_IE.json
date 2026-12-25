@@ -291,6 +291,7 @@
   "Folder to purge": "Fillteán le glanadh",
   "Folder to restore": "Fillteán le hathchóiriú",
   "Folders and datasets found": "Aimsíodh fillteáin agus tacair shonraí",
+  "Folders are deleted in the first nightly run after this time.": "Scriostar fillteáin sa chéad rith oíche tar éis an ama seo.",
   "Folders containing nested mount points are locked for safety.": "Tá fillteáin ina bhfuil pointí gléasta neadaithe faoi ghlas ar mhaithe le sábháilteacht.",
   "Folders containing special filesystem entries are locked for safety.": "Tá fillteáin ina bhfuil iontrálacha córas comhaid speisialta faoi ghlas ar mhaithe le sábháilteacht.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Fillteáin a fhaightear go díreach sna foinsí cumraithe appdata gan aon teimpléad sábháilte nó tagairt coimeádán beo.",

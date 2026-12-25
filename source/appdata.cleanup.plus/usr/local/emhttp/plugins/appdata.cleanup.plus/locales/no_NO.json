@@ -291,6 +291,7 @@
   "Folder to purge": "Mappe for å rense",
   "Folder to restore": "Mappe for å gjenopprette",
   "Folders and datasets found": "Fant mapper og datasett",
+  "Folders are deleted in the first nightly run after this time.": "Mapper slettes ved den første nattlige kjøringen etter dette tidspunktet.",
   "Folders containing nested mount points are locked for safety.": "Mapper som inneholder nestede monteringspunkter er låst for sikkerhets skyld.",
   "Folders containing special filesystem entries are locked for safety.": "Mapper som inneholder spesielle filsystemoppføringer er låst for sikkerhets skyld.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Mapper funnet direkte i de konfigurerte appdata-kildene uten noen lagret mal eller direkte beholderreferanse.",

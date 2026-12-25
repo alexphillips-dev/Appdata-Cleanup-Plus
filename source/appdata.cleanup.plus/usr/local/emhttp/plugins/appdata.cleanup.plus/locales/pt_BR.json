@@ -291,6 +291,7 @@
   "Folder to purge": "Pasta para limpar",
   "Folder to restore": "Pasta para restaurar",
   "Folders and datasets found": "Pastas e conjuntos de dados encontrados",
+  "Folders are deleted in the first nightly run after this time.": "As pastas são excluídas na primeira execução noturna após este horário.",
   "Folders containing nested mount points are locked for safety.": "Pastas contendo pontos de montagem aninhados são bloqueadas por segurança.",
   "Folders containing special filesystem entries are locked for safety.": "Pastas contendo entradas especiais do sistema de arquivos são bloqueadas por segurança.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Pastas encontradas diretamente nas fontes appdata configuradas sem modelo salvo ou referência de contêiner ativo.",

@@ -291,6 +291,7 @@
   "Folder to purge": "要清除的資料夾",
   "Folder to restore": "要恢復的資料夾",
   "Folders and datasets found": "找到的資料夾和資料集",
+  "Folders are deleted in the first nightly run after this time.": "資料夾會在此時間之後的首次夜間執行時刪除。",
   "Folders containing nested mount points are locked for safety.": "為了安全起見，包含嵌套安裝點的資料夾被鎖定。",
   "Folders containing special filesystem entries are locked for safety.": "為了安全起見，包含特殊檔案系統條目的資料夾被鎖定。",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "直接在配置的 appdata 來源中找到的資料夾，沒有儲存的範本或即時容器引用。",

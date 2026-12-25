@@ -291,6 +291,7 @@
   "Folder to purge": "Папка для очистки",
   "Folder to restore": "Папка для восстановления",
   "Folders and datasets found": "Найдены папки и наборы данных",
+  "Folders are deleted in the first nightly run after this time.": "Папки удаляются при первом ночном запуске после этого времени.",
   "Folders containing nested mount points are locked for safety.": "Папки, содержащие вложенные точки монтирования, блокируются в целях безопасности.",
   "Folders containing special filesystem entries are locked for safety.": "Папки, содержащие специальные записи файловой системы, блокируются в целях безопасности.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Папки, найденные непосредственно в настроенных источниках appdata, без сохраненных шаблонов или ссылок на активные контейнеры.",

@@ -291,6 +291,7 @@
   "Folder to purge": "Thư mục để thanh lọc",
   "Folder to restore": "Thư mục để khôi phục",
   "Folders and datasets found": "Các thư mục và tập dữ liệu được tìm thấy",
+  "Folders are deleted in the first nightly run after this time.": "Các thư mục bị xóa trong lần chạy ban đêm đầu tiên sau thời điểm này.",
   "Folders containing nested mount points are locked for safety.": "Các thư mục chứa các điểm gắn kết lồng nhau sẽ được khóa để đảm bảo an toàn.",
   "Folders containing special filesystem entries are locked for safety.": "Các thư mục chứa các mục nhập hệ thống tập tin đặc biệt sẽ bị khóa để đảm bảo an toàn.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Các thư mục được tìm thấy trực tiếp trong các nguồn appdata đã định cấu hình mà không có mẫu đã lưu hoặc tham chiếu vùng chứa trực tiếp.",

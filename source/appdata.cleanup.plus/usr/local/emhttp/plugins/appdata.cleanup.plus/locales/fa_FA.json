@@ -291,6 +291,7 @@
   "Folder to purge": "پوشه برای پاکسازی",
   "Folder to restore": "پوشه برای بازیابی",
   "Folders and datasets found": "پوشه ها و مجموعه داده ها پیدا شد",
+  "Folders are deleted in the first nightly run after this time.": "پوشه‌ها در اولین اجرای شبانه پس از این زمان حذف می‌شوند.",
   "Folders containing nested mount points are locked for safety.": "پوشه های حاوی نقاط نصب تو در تو برای ایمنی قفل شده اند.",
   "Folders containing special filesystem entries are locked for safety.": "پوشه های حاوی ورودی های سیستم فایل ویژه برای ایمنی قفل شده اند.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "پوشه‌هایی که مستقیماً در منابع پیکربندی‌شده appdata بدون الگوی ذخیره‌شده یا مرجع محفظه زنده یافت می‌شوند.",

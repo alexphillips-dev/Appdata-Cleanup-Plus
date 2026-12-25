@@ -291,6 +291,7 @@
   "Folder to purge": "Mapa za brisanje",
   "Folder to restore": "Mapa za vraćanje",
   "Folders and datasets found": "Pronađene mape i skupovi podataka",
+  "Folders are deleted in the first nightly run after this time.": "Mape se brišu pri prvom noćnom pokretanju nakon ovog vremena.",
   "Folders containing nested mount points are locked for safety.": "Mape koje sadrže ugniježđene točke montiranja zaključane su radi sigurnosti.",
   "Folders containing special filesystem entries are locked for safety.": "Mape koje sadrže posebne unose datotečnog sustava zaključane su radi sigurnosti.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Mape pronađene izravno u konfiguriranim izvorima appdata bez spremljenog predloška ili reference spremnika uživo.",

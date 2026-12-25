@@ -1705,7 +1705,7 @@ function executeQuarantineManagerAction($entries, $action, $options=array()) {
 function sweepExpiredAppdataCleanupPlusQuarantineEntries() {
   $dueEntries = array();
   getAppdataCleanupPlusSafetySettings();
-  $registry = pruneMissingAppdataCleanupPlusQuarantineRecords(getAppdataCleanupPlusQuarantineRegistry());
+  $registry = getAppdataCleanupPlusQuarantineRegistry();
   $nowTimestamp = time();
   $execution = array(
     "action" => "scheduled-purge",
@@ -1721,6 +1721,9 @@ function sweepExpiredAppdataCleanupPlusQuarantineEntries() {
       $dueEntries[] = $normalized;
     }
   }
+
+  // Look at the disks only for entries that are due.
+  $dueEntries = array_values(pruneMissingAppdataCleanupPlusQuarantineRecords($dueEntries));
 
   if ( empty($dueEntries) ) {
     return $execution;

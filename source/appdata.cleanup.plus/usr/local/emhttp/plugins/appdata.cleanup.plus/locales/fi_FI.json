@@ -291,6 +291,7 @@
   "Folder to purge": "Tyhjennettävä kansio",
   "Folder to restore": "Palautettava kansio",
   "Folders and datasets found": "Löytyi kansioita ja tietojoukkoja",
+  "Folders are deleted in the first nightly run after this time.": "Kansiot poistetaan ensimmäisessä yöajossa tämän ajan jälkeen.",
   "Folders containing nested mount points are locked for safety.": "Sisäkkäisiä kiinnityspisteitä sisältävät kansiot on lukittu turvallisuuden vuoksi.",
   "Folders containing special filesystem entries are locked for safety.": "Erityisiä tiedostojärjestelmämerkintöjä sisältävät kansiot on lukittu turvallisuuden vuoksi.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Kansiot löytyvät suoraan määritetyistä appdata-lähteistä ilman tallennettua mallia tai live-säilöviittausta.",

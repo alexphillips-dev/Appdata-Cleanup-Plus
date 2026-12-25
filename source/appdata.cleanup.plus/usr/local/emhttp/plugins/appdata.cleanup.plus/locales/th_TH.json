@@ -291,6 +291,7 @@
   "Folder to purge": "โฟลเดอร์ที่จะล้าง",
   "Folder to restore": "โฟลเดอร์ที่จะกู้คืน",
   "Folders and datasets found": "พบโฟลเดอร์และชุดข้อมูล",
+  "Folders are deleted in the first nightly run after this time.": "โฟลเดอร์จะถูกลบในการทำงานรอบกลางคืนครั้งแรกหลังจากเวลานี้",
   "Folders containing nested mount points are locked for safety.": "โฟลเดอร์ที่มีจุดเชื่อมต่อที่ซ้อนกันจะถูกล็อคเพื่อความปลอดภัย",
   "Folders containing special filesystem entries are locked for safety.": "โฟลเดอร์ที่มีรายการระบบไฟล์พิเศษจะถูกล็อคเพื่อความปลอดภัย",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "โฟลเดอร์ที่พบโดยตรงในแหล่ง appdata ที่กำหนดค่าโดยไม่มีเทมเพลตที่บันทึกไว้หรือการอ้างอิงคอนเทนเนอร์ที่ใช้งานอยู่",

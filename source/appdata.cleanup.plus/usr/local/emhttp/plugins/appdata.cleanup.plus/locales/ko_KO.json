@@ -291,6 +291,7 @@
   "Folder to purge": "제거할 폴더",
   "Folder to restore": "복원할 폴더",
   "Folders and datasets found": "폴더 및 데이터세트를 찾았습니다.",
+  "Folders are deleted in the first nightly run after this time.": "폴더는 이 시간 이후 첫 야간 실행에서 삭제됩니다.",
   "Folders containing nested mount points are locked for safety.": "중첩된 마운트 지점이 포함된 폴더는 안전을 위해 잠겨 있습니다.",
   "Folders containing special filesystem entries are locked for safety.": "특수 파일 시스템 항목이 포함된 폴더는 안전을 위해 잠겨 있습니다.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "저장된 템플릿이나 라이브 컨테이너 참조 없이 구성된 appdata 소스에서 직접 발견된 폴더입니다.",

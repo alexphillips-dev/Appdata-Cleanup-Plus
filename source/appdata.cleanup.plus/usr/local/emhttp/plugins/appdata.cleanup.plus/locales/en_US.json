@@ -291,6 +291,7 @@
   "Folder to purge": "Folder to purge",
   "Folder to restore": "Folder to restore",
   "Folders and datasets found": "Folders and datasets found",
+  "Folders are deleted in the first nightly run after this time.": "Folders are deleted in the first nightly run after this time.",
   "Folders containing nested mount points are locked for safety.": "Folders containing nested mount points are locked for safety.",
   "Folders containing special filesystem entries are locked for safety.": "Folders containing special filesystem entries are locked for safety.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Folders found directly in the configured appdata sources with no saved template or live container reference.",

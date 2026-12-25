@@ -291,6 +291,7 @@
   "Folder to purge": "Map om te verwijderen",
   "Folder to restore": "Map om te herstellen",
   "Folders and datasets found": "Mappen en datasets gevonden",
+  "Folders are deleted in the first nightly run after this time.": "Mappen worden verwijderd bij de eerste nachtelijke uitvoering na dit tijdstip.",
   "Folders containing nested mount points are locked for safety.": "Mappen met geneste koppelpunten zijn uit veiligheidsoverwegingen vergrendeld.",
   "Folders containing special filesystem entries are locked for safety.": "Mappen met speciale bestandssysteemvermeldingen zijn uit veiligheidsoverwegingen vergrendeld.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Mappen die rechtstreeks in de geconfigureerde appdata-bronnen worden gevonden, zonder opgeslagen sjabloon of live containerreferentie.",

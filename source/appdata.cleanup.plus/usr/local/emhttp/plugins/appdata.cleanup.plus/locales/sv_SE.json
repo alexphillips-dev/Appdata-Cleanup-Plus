@@ -291,6 +291,7 @@
   "Folder to purge": "Mapp att rensa",
   "Folder to restore": "Mapp att återställa",
   "Folders and datasets found": "Mappar och datauppsättningar hittades",
+  "Folders are deleted in the first nightly run after this time.": "Mappar tas bort vid den första nattliga körningen efter den här tiden.",
   "Folders containing nested mount points are locked for safety.": "Mappar som innehåller kapslade monteringspunkter är låsta för säkerhets skull.",
   "Folders containing special filesystem entries are locked for safety.": "Mappar som innehåller speciella filsystemposter är låsta för säkerhets skull.",
   "Folders found directly in the configured appdata sources with no saved template or live container reference.": "Mappar som finns direkt i de konfigurerade appdata-källorna utan sparad mall eller levande containerreferens.",

@@ -1736,10 +1736,9 @@ fi
 rm -rf /usr/local/emhttp/plugins/ca.cleanup.appdata/CA.page
 rm -rf /usr/local/emhttp/plugins/ca.cleanup.appdata/caHelp.page
 rm -rf /usr/local/emhttp/plugins/ca.cleanup.appdata
-cat &gt; /etc/cron.d/appdata.cleanup.plus &lt;&lt;'EOF'
-17 * * * * root /usr/bin/php /usr/local/emhttp/plugins/appdata.cleanup.plus/scripts/scheduled-purge.php 2&gt;&amp;1 &gt;/dev/null &#124; /usr/bin/logger -t appdata.cleanup.plus-scheduled-purge
-EOF
-chmod 0644 /etc/cron.d/appdata.cleanup.plus
+rm -f /etc/cron.d/appdata.cleanup.plus
+# The daily purge job is only there while an entry has a purge date.
+/usr/bin/php &plugdir;/scripts/scheduled-purge.php --install-job
 echo ""
 echo "----------------------------------------------------"
 echo " &name; has been installed."
@@ -1754,7 +1753,7 @@ echo ""
 <FILE Run="/bin/bash" Method="remove">
 <INLINE>
 removepkg &name;-&version;-x86_64-1
-rm -f /etc/cron.d/appdata.cleanup.plus
+rm -f /etc/cron.d/appdata.cleanup.plus /etc/cron.daily/appdata.cleanup.plus
 rm -rf &plugdir;
 echo "Plugin configuration and template backups have been retained on flash for reinstallation."
 </INLINE>
