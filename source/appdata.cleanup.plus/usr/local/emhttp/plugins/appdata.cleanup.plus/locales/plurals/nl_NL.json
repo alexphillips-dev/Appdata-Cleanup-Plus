@@ -123,6 +123,18 @@
     "one": "Reinigt in {count} minuut",
     "other": "Reinigt in {count} minuten"
   },
+  "Timer expires in {count} days": {
+    "one": "Timer loopt over {count} dag af",
+    "other": "Timer loopt over {count} dagen af"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Timer loopt over {count} uur af",
+    "other": "Timer loopt over {count} uur af"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Timer loopt over {count} minuut af",
+    "other": "Timer loopt over {count} minuten af"
+  },
   "{count} child datasets": {
     "one": "{count} onderliggende dataset",
     "other": "{count} onderliggende gegevenssets"

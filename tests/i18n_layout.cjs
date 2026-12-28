@@ -197,7 +197,7 @@ async function checkActionLayout(page, locale, width) {
               html = ACP.buildRowDetailsModalHtml(context,{id:'mounted',name:'Example',path:'/mnt/user/appdata/Example-long-mount-path',displayPath:'/mnt/user/appdata/Example-long-mount-path',sourceKind:'filesystem',canDelete:false,risk:'blocked',policyLocked:true,mountEvidence:[{name:'Container Example',paths:['/mnt/user/appdata']}],broadMountEvidence:[{name:'Broad viewer',paths:['/mnt/user']}]});
               modalClass = 'acp-row-details-modal';
             } else if (flow === 'quarantine') {
-              context.state.quarantine = {summary:{count:21,sizeLabel:'0 B'},entries:[{id:'example',sourcePath:'/mnt/user/appdata/Delete',purgeBadgeLabel:ACP.plural('Purges in {count} days',21)}]};
+              context.state.quarantine = {summary:{count:21,sizeLabel:'0 B'},entries:[{id:'example',sourcePath:'/mnt/user/appdata/Delete',purgeBadgeLabel:ACP.plural('Timer expires in {count} days',21)}]};
               html = ACP.buildQuarantineManagerModalHtml(context);
               modalClass = 'acp-quarantine-manager-modal';
             } else if (flow === 'conflicts') {

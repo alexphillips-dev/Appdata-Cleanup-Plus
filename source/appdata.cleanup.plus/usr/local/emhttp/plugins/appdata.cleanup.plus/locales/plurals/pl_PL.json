@@ -185,6 +185,24 @@
     "many": "Oczyszcza w {count} minut",
     "other": "Oczyszcza w {count} minuty"
   },
+  "Timer expires in {count} days": {
+    "one": "Odliczanie zakończy się za {count} dzień",
+    "few": "Odliczanie zakończy się za {count} dni",
+    "many": "Odliczanie zakończy się za {count} dni",
+    "other": "Odliczanie zakończy się za {count} dnia"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Odliczanie zakończy się za {count} godzinę",
+    "few": "Odliczanie zakończy się za {count} godziny",
+    "many": "Odliczanie zakończy się za {count} godzin",
+    "other": "Odliczanie zakończy się za {count} godziny"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Odliczanie zakończy się za {count} minutę",
+    "few": "Odliczanie zakończy się za {count} minuty",
+    "many": "Odliczanie zakończy się za {count} minut",
+    "other": "Odliczanie zakończy się za {count} minuty"
+  },
   "{count} child datasets": {
     "one": "{count} zbiór danych podrzędnych",
     "few": "{count} podrzędne zbiory danych",

@@ -154,6 +154,21 @@
     "few": "Se curăță în {count} minute",
     "other": "Se curăță în {count} de minute"
   },
+  "Timer expires in {count} days": {
+    "one": "Temporizatorul expiră în {count} zi",
+    "few": "Temporizatorul expiră în {count} zile",
+    "other": "Temporizatorul expiră în {count} de zile"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Temporizatorul expiră în {count} oră",
+    "few": "Temporizatorul expiră în {count} ore",
+    "other": "Temporizatorul expiră în {count} de ore"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Temporizatorul expiră în {count} minut",
+    "few": "Temporizatorul expiră în {count} minute",
+    "other": "Temporizatorul expiră în {count} de minute"
+  },
   "{count} child datasets": {
     "one": "{count} set de date copil",
     "few": "{count} seturi de date copil",

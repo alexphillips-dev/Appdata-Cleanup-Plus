@@ -185,6 +185,24 @@
     "many": "Очистка за {count} минут",
     "other": "Очистка за {count} минуты"
   },
+  "Timer expires in {count} days": {
+    "one": "Таймер истечёт через {count} день",
+    "few": "Таймер истечёт через {count} дня",
+    "many": "Таймер истечёт через {count} дней",
+    "other": "Таймер истечёт через {count} дня"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Таймер истечёт через {count} час",
+    "few": "Таймер истечёт через {count} часа",
+    "many": "Таймер истечёт через {count} часов",
+    "other": "Таймер истечёт через {count} часа"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Таймер истечёт через {count} минуту",
+    "few": "Таймер истечёт через {count} минуты",
+    "many": "Таймер истечёт через {count} минут",
+    "other": "Таймер истечёт через {count} минуты"
+  },
   "{count} child datasets": {
     "one": "{count} дочерний набор данных",
     "few": "{count} дочерних набора данных",

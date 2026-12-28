@@ -154,6 +154,21 @@
     "many": "Purga em {count} de minutos",
     "other": "Purga em {count} minutos"
   },
+  "Timer expires in {count} days": {
+    "one": "O temporizador expira em {count} dia",
+    "many": "O temporizador expira em {count} dias",
+    "other": "O temporizador expira em {count} dias"
+  },
+  "Timer expires in {count} hours": {
+    "one": "O temporizador expira em {count} hora",
+    "many": "O temporizador expira em {count} horas",
+    "other": "O temporizador expira em {count} horas"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "O temporizador expira em {count} minuto",
+    "many": "O temporizador expira em {count} minutos",
+    "other": "O temporizador expira em {count} minutos"
+  },
   "{count} child datasets": {
     "one": "{count} conjunto de dados filho",
     "many": "{count} de conjuntos de dados filhos",

@@ -1906,7 +1906,9 @@
       {
         topic: "quarantine", title: ACP.tr("What do Restore and Purge do?"),
         paragraphs: [
-          ACP.tr("Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name. Purge permanently deletes quarantined data, including when a scheduled timer expires."),
+          ACP.tr("Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name."),
+          ACP.tr("Purge permanently deletes quarantined folders. Safe Mode does not prevent manual or scheduled purge."),
+          ACP.tr("The daily job checks folders for permanent deletion after their timers expire."),
           ACP.tr("Review purge timers in Quarantine. Changing the default also updates folders that follow that default; manually set timers remain unchanged.")
         ]
       },
@@ -4840,6 +4842,17 @@
     runQuarantinePurgeScheduleUpdate(mode, requestedEntryIds, purgeAt);
   }
 
+  function showPurgeWarnings(response, reopenManager) {
+    if (!response || !$.isArray(response.warnings) || !response.warnings.length) return;
+    ACP.showModal({
+      title: ACP.tr("Automatic purge is inactive"),
+      text: response.warnings.join(" "),
+      type: "warning"
+    }, function() {
+      if (reopenManager) reopenQuarantineManagerModal(false);
+    });
+  }
+
   function runQuarantinePurgeScheduleUpdate(mode, entryIds, purgeAt) {
     state.quarantine.loading = true;
     setBusy(true);
@@ -4859,6 +4872,7 @@
       setBusy(false);
       renderPanels();
       renderOpenQuarantineManagerModal();
+      showPurgeWarnings(response, true);
     }).fail(function(xhr) {
       state.quarantine.loading = false;
       setBusy(false);
@@ -5552,6 +5566,7 @@
       if (typeof normalizedOptions.onSuccess === "function") {
         normalizedOptions.onSuccess(response);
       }
+      showPurgeWarnings(response, wasQuarantineManagerVisible);
       if (normalizedOptions.reloadScanOnSuccess) {
         loadScan();
       }
@@ -6041,7 +6056,7 @@
     }).join('') + '<p>' + ACP.escapeHtml(context.baseOperation === "quarantine" ? ACP.tr("Quarantine moves folders and normally does not free space. Space is released only when data is permanently purged.") : ACP.tr("Folder size is not a guarantee of reclaimed space. ZFS snapshots and shared blocks can affect how much space is released.")) + '</p>' + (datasets ? '<p>' + ACP.escapeHtml(ACP.tr("Dataset counts refer to selected roots. Review each dataset for affected children and snapshots.")) + '</p>' : '') + '</section>';
   }
 
-  function buildOperationResultsHtml(summary, results, context) {
+  function buildOperationResultsHtml(summary, results, context, warnings) {
     var stats = [];
     var successfulCount = Number(summary.deleted || 0) + Number(summary.quarantined || 0) + Number(summary.ready || 0);
     var warningCount = Number(summary.skipped || 0) + Number(summary.blocked || 0) + Number(summary.missing || 0) + Number(summary.errors || 0);
@@ -6050,10 +6065,12 @@
       : (warningCount > 0
         ? ACP.t(strings, "operationResultsWarningLead", "Some folders could not be cleaned. Review the items below and fix anything that is still in use.")
         : ACP.t(strings, "operationResultsSuccessLead", "The action completed successfully. Review the final status for each row below."));
-    var icon = context.preview ? "P" : (warningCount > 0 ? "!" : "✓");
+    var hasPurgeWarnings = !!(warnings && warnings.length);
+    var icon = context.preview ? "P" : (warningCount > 0 || hasPurgeWarnings ? "!" : "✓");
     var title = context.preview
       ? ACP.t(strings, "operationPreviewTitle", "Preview")
-      : (warningCount > 0 ? context.resultTitleWarning : context.resultTitleSuccess);
+      : (warningCount > 0 || hasPurgeWarnings ? context.resultTitleWarning : context.resultTitleSuccess);
+    if (hasPurgeWarnings) leadMessage = (warningCount > 0 ? leadMessage + " " : "") + warnings.join(" ");
     var html = [
       '<div class="acp-delete-simple-shell acp-delete-results-simple">',
       '<div class="acp-delete-simple-intro">',
@@ -6458,7 +6475,8 @@
   function showOperationResultsFromResponse(response, context) {
     var summary = response.summary || { ready: 0, quarantined: 0, deleted: 0, missing: 0, blocked: 0, errors: 0 };
     var results = $.isArray(response.results) ? response.results : [];
-    var hasWarnings = Number(summary.skipped || 0) > 0 || Number(summary.blocked || 0) > 0 || Number(summary.missing || 0) > 0 || Number(summary.errors || 0) > 0;
+    var warnings = $.isArray(response.warnings) ? response.warnings : [];
+    var hasWarnings = warnings.length > 0 || Number(summary.skipped || 0) > 0 || Number(summary.blocked || 0) > 0 || Number(summary.missing || 0) > 0 || Number(summary.errors || 0) > 0;
     var modalTitle = hasWarnings ? context.resultTitleWarning : context.resultTitleSuccess;
     var modalType = hasWarnings ? "warning" : "success";
 
@@ -6485,7 +6503,7 @@
       showCancelButton: false,
       confirmButtonText: ACP.t(strings, "okLabel", "OK")
     });
-    ACP.applyDeleteModalClass("acp-delete-modal acp-delete-results-modal", buildOperationResultsHtml(summary, results, context));
+    ACP.applyDeleteModalClass("acp-delete-modal acp-delete-results-modal", buildOperationResultsHtml(summary, results, context, warnings));
     renderAll();
   }
 

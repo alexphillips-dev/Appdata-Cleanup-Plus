@@ -154,6 +154,21 @@
     "many": "Purgas en {count} minutos",
     "other": "Purgas en {count} minutos"
   },
+  "Timer expires in {count} days": {
+    "one": "El temporizador vence en {count} día",
+    "many": "El temporizador vence en {count} días",
+    "other": "El temporizador vence en {count} días"
+  },
+  "Timer expires in {count} hours": {
+    "one": "El temporizador vence en {count} hora",
+    "many": "El temporizador vence en {count} horas",
+    "other": "El temporizador vence en {count} horas"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "El temporizador vence en {count} minuto",
+    "many": "El temporizador vence en {count} minutos",
+    "other": "El temporizador vence en {count} minutos"
+  },
   "{count} child datasets": {
     "one": "{count} conjunto de datos secundario",
     "many": "{count} conjuntos de datos infantiles",

@@ -92,6 +92,15 @@
   "Purges in {count} minutes": {
     "other": "Thanh lọc trong {count} phút"
   },
+  "Timer expires in {count} days": {
+    "other": "Bộ hẹn giờ hết hạn sau {count} ngày"
+  },
+  "Timer expires in {count} hours": {
+    "other": "Bộ hẹn giờ hết hạn sau {count} giờ"
+  },
+  "Timer expires in {count} minutes": {
+    "other": "Bộ hẹn giờ hết hạn sau {count} phút"
+  },
   "{count} child datasets": {
     "other": "{count} tập dữ liệu con"
   },

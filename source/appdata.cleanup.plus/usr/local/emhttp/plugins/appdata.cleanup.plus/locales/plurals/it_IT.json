@@ -154,6 +154,21 @@
     "many": "Epurazioni in {count} minuti",
     "other": "Spurga in {count} minuti"
   },
+  "Timer expires in {count} days": {
+    "one": "Il timer scade tra {count} giorno",
+    "many": "Il timer scade tra {count} giorni",
+    "other": "Il timer scade tra {count} giorni"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Il timer scade tra {count} ora",
+    "many": "Il timer scade tra {count} ore",
+    "other": "Il timer scade tra {count} ore"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Il timer scade tra {count} minuto",
+    "many": "Il timer scade tra {count} minuti",
+    "other": "Il timer scade tra {count} minuti"
+  },
   "{count} child datasets": {
     "one": "{count} set di dati figlio",
     "many": "{count} set di dati secondari",

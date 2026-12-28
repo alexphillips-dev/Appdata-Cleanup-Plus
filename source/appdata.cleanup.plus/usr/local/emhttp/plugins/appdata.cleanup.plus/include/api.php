@@ -2107,6 +2107,7 @@ function handleSaveSafetySettings() {
 
   $nextSettings = getAppdataCleanupPlusSafetySettings();
   $quarantine = null;
+  $warnings = array();
 
   if ( isset($_POST["defaultQuarantinePurgeDays"]) || (int)$currentSettings["defaultQuarantinePurgeDays"] !== (int)$nextSettings["defaultQuarantinePurgeDays"] ) {
     $synchronized = syncTrackedQuarantineEntriesToDefaultPurgeSchedule($nextSettings, $currentSettings);
@@ -2115,10 +2116,12 @@ function handleSaveSafetySettings() {
       jsonResponse(array("ok" => false, "settings" => $nextSettings, "quarantine" => $quarantine,
         "message" => "Safety settings were saved, but quarantine purge schedules could not be synchronized. Existing timers may still be active."), 500);
     }
+    $warnings = appdataCleanupPlusScheduledPurgeWarnings();
   }
 
   jsonResponse(array(
     "ok" => true,
+    "warnings" => $warnings,
     "settings" => $nextSettings,
     "quarantine" => $quarantine,
     "appdataSourceInfo" => buildAppdataCleanupPlusSourceInfo($nextSettings)
@@ -2282,7 +2285,8 @@ function handleExecuteCandidateAction() {
     "preview" => $execution["preview"],
     "zfsReview" => $zfsReview,
     "results" => $execution["results"],
-    "summary" => $execution["summary"]
+    "summary" => $execution["summary"],
+    "warnings" => $execution["operation"] === "quarantine" && ! $execution["preview"] ? appdataCleanupPlusScheduledPurgeWarnings() : array()
   ));
 }
 
@@ -2346,6 +2350,7 @@ function handleUpdateQuarantinePurgeSchedule() {
   $execution = updateTrackedQuarantinePurgeSchedule($resolvedEntries["entries"], $mode, $purgeAfterDays, $normalizedPurgeAt);
   jsonResponse(array(
     "ok" => empty($execution["summary"]["errors"]) && empty($execution["summary"]["missing"]),
+    "warnings" => $execution["warnings"],
     "action" => $execution["action"],
     "results" => $execution["results"],
     "summary" => $execution["summary"],

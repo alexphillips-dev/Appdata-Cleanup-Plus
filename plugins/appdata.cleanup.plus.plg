@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "appdata.cleanup.plus">
 <!ENTITY author    "alexphillips-dev">
-<!ENTITY version "2026.12.14.01">
-<!ENTITY md5 "6cfdad077eb620d15c775fb9d480e838">
+<!ENTITY version "2026.12.28.01">
+<!ENTITY md5 "a67cd1a9798ca555af23d8e02409ed46">
 <!ENTITY launch    "Settings/AppdataCleanupPlus">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github    "alexphillips-dev/Appdata-Cleanup-Plus">
@@ -13,6 +13,12 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" min="7.0.0" launch="&launch;" pluginURL="&pluginURL;" icon="appdata.cleanup.plus.png" support="https://forums.unraid.net/topic/197975-plugin-appdata-cleanup-plus/">
 
 <CHANGES>
+###2026.12.28.01
+- Scheduled quarantine purges now run with Unraid’s daily jobs instead of every hour. The job is installed when a timer is active and removed when the last timer is cleared or completed.
+- The daily job checks storage only for folders whose timers have expired. Folders on offline storage stay scheduled for a later run.
+- The countdown and confirmation show when a folder becomes eligible for purge. Permanent deletion can take place during the next daily run after that time.
+- If the daily job cannot be installed, purge dates stay saved and the plugin explains how to retry. Saving a purge date again repairs a missing job.
+
 ###2026.12.14.01
 - Correct Simplified Chinese cleanup, quarantine, restore, and permanent deletion wording. The empty scan message now says when nothing looks safe to clean up.
 - Show the full localized warning when failed scheduled purges cannot be paused, including when opening previously recorded audit history.
@@ -1736,10 +1742,9 @@ fi
 rm -rf /usr/local/emhttp/plugins/ca.cleanup.appdata/CA.page
 rm -rf /usr/local/emhttp/plugins/ca.cleanup.appdata/caHelp.page
 rm -rf /usr/local/emhttp/plugins/ca.cleanup.appdata
-cat &gt; /etc/cron.d/appdata.cleanup.plus &lt;&lt;'EOF'
-17 * * * * root /usr/bin/php /usr/local/emhttp/plugins/appdata.cleanup.plus/scripts/scheduled-purge.php 2&gt;&amp;1 &gt;/dev/null &#124; /usr/bin/logger -t appdata.cleanup.plus-scheduled-purge
-EOF
-chmod 0644 /etc/cron.d/appdata.cleanup.plus
+rm -f /etc/cron.d/appdata.cleanup.plus
+# The daily purge job is only there while an entry has a purge date.
+/usr/bin/php &plugdir;/scripts/scheduled-purge.php --install-job &#124;&#124; echo "WARNING: The daily purge job could not be installed. Folders with a purge date are not deleted automatically. Set a purge date again or reinstall the plugin to retry."
 echo ""
 echo "----------------------------------------------------"
 echo " &name; has been installed."
@@ -1754,7 +1759,7 @@ echo ""
 <FILE Run="/bin/bash" Method="remove">
 <INLINE>
 removepkg &name;-&version;-x86_64-1
-rm -f /etc/cron.d/appdata.cleanup.plus
+rm -f /etc/cron.d/appdata.cleanup.plus /etc/cron.daily/appdata.cleanup.plus
 rm -rf &plugdir;
 echo "Plugin configuration and template backups have been retained on flash for reinstallation."
 </INLINE>

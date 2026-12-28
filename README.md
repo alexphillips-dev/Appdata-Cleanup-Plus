@@ -189,6 +189,8 @@ The quarantine manager shows restore readiness, destination conflicts, protected
 
 The default purge timer applies to new entries and eligible existing entries that follow the default. Age is measured from the original quarantine time, so changing or enabling a default can make older entries immediately due. Zero disables default timers. Explicitly set individual timers are preserved. **Set purge** schedules permanent deletion for selected entries. **Clear purge timer** keeps those entries off the default schedule. Use **Set purge** to schedule them again. Quarantine normally does not free space. Purge is permanent.
 
+The countdown shows when the timer expires. Unraid’s next daily run checks expired folders for permanent deletion. Folders on offline storage stay scheduled for a later run. The plugin installs the daily job when you set the first timer and removes it when no active timers remain. If installation fails, the dates stay saved. Set a purge date again or reinstall the plugin to retry.
+
 | Tool | What it is for |
 |---|---|
 | Appdata Sources | Review detected appdata roots, browse filesystem paths, and add manual sources for non-standard layouts. |

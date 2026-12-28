@@ -185,6 +185,24 @@
     "many": "Очищає за {count} хвилин",
     "other": "Очищає за {count} хвилини"
   },
+  "Timer expires in {count} days": {
+    "one": "Таймер спливе через {count} день",
+    "few": "Таймер спливе через {count} дні",
+    "many": "Таймер спливе через {count} днів",
+    "other": "Таймер спливе через {count} дня"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Таймер спливе через {count} годину",
+    "few": "Таймер спливе через {count} години",
+    "many": "Таймер спливе через {count} годин",
+    "other": "Таймер спливе через {count} години"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Таймер спливе через {count} хвилину",
+    "few": "Таймер спливе через {count} хвилини",
+    "many": "Таймер спливе через {count} хвилин",
+    "other": "Таймер спливе через {count} хвилини"
+  },
   "{count} child datasets": {
     "one": "{count} дочірній набір даних",
     "few": "{count} дочірніх набори даних",

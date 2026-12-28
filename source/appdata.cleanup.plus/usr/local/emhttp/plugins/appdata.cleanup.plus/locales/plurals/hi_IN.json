@@ -123,6 +123,18 @@
     "one": "{count} मिनट में शुद्ध हो जाता है",
     "other": "{count} मिनट में शुद्ध हो जाता है"
   },
+  "Timer expires in {count} days": {
+    "one": "टाइमर {count} दिन में समाप्त होगा",
+    "other": "टाइमर {count} दिन में समाप्त होगा"
+  },
+  "Timer expires in {count} hours": {
+    "one": "टाइमर {count} घंटे में समाप्त होगा",
+    "other": "टाइमर {count} घंटे में समाप्त होगा"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "टाइमर {count} मिनट में समाप्त होगा",
+    "other": "टाइमर {count} मिनट में समाप्त होगा"
+  },
   "{count} child datasets": {
     "one": "{count} चाइल्ड डेटासेट",
     "other": "{count} चाइल्ड डेटासेट"

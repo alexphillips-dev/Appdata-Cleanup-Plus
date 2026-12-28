@@ -185,6 +185,24 @@
     "many": "Čistenie za {count} minúty",
     "other": "Čistenie za {count} minút"
   },
+  "Timer expires in {count} days": {
+    "one": "Časovač vyprší o {count} deň",
+    "few": "Časovač vyprší o {count} dni",
+    "many": "Časovač vyprší o {count} dňa",
+    "other": "Časovač vyprší o {count} dní"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Časovač vyprší o {count} hodinu",
+    "few": "Časovač vyprší o {count} hodiny",
+    "many": "Časovač vyprší o {count} hodiny",
+    "other": "Časovač vyprší o {count} hodín"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Časovač vyprší o {count} minútu",
+    "few": "Časovač vyprší o {count} minúty",
+    "many": "Časovač vyprší o {count} minúty",
+    "other": "Časovač vyprší o {count} minút"
+  },
   "{count} child datasets": {
     "one": "{count} podradená množina údajov",
     "few": "{count} podradené súbory údajov",

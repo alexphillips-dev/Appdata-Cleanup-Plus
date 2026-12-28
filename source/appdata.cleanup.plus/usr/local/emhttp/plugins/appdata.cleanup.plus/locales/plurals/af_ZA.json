@@ -123,6 +123,18 @@
     "one": "Maak binne {count} minuut skoon",
     "other": "Maak binne {count} minute skoon"
   },
+  "Timer expires in {count} days": {
+    "one": "Die tydhouer verstryk oor {count} dag",
+    "other": "Die tydhouer verstryk oor {count} dae"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Die tydhouer verstryk oor {count} uur",
+    "other": "Die tydhouer verstryk oor {count} uur"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Die tydhouer verstryk oor {count} minuut",
+    "other": "Die tydhouer verstryk oor {count} minute"
+  },
   "{count} child datasets": {
     "one": "{count} kinderdatastel",
     "other": "{count} kinderdatastelle"

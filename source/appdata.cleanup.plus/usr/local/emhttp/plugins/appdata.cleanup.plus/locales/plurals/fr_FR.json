@@ -154,6 +154,21 @@
     "many": "Purge en {count} minutes",
     "other": "Purge en {count} minutes"
   },
+  "Timer expires in {count} days": {
+    "one": "Le délai expire dans {count} jour",
+    "many": "Le délai expire dans {count} jours",
+    "other": "Le délai expire dans {count} jours"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Le délai expire dans {count} heure",
+    "many": "Le délai expire dans {count} heures",
+    "other": "Le délai expire dans {count} heures"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Le délai expire dans {count} minute",
+    "many": "Le délai expire dans {count} minutes",
+    "other": "Le délai expire dans {count} minutes"
+  },
   "{count} child datasets": {
     "one": "{count} ensemble de données enfant",
     "many": "{count} ensembles de données enfants",

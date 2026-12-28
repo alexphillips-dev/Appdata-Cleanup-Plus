@@ -154,6 +154,21 @@
     "two": "מטהר תוך {count} דקות",
     "other": "מטהר תוך {count} דקות"
   },
+  "Timer expires in {count} days": {
+    "one": "הטיימר יסתיים בעוד {count} יום",
+    "two": "הטיימר יסתיים בעוד יומיים",
+    "other": "הטיימר יסתיים בעוד {count} ימים"
+  },
+  "Timer expires in {count} hours": {
+    "one": "הטיימר יסתיים בעוד {count} שעה",
+    "two": "הטיימר יסתיים בעוד שעתיים",
+    "other": "הטיימר יסתיים בעוד {count} שעות"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "הטיימר יסתיים בעוד {count} דקה",
+    "two": "הטיימר יסתיים בעוד {count} דקות",
+    "other": "הטיימר יסתיים בעוד {count} דקות"
+  },
   "{count} child datasets": {
     "one": "מערך נתונים של ילד אחד",
     "two": "{count} מערכי נתונים של ילדים",

@@ -123,6 +123,18 @@
     "one": "Purges in {count} minute",
     "other": "Purges in {count} minutes"
   },
+  "Timer expires in {count} days": {
+    "one": "Timer expires in {count} day",
+    "other": "Timer expires in {count} days"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Timer expires in {count} hour",
+    "other": "Timer expires in {count} hours"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Timer expires in {count} minute",
+    "other": "Timer expires in {count} minutes"
+  },
   "{count} child datasets": {
     "one": "{count} child dataset",
     "other": "{count} child datasets"

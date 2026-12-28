@@ -123,6 +123,18 @@
     "one": "Reinigt in {count} Minute",
     "other": "Reinigt in {count} Minuten"
   },
+  "Timer expires in {count} days": {
+    "one": "Timer läuft in {count} Tag ab",
+    "other": "Timer läuft in {count} Tagen ab"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Timer läuft in {count} Stunde ab",
+    "other": "Timer läuft in {count} Stunden ab"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Timer läuft in {count} Minute ab",
+    "other": "Timer läuft in {count} Minuten ab"
+  },
   "{count} child datasets": {
     "one": "{count} untergeordneter Datensatz",
     "other": "{count} untergeordnete Datensätze"

@@ -154,6 +154,21 @@
     "one": "Iztīrīšana notiek {count} minūtē",
     "other": "Iztīrīšana notiek {count} minūtēs"
   },
+  "Timer expires in {count} days": {
+    "zero": "Taimeris beigsies pēc {count} dienām",
+    "one": "Taimeris beigsies pēc {count} dienas",
+    "other": "Taimeris beigsies pēc {count} dienām"
+  },
+  "Timer expires in {count} hours": {
+    "zero": "Taimeris beigsies pēc {count} stundām",
+    "one": "Taimeris beigsies pēc {count} stundas",
+    "other": "Taimeris beigsies pēc {count} stundām"
+  },
+  "Timer expires in {count} minutes": {
+    "zero": "Taimeris beigsies pēc {count} minūtēm",
+    "one": "Taimeris beigsies pēc {count} minūtes",
+    "other": "Taimeris beigsies pēc {count} minūtēm"
+  },
   "{count} child datasets": {
     "zero": "{count} bērnu datu kopu",
     "one": "{count} bērnu datu kopa",

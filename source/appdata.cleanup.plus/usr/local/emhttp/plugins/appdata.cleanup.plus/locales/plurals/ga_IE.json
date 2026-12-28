@@ -216,6 +216,27 @@
     "many": "Scriosadh buan (nóiméid fágtha): {count}",
     "other": "Scriosadh buan (nóiméid fágtha): {count}"
   },
+  "Timer expires in {count} days": {
+    "one": "Rachaidh an t-amadóir in éag i gceann {count} lá",
+    "two": "Rachaidh an t-amadóir in éag i gceann {count} lá",
+    "few": "Rachaidh an t-amadóir in éag i gceann {count} lá",
+    "many": "Rachaidh an t-amadóir in éag i gceann {count} lá",
+    "other": "Rachaidh an t-amadóir in éag i gceann {count} lá"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Rachaidh an t-amadóir in éag i gceann {count} uair an chloig",
+    "two": "Rachaidh an t-amadóir in éag i gceann {count} uair an chloig",
+    "few": "Rachaidh an t-amadóir in éag i gceann {count} uaire an chloig",
+    "many": "Rachaidh an t-amadóir in éag i gceann {count} n-uaire an chloig",
+    "other": "Rachaidh an t-amadóir in éag i gceann {count} uair an chloig"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Rachaidh an t-amadóir in éag i gceann {count} nóiméid",
+    "two": "Rachaidh an t-amadóir in éag i gceann {count} nóiméad",
+    "few": "Rachaidh an t-amadóir in éag i gceann {count} nóiméad",
+    "many": "Rachaidh an t-amadóir in éag i gceann {count} nóiméad",
+    "other": "Rachaidh an t-amadóir in éag i gceann {count} nóiméad"
+  },
   "{count} child datasets": {
     "one": "{count} tacar sonraí linbh",
     "two": "{count} thacar sonraí leanaí",

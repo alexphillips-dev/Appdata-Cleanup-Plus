@@ -123,6 +123,18 @@
     "one": "Tisztítás {count} perc alatt",
     "other": "Tisztítás {count} perc alatt"
   },
+  "Timer expires in {count} days": {
+    "one": "Az időzítő {count} nap múlva lejár",
+    "other": "Az időzítő {count} nap múlva lejár"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Az időzítő {count} óra múlva lejár",
+    "other": "Az időzítő {count} óra múlva lejár"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Az időzítő {count} perc múlva lejár",
+    "other": "Az időzítő {count} perc múlva lejár"
+  },
   "{count} child datasets": {
     "one": "{count} gyermek adatkészlet",
     "other": "{count} gyermek adatkészlet"

@@ -92,6 +92,15 @@
   "Purges in {count} minutes": {
     "other": "ล้างออกภายใน {count} นาที"
   },
+  "Timer expires in {count} days": {
+    "other": "ตัวจับเวลาจะหมดในอีก {count} วัน"
+  },
+  "Timer expires in {count} hours": {
+    "other": "ตัวจับเวลาจะหมดในอีก {count} ชั่วโมง"
+  },
+  "Timer expires in {count} minutes": {
+    "other": "ตัวจับเวลาจะหมดในอีก {count} นาที"
+  },
   "{count} child datasets": {
     "other": "ชุดข้อมูลย่อย {count} ชุด"
   },

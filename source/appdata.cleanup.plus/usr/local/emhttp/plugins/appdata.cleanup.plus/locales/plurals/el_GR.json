@@ -123,6 +123,18 @@
     "one": "Καθαρίζει σε {count} λεπτό",
     "other": "Καθαρίζει σε {count} λεπτά"
   },
+  "Timer expires in {count} days": {
+    "one": "Το χρονόμετρο λήγει σε {count} ημέρα",
+    "other": "Το χρονόμετρο λήγει σε {count} ημέρες"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Το χρονόμετρο λήγει σε {count} ώρα",
+    "other": "Το χρονόμετρο λήγει σε {count} ώρες"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Το χρονόμετρο λήγει σε {count} λεπτό",
+    "other": "Το χρονόμετρο λήγει σε {count} λεπτά"
+  },
   "{count} child datasets": {
     "one": "{count} θυγατρικό σύνολο δεδομένων",
     "other": "{count} θυγατρικά σύνολα δεδομένων"

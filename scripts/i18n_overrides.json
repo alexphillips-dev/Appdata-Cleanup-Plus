@@ -13,7 +13,17 @@
     "Ignored": "Geïgnoreer",
     "Preview cleanup": "Voorskou skoonmaak",
     "Docker path mappings": "Docker-padkoppelings",
-    "Review Docker path mappings": "Gaan Docker-padkoppelings na"
+    "Review Docker path mappings": "Gaan Docker-padkoppelings na",
+    "Timer expires in {count} days": "Die tydhouer verstryk oor {count} dae",
+    "Timer expires in {count} hours": "Die tydhouer verstryk oor {count} uur",
+    "Timer expires in {count} minutes": "Die tydhouer verstryk oor {count} minute",
+    "Timer expires in under one minute": "Die tydhouer verstryk oor minder as ’n minuut",
+    "Due for daily purge": "Gereed vir daaglikse verwydering",
+    "Purge timer expires at {date}.": "Die verwyderingstydhouer verstryk op {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Herstel gee vouers in kwarantyn terug sonder om 'n bestaande bestemming te oorskryf. Konflikte kan oorgeslaan word of met 'n ander naam herstel word.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Die daaglikse taak kontroleer vouers vir permanente verwydering nadat hul tydhouers verstryk het.",
+    "Automatic purge is inactive": "Outomatiese verwydering is onaktief",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Verwyderingsdatums is gestoor, maar die daaglikse verwyderingstaak kon nie geïnstalleer word nie. Stel weer 'n verwyderingsdatum of herinstalleer die inprop om weer te probeer."
   },
   "ar_AR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "يبحث Appdata Cleanup Plus عن مجلدات Docker appdata غير المستخدمة ومرشحي مجموعات بيانات ZFS المطابقة بدقة. تتيح لك لوحة التنظيف مراجعة العناصر ومحاكاة الإجراءات دون تغيير البيانات ووضعها في الحجر واستعادتها وعرض سجل التدقيق أو حذفها نهائيًا.",
@@ -27,17 +37,23 @@
     "Purge": "حذف نهائي",
     "dataset": "مجموعة بيانات",
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} لا يمكن حفظ جداول التطهير. قد تظل أجهزة ضبط الوقت الموجودة نشطة.",
-    "Purges in under one minute": "الحذف النهائي خلال أقل من دقيقة",
-    "Purges in {count} days": "الحذف النهائي خلال {count} يومًا",
-    "Purges in {count} hours": "الحذف النهائي خلال {count} ساعة",
-    "Purges in {count} minutes": "الحذف النهائي خلال {count} دقيقة",
     "Purges in under 1m": "الحذف النهائي خلال أقل من دقيقة",
     "Purges in {count}d": "الحذف النهائي خلال {count} يومًا",
     "Purges in {count}h": "الحذف النهائي خلال {count} ساعة",
     "Purges in {count}m": "الحذف النهائي خلال {count} دقيقة",
     "Preview cleanup": "معاينة التنظيف",
     "Docker path mappings": "تعيينات مسارات Docker",
-    "Review Docker path mappings": "مراجعة تعيينات مسارات Docker"
+    "Review Docker path mappings": "مراجعة تعيينات مسارات Docker",
+    "Timer expires in {count} days": "ينتهي المؤقت بعد {count} يوم",
+    "Timer expires in {count} hours": "ينتهي المؤقت بعد {count} ساعة",
+    "Timer expires in {count} minutes": "ينتهي المؤقت بعد {count} دقيقة",
+    "Timer expires in under one minute": "ينتهي المؤقت خلال أقل من دقيقة",
+    "Due for daily purge": "حان موعد الحذف اليومي",
+    "Purge timer expires at {date}.": "ينتهي مؤقت الحذف في {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "تقوم عملية الاستعادة بإرجاع المجلدات المعزولة دون الكتابة فوق وجهة موجودة. يمكن تخطي التعارضات أو استعادتها باسم آخر.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "تتحقق المهمة اليومية من إمكانية حذف المجلدات نهائيًا بعد انتهاء مؤقتاتها.",
+    "Automatic purge is inactive": "الحذف التلقائي غير نشط",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "تم حفظ تواريخ الحذف، لكن تعذر تثبيت مهمة الحذف اليومية. عيّن تاريخ الحذف مرة أخرى أو أعد تثبيت الإضافة لإعادة المحاولة."
   },
   "bn_BN": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus অব্যবহৃত Docker appdata ফোল্ডার এবং সুনির্দিষ্ট ZFS ডেটাসেটের সম্ভাব্য প্রার্থী খুঁজে বের করে। ক্লিনআপ ড্যাশবোর্ড থেকে আপনি এগুলি পর্যালোচনা, কোনো পরিবর্তন না করে কাজের ফলাফল পরীক্ষা, কোয়ারেন্টাইন, পুনরুদ্ধার, কার্যকলাপের ইতিহাস দেখা বা স্থায়ীভাবে মুছে ফেলতে পারেন।",
@@ -52,7 +68,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} পরিস্কার সময়সূচী সংরক্ষণ করা যায়নি. বিদ্যমান টাইমার এখনও সক্রিয় থাকতে পারে।",
     "Preview cleanup": "ক্লিনআপের পূর্বরূপ",
     "Docker path mappings": "Docker পাথ ম্যাপিং",
-    "Review Docker path mappings": "Docker পাথ ম্যাপিং দেখুন"
+    "Review Docker path mappings": "Docker পাথ ম্যাপিং দেখুন",
+    "Timer expires in {count} days": "{count} দিন পরে টাইমার শেষ হবে",
+    "Timer expires in {count} hours": "{count} ঘণ্টা পরে টাইমার শেষ হবে",
+    "Timer expires in {count} minutes": "{count} মিনিট পরে টাইমার শেষ হবে",
+    "Timer expires in under one minute": "এক মিনিটেরও কম সময়ে টাইমার শেষ হবে",
+    "Due for daily purge": "দৈনিক মুছে ফেলার সময় হয়েছে",
+    "Purge timer expires at {date}.": "মুছে ফেলার টাইমার শেষ হবে {date}।",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "একটি বিদ্যমান গন্তব্য ওভাররাইট ছাড়া কোয়ারেন্টাইন ফোল্ডারগুলি পুনরুদ্ধার করুন। দ্বন্দ্ব এড়িয়ে যাওয়া বা অন্য নাম দিয়ে পুনরুদ্ধার করা যেতে পারে।",
+    "The daily job checks folders for permanent deletion after their timers expire.": "টাইমার শেষ হলে দৈনিক কাজটি ফোল্ডারগুলো স্থায়ীভাবে মুছে ফেলা যাবে কি না তা পরীক্ষা করে।",
+    "Automatic purge is inactive": "স্বয়ংক্রিয় মুছে ফেলা নিষ্ক্রিয়",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "মুছে ফেলার তারিখ সংরক্ষিত হয়েছে, কিন্তু দৈনিক মুছে ফেলার কাজটি ইনস্টল করা যায়নি। আবার চেষ্টা করতে মুছে ফেলার তারিখ পুনরায় সেট করুন বা প্লাগইনটি পুনরায় ইনস্টল করুন।"
   },
   "bs_BA": {
     "Runtime locks": "Zaključavanja tokom rada",
@@ -98,7 +124,17 @@
     "Docker path mappings": "Mapiranja putanja u Dockeru",
     "Review Docker path mappings": "Pregledajte mapiranja putanja u Dockeru",
     "PREVIEW": "PREGLED",
-    "tracked container paths": "zabilježene putanje kontejnera"
+    "tracked container paths": "zabilježene putanje kontejnera",
+    "Timer expires in {count} days": "Tajmer ističe za {count} dana",
+    "Timer expires in {count} hours": "Tajmer ističe za {count} sati",
+    "Timer expires in {count} minutes": "Tajmer ističe za {count} minuta",
+    "Timer expires in under one minute": "Tajmer ističe za manje od minute",
+    "Due for daily purge": "Na redu za dnevno brisanje",
+    "Purge timer expires at {date}.": "Tajmer za brisanje ističe {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Vraćanje vraća fascikle u karantinu bez prepisivanja postojećeg odredišta. Konflikti se mogu preskočiti ili vratiti drugim imenom.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Dnevni zadatak provjerava mogu li se fascikle trajno izbrisati nakon isteka tajmera.",
+    "Automatic purge is inactive": "Automatsko brisanje nije aktivno",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Datumi brisanja su sačuvani, ali dnevni zadatak brisanja nije mogao biti instaliran. Ponovo postavite datum brisanja ili ponovo instalirajte dodatak da pokušate opet."
   },
   "ca_CA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus cerca carpetes Docker appdata sense ús i candidats de conjunts de dades ZFS amb coincidència exacta. El tauler de neteja permet revisar elements, simular accions sense fer canvis, posar-los en quarantena, restaurar-los, consultar l'historial o suprimir-los definitivament.",
@@ -113,7 +149,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Els programes de purga no s'han pogut desar. És possible que els temporitzadors existents encara estiguin actius.",
     "Preview cleanup": "Vista prèvia de la neteja",
     "Docker path mappings": "Assignacions de rutes de Docker",
-    "Review Docker path mappings": "Revisa les assignacions de rutes de Docker"
+    "Review Docker path mappings": "Revisa les assignacions de rutes de Docker",
+    "Timer expires in {count} days": "El temporitzador venç d’aquí a {count} dies",
+    "Timer expires in {count} hours": "El temporitzador venç d’aquí a {count} hores",
+    "Timer expires in {count} minutes": "El temporitzador venç d’aquí a {count} minuts",
+    "Timer expires in under one minute": "El temporitzador venç en menys d’un minut",
+    "Due for daily purge": "Pendent de la purga diària",
+    "Purge timer expires at {date}.": "El temporitzador de purga venç el {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Restaurar retorna les carpetes en quarantena sense sobreescriure una destinació existent. Els conflictes es poden ometre o restaurar amb un altre nom.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "La tasca diària comprova si es poden suprimir permanentment les carpetes quan venç el temporitzador.",
+    "Automatic purge is inactive": "La purga automàtica està inactiva",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Les dates de purga s'han desat, però no s'ha pogut instal·lar la tasca diària de purga. Torneu a definir una data de purga o reinstal·leu el connector per tornar-ho a provar."
   },
   "cs_CZ": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus vyhledává nepoužívané složky Docker appdata a přesně odpovídající datové sady ZFS vhodné k posouzení. Panel čištění umožňuje položky zkontrolovat, simulovat akce bez změn, přesunout je do karantény, obnovit je, zobrazit historii nebo je trvale odstranit.",
@@ -128,7 +174,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Plány čištění se nepodařilo uložit. Stávající časovače mohou být stále aktivní.",
     "Preview cleanup": "Náhled čištění",
     "Docker path mappings": "Mapování cest v Dockeru",
-    "Review Docker path mappings": "Zkontrolovat mapování cest v Dockeru"
+    "Review Docker path mappings": "Zkontrolovat mapování cest v Dockeru",
+    "Timer expires in {count} days": "Časovač vyprší za {count} dní",
+    "Timer expires in {count} hours": "Časovač vyprší za {count} hodin",
+    "Timer expires in {count} minutes": "Časovač vyprší za {count} minut",
+    "Timer expires in under one minute": "Časovač vyprší za méně než minutu",
+    "Due for daily purge": "Čeká na denní mazání",
+    "Purge timer expires at {date}.": "Časovač smazání vyprší {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Obnovit vrátí složky v karanténě bez přepsání existujícího cíle. Konflikty lze přeskočit nebo obnovit pod jiným názvem.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Po vypršení časovače denní úloha ověří, zda lze složky trvale smazat.",
+    "Automatic purge is inactive": "Automatické mazání není aktivní",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Data smazání byla uložena, ale denní úlohu mazání se nepodařilo nainstalovat. Nastavte datum smazání znovu nebo přeinstalujte plugin a zkuste to znovu."
   },
   "da_DA": {
     "Browser version": "Browserversion",
@@ -148,7 +204,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Tømningsplaner kunne ikke gemmes. Eksisterende timere kan stadig være aktive.",
     "Preview cleanup": "Forhåndsvis oprydning",
     "Docker path mappings": "Stitilknytninger i Docker",
-    "Review Docker path mappings": "Gennemgå stitilknytninger i Docker"
+    "Review Docker path mappings": "Gennemgå stitilknytninger i Docker",
+    "Timer expires in {count} days": "Timeren udløber om {count} dage",
+    "Timer expires in {count} hours": "Timeren udløber om {count} timer",
+    "Timer expires in {count} minutes": "Timeren udløber om {count} minutter",
+    "Timer expires in under one minute": "Timeren udløber om under et minut",
+    "Due for daily purge": "Afventer daglig sletning",
+    "Purge timer expires at {date}.": "Timeren for sletning udløber {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Gendan returnerer mapper i karantæne uden at overskrive en eksisterende destination. Konflikter kan springes over eller gendannes med et andet navn.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Den daglige opgave kontrollerer, om mapperne kan slettes permanent, når timeren er udløbet.",
+    "Automatic purge is inactive": "Automatisk sletning er inaktiv",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Sletningsdatoerne blev gemt, men det daglige sletningsjob kunne ikke installeres. Angiv en sletningsdato igen, eller geninstaller pluginet for at prøve igen."
   },
   "de_DE": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus findet ungenutzte Docker appdata-Ordner und exakt zugeordnete ZFS-Datensätze als Bereinigungskandidaten. Im Bereinigungs-Dashboard können Sie diese prüfen, Aktionen ohne Änderungen simulieren, Ordner in Quarantäne verschieben, wiederherstellen, den Verlauf einsehen oder dauerhaft löschen.",
@@ -166,7 +232,17 @@
     "Current checks allow cleanup of these folders. Confirm that you no longer need them, then select Preview cleanup. You can restore folders moved to quarantine.": "Die aktuellen Prüfungen lassen die Bereinigung dieser Ordner zu. Prüfen Sie, ob Sie die Ordner noch benötigen. Wählen Sie dann „Vorschau anzeigen“. In die Quarantäne verschobene Ordner können Sie wiederherstellen.",
     "Marked this scan": "In diesem Scan ausgewählt",
     "Docker path mappings": "Docker-Pfadzuordnungen",
-    "Review Docker path mappings": "Docker-Pfadzuordnungen prüfen"
+    "Review Docker path mappings": "Docker-Pfadzuordnungen prüfen",
+    "Timer expires in {count} days": "Timer läuft in {count} Tagen ab",
+    "Timer expires in {count} hours": "Timer läuft in {count} Stunden ab",
+    "Timer expires in {count} minutes": "Timer läuft in {count} Minuten ab",
+    "Timer expires in under one minute": "Timer läuft in weniger als einer Minute ab",
+    "Due for daily purge": "Zur täglichen Löschung fällig",
+    "Purge timer expires at {date}.": "Löschtimer läuft am {date} ab.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Durch die Wiederherstellung werden unter Quarantäne gestellte Ordner zurückgegeben, ohne ein vorhandenes Ziel zu überschreiben. Konflikte können übersprungen oder unter einem anderen Namen wiederhergestellt werden.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Nach Ablauf des Timers prüft der tägliche Auftrag, ob die Ordner endgültig gelöscht werden können.",
+    "Automatic purge is inactive": "Automatisches Löschen ist inaktiv",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Die Löschtermine wurden gespeichert, aber der tägliche Löschauftrag konnte nicht installiert werden. Legen Sie erneut einen Löschtermin fest oder installieren Sie das Plugin neu, um es erneut zu versuchen."
   },
   "el_GR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Το Appdata Cleanup Plus εντοπίζει αχρησιμοποίητους φακέλους Docker appdata και υποψήφια σύνολα δεδομένων ZFS με ακριβή αντιστοίχιση. Από τον πίνακα καθαρισμού μπορείτε να τα εξετάσετε, να προσομοιώσετε ενέργειες χωρίς αλλαγές, να τα θέσετε σε καραντίνα, να τα επαναφέρετε, να δείτε το ιστορικό ή να τα διαγράψετε οριστικά.",
@@ -182,7 +258,17 @@
     "Preview cleanup": "Προεπισκόπηση καθαρισμού",
     "Docker path mappings": "Αντιστοιχίσεις διαδρομών Docker",
     "Review Docker path mappings": "Ελέγξτε τις αντιστοιχίσεις διαδρομών Docker",
-    "tracked container paths": "καταγεγραμμένες διαδρομές κοντέινερ"
+    "tracked container paths": "καταγεγραμμένες διαδρομές κοντέινερ",
+    "Timer expires in {count} days": "Το χρονόμετρο λήγει σε {count} ημέρες",
+    "Timer expires in {count} hours": "Το χρονόμετρο λήγει σε {count} ώρες",
+    "Timer expires in {count} minutes": "Το χρονόμετρο λήγει σε {count} λεπτά",
+    "Timer expires in under one minute": "Το χρονόμετρο λήγει σε λιγότερο από ένα λεπτό",
+    "Due for daily purge": "Σε αναμονή για ημερήσια διαγραφή",
+    "Purge timer expires at {date}.": "Το χρονόμετρο διαγραφής λήγει στις {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Η Επαναφορά επιστρέφει φακέλους σε καραντίνα χωρίς να αντικαταστήσει έναν υπάρχοντα προορισμό. Οι διενέξεις μπορούν να παραβλεφθούν ή να αποκατασταθούν με άλλο όνομα.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Η ημερήσια εργασία ελέγχει αν οι φάκελοι μπορούν να διαγραφούν οριστικά μετά τη λήξη του χρονομέτρου.",
+    "Automatic purge is inactive": "Η αυτόματη διαγραφή είναι ανενεργή",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Οι ημερομηνίες διαγραφής αποθηκεύτηκαν, αλλά δεν ήταν δυνατή η εγκατάσταση της ημερήσιας εργασίας διαγραφής. Ορίστε ξανά ημερομηνία διαγραφής ή επανεγκαταστήστε το πρόσθετο για να δοκιμάσετε ξανά."
   },
   "es_ES": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus busca carpetas Docker appdata sin uso y conjuntos de datos ZFS candidatos con coincidencia exacta. Desde el panel de limpieza puede revisarlos, simular acciones sin hacer cambios, ponerlos en cuarentena, restaurarlos, consultar el historial o eliminarlos permanentemente.",
@@ -197,7 +283,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} No se pudieron guardar los programas de depuración. Es posible que los temporizadores existentes aún estén activos.",
     "Preview cleanup": "Vista previa de la limpieza",
     "Docker path mappings": "Asignaciones de rutas de Docker",
-    "Review Docker path mappings": "Revisar las asignaciones de rutas de Docker"
+    "Review Docker path mappings": "Revisar las asignaciones de rutas de Docker",
+    "Timer expires in {count} days": "El temporizador vence en {count} días",
+    "Timer expires in {count} hours": "El temporizador vence en {count} horas",
+    "Timer expires in {count} minutes": "El temporizador vence en {count} minutos",
+    "Timer expires in under one minute": "El temporizador vence en menos de un minuto",
+    "Due for daily purge": "Pendiente de la purga diaria",
+    "Purge timer expires at {date}.": "El temporizador de purga vence el {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Restaurar devuelve carpetas en cuarentena sin sobrescribir un destino existente. Los conflictos se pueden omitir o restaurar con otro nombre.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "La tarea diaria comprueba si se pueden eliminar permanentemente las carpetas cuyo temporizador ha vencido.",
+    "Automatic purge is inactive": "La purga automática está inactiva",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Las fechas de purga se guardaron, pero no se pudo instalar la tarea diaria de purga. Vuelva a establecer una fecha de purga o reinstale el complemento para reintentarlo."
   },
   "et_EE": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus leiab kasutamata Docker appdata kaustad ja täpselt vastavad ZFS andmekogumid puhastamise kandidaatideks. Puhastuspaneelil saab neid üle vaadata, toiminguid muudatusteta proovida, karantiini panna, taastada, toimingute ajalugu vaadata või jäädavalt kustutada.",
@@ -212,7 +308,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Puhastusgraafikuid ei saanud salvestada. Olemasolevad taimerid võivad endiselt aktiivsed olla.",
     "Preview cleanup": "Puhastuse eelvaade",
     "Docker path mappings": "Dockeri teede vastendused",
-    "Review Docker path mappings": "Vaata Dockeri teede vastendusi"
+    "Review Docker path mappings": "Vaata Dockeri teede vastendusi",
+    "Timer expires in {count} days": "Taimer lõpeb {count} päeva pärast",
+    "Timer expires in {count} hours": "Taimer lõpeb {count} tunni pärast",
+    "Timer expires in {count} minutes": "Taimer lõpeb {count} minuti pärast",
+    "Timer expires in under one minute": "Taimer lõpeb vähem kui minuti pärast",
+    "Due for daily purge": "Ootab igapäevast kustutamist",
+    "Purge timer expires at {date}.": "Kustutustaimer lõpeb {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Restore tagastab karantiini pandud kaustad olemasolevat sihtkohta üle kirjutamata. Konfliktid saab vahele jätta või taastada mõne muu nimega.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Pärast taimeri lõppemist kontrollib igapäevane toiming, kas kaustad saab jäädavalt kustutada.",
+    "Automatic purge is inactive": "Automaatne kustutamine ei ole aktiivne",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Kustutamiskuupäevad salvestati, kuid igapäevast kustutamistööd ei saanud paigaldada. Uuesti proovimiseks määrake kustutamiskuupäev uuesti või paigaldage plugin uuesti."
   },
   "fa_FA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus پوشه‌های بلااستفادهٔ Docker appdata و نامزدهای مجموعه‌دادهٔ ZFS با تطبیق دقیق را پیدا می‌کند. در داشبورد پاکسازی می‌توانید موارد را بررسی کنید، عملیات را بدون ایجاد تغییر شبیه‌سازی کنید، آن‌ها را قرنطینه یا بازیابی کنید، سابقهٔ عملیات را ببینید یا آن‌ها را برای همیشه حذف کنید.",
@@ -228,7 +334,17 @@
     "Preview cleanup": "پیش‌نمایش پاک‌سازی",
     "Docker path mappings": "نگاشت مسیرهای Docker",
     "Review Docker path mappings": "بررسی نگاشت مسیرهای Docker",
-    "PREVIEW": "پیش‌نمایش"
+    "PREVIEW": "پیش‌نمایش",
+    "Timer expires in {count} days": "زمان‌سنج تا {count} روز دیگر پایان می‌یابد",
+    "Timer expires in {count} hours": "زمان‌سنج تا {count} ساعت دیگر پایان می‌یابد",
+    "Timer expires in {count} minutes": "زمان‌سنج تا {count} دقیقه دیگر پایان می‌یابد",
+    "Timer expires in under one minute": "زمان‌سنج تا کمتر از یک دقیقه دیگر پایان می‌یابد",
+    "Due for daily purge": "در انتظار حذف روزانه",
+    "Purge timer expires at {date}.": "زمان‌سنج حذف در {date} پایان می‌یابد.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "بازیابی پوشه های قرنطینه شده را بدون بازنویسی مقصد موجود برمی گرداند. تضادها را می توان نادیده گرفت یا با نام دیگری بازیابی کرد.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "پس از پایان زمان‌سنج، کار روزانه امکان حذف دائمی پوشه‌ها را بررسی می‌کند.",
+    "Automatic purge is inactive": "حذف خودکار غیرفعال است",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "تاریخ‌های حذف ذخیره شدند، اما کار حذف روزانه نصب نشد. برای تلاش دوباره، تاریخ حذف را دوباره تنظیم کنید یا افزونه را دوباره نصب کنید."
   },
   "fi_FI": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus etsii käyttämättömiä Docker appdata-kansioita ja täsmällisesti vastaavia ZFS-tietojoukkoja puhdistusehdokkaiksi. Puhdistusnäkymässä voit tarkistaa ne, simuloida toimintoja ilman muutoksia, siirtää ne karanteeniin, palauttaa ne, tarkastella historiaa tai poistaa ne pysyvästi.",
@@ -243,7 +359,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Puhdistusaikatauluja ei voitu tallentaa. Olemassa olevat ajastimet voivat edelleen olla aktiivisia.",
     "Preview cleanup": "Esikatsele puhdistusta",
     "Docker path mappings": "Dockerin polkumääritykset",
-    "Review Docker path mappings": "Tarkista Dockerin polkumääritykset"
+    "Review Docker path mappings": "Tarkista Dockerin polkumääritykset",
+    "Timer expires in {count} days": "Ajastin päättyy {count} päivän kuluttua",
+    "Timer expires in {count} hours": "Ajastin päättyy {count} tunnin kuluttua",
+    "Timer expires in {count} minutes": "Ajastin päättyy {count} minuutin kuluttua",
+    "Timer expires in under one minute": "Ajastin päättyy alle minuutin kuluttua",
+    "Due for daily purge": "Odottaa päivittäistä poistoa",
+    "Purge timer expires at {date}.": "Poistoajastin päättyy {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Palauta palauttaa karanteeniin asetetut kansiot korvaamatta olemassa olevaa kohdetta. Ristiriidat voidaan ohittaa tai palauttaa toisella nimellä.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Päivittäinen tehtävä tarkistaa ajastimen päätyttyä, voidaanko kansiot poistaa pysyvästi.",
+    "Automatic purge is inactive": "Automaattinen poisto ei ole käytössä",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Poistopäivät tallennettiin, mutta päivittäistä poistotehtävää ei voitu asentaa. Yritä uudelleen asettamalla poistopäivä uudelleen tai asentamalla lisäosa uudelleen."
   },
   "fr_FR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus recherche les dossiers Docker appdata inutilisés et les jeux de données ZFS candidats avec une correspondance exacte. Le tableau de nettoyage permet de les examiner, de simuler les actions sans modification, de les mettre en quarantaine, de les restaurer, de consulter l'historique ou de les supprimer définitivement.",
@@ -258,7 +384,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Les planifications de purge n'ont pas pu être enregistrées. Les minuteries existantes peuvent toujours être actives.",
     "Preview cleanup": "Aperçu du nettoyage",
     "Docker path mappings": "Mappages de chemins Docker",
-    "Review Docker path mappings": "Vérifier les mappages de chemins Docker"
+    "Review Docker path mappings": "Vérifier les mappages de chemins Docker",
+    "Timer expires in {count} days": "Le délai expire dans {count} jours",
+    "Timer expires in {count} hours": "Le délai expire dans {count} heures",
+    "Timer expires in {count} minutes": "Le délai expire dans {count} minutes",
+    "Timer expires in under one minute": "Le délai expire dans moins d’une minute",
+    "Due for daily purge": "En attente de la purge quotidienne",
+    "Purge timer expires at {date}.": "Le délai de purge expire le {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "La restauration renvoie les dossiers mis en quarantaine sans écraser une destination existante. Les conflits peuvent être ignorés ou restaurés sous un autre nom.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Une fois le délai écoulé, la tâche quotidienne vérifie si les dossiers peuvent être supprimés définitivement.",
+    "Automatic purge is inactive": "La purge automatique est inactive",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Les dates de purge ont été enregistrées, mais la tâche de purge quotidienne n'a pas pu être installée. Définissez à nouveau une date de purge ou réinstallez le plugin pour réessayer."
   },
   "ga_IE": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Aimsíonn Appdata Cleanup Plus fillteáin Docker appdata nach bhfuil in úsáid agus tacair sonraí ZFS a mheaitseálann go beacht mar iarrthóirí glantacháin. Ón deais is féidir iad a athbhreithniú, gníomhartha a insamhladh gan athruithe, iad a chur i gcoraintín, iad a athchóiriú, an stair a fheiceáil nó iad a scriosadh go buan.",
@@ -271,10 +407,6 @@
     "Restore": "Athchóirigh",
     "Purge": "Scrios go buan",
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Níorbh fhéidir sceidil glantacháin a shábháil. Seans go mbeidh amadóirí reatha fós gníomhach.",
-    "Purges in under one minute": "Scriosfar go buan é i gceann níos lú ná nóiméad.",
-    "Purges in {count} days": "Scriosadh buan (laethanta fágtha): {count}",
-    "Purges in {count} hours": "Scriosadh buan (uaireanta fágtha): {count}",
-    "Purges in {count} minutes": "Scriosadh buan (nóiméid fágtha): {count}",
     "Purges in under 1m": "Scriosfar go buan é i gceann níos lú ná nóiméad.",
     "Purges in {count}d": "Scriosadh buan (laethanta fágtha): {count}",
     "Purges in {count}h": "Scriosadh buan (uaireanta fágtha): {count}",
@@ -283,7 +415,17 @@
     "Docker path mappings": "Mapálacha cosán Docker",
     "Review Docker path mappings": "Seiceáil mapálacha cosán Docker",
     "PREVIEW": "RÉAMHAMHARC",
-    "Move selected folders to quarantine": "Cuir na fillteáin roghnaithe i gcoraintín"
+    "Move selected folders to quarantine": "Cuir na fillteáin roghnaithe i gcoraintín",
+    "Timer expires in {count} days": "Rachaidh an t-amadóir in éag i gceann {count} lá",
+    "Timer expires in {count} hours": "Rachaidh an t-amadóir in éag i gceann {count} uair an chloig",
+    "Timer expires in {count} minutes": "Rachaidh an t-amadóir in éag i gceann {count} nóiméad",
+    "Timer expires in under one minute": "Rachaidh an t-amadóir in éag i gceann níos lú ná nóiméad",
+    "Due for daily purge": "Ag fanacht leis an nglanadh laethúil",
+    "Purge timer expires at {date}.": "Rachaidh an t-amadóir glanta in éag ar {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Athchóirigh fillteáin coraintín tuairisceáin gan ceann scríbe atá ann cheana a fhorscríobh. Is féidir coinbhleachtaí a scipeáil nó a athchóiriú le hainm eile.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Seiceálann an tasc laethúil an féidir na fillteáin a scriosadh go buan tar éis don amadóir dul in éag.",
+    "Automatic purge is inactive": "Tá an glanadh uathoibríoch neamhghníomhach",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Sábháladh na dátaí glanta, ach níorbh fhéidir an tasc glanta laethúil a shuiteáil. Socraigh dáta glanta arís nó athshuiteáil an breiseán chun triail eile a bhaint as."
   },
   "he_IL": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus מאתר תיקיות Docker appdata שאינן בשימוש ומועמדים של מערכי נתונים ZFS עם התאמה מדויקת. מלוח הניקוי אפשר לבדוק אותם, לדמות פעולות ללא שינויים, להעביר להסגר, לשחזר, לעיין בהיסטוריית הפעולות או למחוק לצמיתות.",
@@ -298,7 +440,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} לא ניתן היה לשמור את לוחות הזמנים של הטיהור. ייתכן שהטיימרים הקיימים עדיין פעילים.",
     "Preview cleanup": "תצוגה מקדימה של הניקוי",
     "Docker path mappings": "מיפויי נתיבים של Docker",
-    "Review Docker path mappings": "בדוק את מיפויי הנתיבים של Docker"
+    "Review Docker path mappings": "בדוק את מיפויי הנתיבים של Docker",
+    "Timer expires in {count} days": "הטיימר יסתיים בעוד {count} ימים",
+    "Timer expires in {count} hours": "הטיימר יסתיים בעוד {count} שעות",
+    "Timer expires in {count} minutes": "הטיימר יסתיים בעוד {count} דקות",
+    "Timer expires in under one minute": "הטיימר יסתיים בעוד פחות מדקה",
+    "Due for daily purge": "ממתין למחיקה היומית",
+    "Purge timer expires at {date}.": "טיימר המחיקה יסתיים ב־{date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "שחזור מחזיר תיקיות בהסגר מבלי לדרוס יעד קיים. ניתן לדלג על קונפליקטים או לשחזר בשם אחר.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "לאחר סיום הטיימר, המשימה היומית בודקת אם ניתן למחוק את התיקיות לצמיתות.",
+    "Automatic purge is inactive": "המחיקה האוטומטית אינה פעילה",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "תאריכי המחיקה נשמרו, אך לא ניתן היה להתקין את משימת המחיקה היומית. הגדר שוב תאריך מחיקה או התקן מחדש את התוסף כדי לנסות שוב."
   },
   "hi_IN": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus अप्रयुक्त Docker appdata फ़ोल्डर और सटीक मिलान वाले संभावित ZFS डेटासेट खोजता है। क्लीनअप डैशबोर्ड से आप इन्हें जाँच सकते हैं, बिना बदलाव किए कार्रवाइयों का पूर्वाभ्यास कर सकते हैं, अलग रख सकते हैं, पुनर्स्थापित कर सकते हैं, गतिविधियों का इतिहास देख सकते हैं या स्थायी रूप से हटा सकते हैं।",
@@ -313,7 +465,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} पर्ज शेड्यूल सहेजा नहीं जा सका. मौजूदा टाइमर अभी भी सक्रिय हो सकते हैं.",
     "Preview cleanup": "सफ़ाई का पूर्वावलोकन करें",
     "Docker path mappings": "Docker पथ मैपिंग",
-    "Review Docker path mappings": "Docker पथ मैपिंग जाँचें"
+    "Review Docker path mappings": "Docker पथ मैपिंग जाँचें",
+    "Timer expires in {count} days": "टाइमर {count} दिन में समाप्त होगा",
+    "Timer expires in {count} hours": "टाइमर {count} घंटे में समाप्त होगा",
+    "Timer expires in {count} minutes": "टाइमर {count} मिनट में समाप्त होगा",
+    "Timer expires in under one minute": "टाइमर एक मिनट से कम में समाप्त होगा",
+    "Due for daily purge": "दैनिक विलोपन की प्रतीक्षा में",
+    "Purge timer expires at {date}.": "विलोपन टाइमर {date} पर समाप्त होगा।",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "किसी मौजूदा गंतव्य को अधिलेखित किए बिना लौटाए गए संगरोधित फ़ोल्डरों को पुनर्स्थापित करें। संघर्षों को छोड़ा जा सकता है या किसी अन्य नाम से पुनर्स्थापित किया जा सकता है।",
+    "The daily job checks folders for permanent deletion after their timers expire.": "टाइमर समाप्त होने के बाद दैनिक कार्य जाँचता है कि फ़ोल्डर स्थायी रूप से हटाए जा सकते हैं या नहीं।",
+    "Automatic purge is inactive": "स्वचालित विलोपन निष्क्रिय है",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "हटाने की तिथियां सहेजी गईं, लेकिन दैनिक विलोपन कार्य स्थापित नहीं हो सका। पुनः प्रयास करने के लिए हटाने की तिथि फिर से सेट करें या प्लगइन पुनः स्थापित करें।"
   },
   "hr_HR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus pronalazi nekorištene Docker appdata mape i točno podudarne ZFS skupove podataka koji su kandidati za čišćenje. Na nadzornoj ploči možete ih pregledati, simulirati radnje bez izmjena, staviti ih u karantenu, vratiti ih, pregledati povijest radnji ili ih trajno izbrisati.",
@@ -328,7 +490,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Rasporedi čišćenja nisu mogli biti spremljeni. Postojeći mjerači vremena možda su još uvijek aktivni.",
     "Preview cleanup": "Pregled čišćenja",
     "Docker path mappings": "Preslikavanja putanja u Dockeru",
-    "Review Docker path mappings": "Pregledaj preslikavanja putanja u Dockeru"
+    "Review Docker path mappings": "Pregledaj preslikavanja putanja u Dockeru",
+    "Timer expires in {count} days": "Odbrojavanje završava za {count} dana",
+    "Timer expires in {count} hours": "Odbrojavanje završava za {count} sati",
+    "Timer expires in {count} minutes": "Odbrojavanje završava za {count} minuta",
+    "Timer expires in under one minute": "Odbrojavanje završava za manje od minute",
+    "Due for daily purge": "Čeka dnevno brisanje",
+    "Purge timer expires at {date}.": "Odbrojavanje do brisanja završava {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Restore vraća mape u karanteni bez prepisivanja postojećeg odredišta. Sukobi se mogu preskočiti ili vratiti drugim imenom.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Nakon završetka odbrojavanja dnevni zadatak provjerava mogu li se mape trajno izbrisati.",
+    "Automatic purge is inactive": "Automatsko brisanje nije aktivno",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Datumi brisanja su spremljeni, ali dnevni zadatak brisanja nije bilo moguće instalirati. Ponovno postavite datum brisanja ili ponovno instalirajte dodatak za novi pokušaj."
   },
   "hu_HU": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Az Appdata Cleanup Plus megkeresi a nem használt Docker appdata-mappákat és a pontosan megfeleltetett ZFS-adatkészleteket mint tisztítási jelölteket. A tisztítási felületen áttekintheti őket, változtatások nélkül szimulálhatja a műveleteket, karanténba helyezheti vagy visszaállíthatja őket, megtekintheti az előzményeket, vagy véglegesen törölheti őket.",
@@ -350,7 +522,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Az ürítési ütemezések nem menthetők. A meglévő időzítők továbbra is aktívak lehetnek.",
     "Preview cleanup": "A tisztítás előnézete",
     "Docker path mappings": "Docker-útvonalak leképezése",
-    "Review Docker path mappings": "Docker-útvonalak leképezésének ellenőrzése"
+    "Review Docker path mappings": "Docker-útvonalak leképezésének ellenőrzése",
+    "Timer expires in {count} days": "Az időzítő {count} nap múlva lejár",
+    "Timer expires in {count} hours": "Az időzítő {count} óra múlva lejár",
+    "Timer expires in {count} minutes": "Az időzítő {count} perc múlva lejár",
+    "Timer expires in under one minute": "Az időzítő egy percen belül lejár",
+    "Due for daily purge": "Napi törlésre vár",
+    "Purge timer expires at {date}.": "A törlési időzítő lejárata: {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "A Restore visszaadja a karanténba helyezett mappákat anélkül, hogy felülírna egy meglévő célt. Az ütközések átugorhatók vagy más névvel visszaállíthatók.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "A napi feladat az időzítő lejárta után ellenőrzi, hogy a mappák véglegesen törölhetők-e.",
+    "Automatic purge is inactive": "Az automatikus törlés inaktív",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "A törlési dátumok mentése megtörtént, de a napi törlési feladatot nem sikerült telepíteni. Az újrapróbáláshoz adjon meg újra egy törlési dátumot, vagy telepítse újra a bővítményt."
   },
   "id_ID": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus mencari folder Docker appdata yang tidak digunakan dan kandidat kumpulan data ZFS dengan kecocokan tepat. Dari dasbor pembersihan, Anda dapat meninjaunya, menyimulasikan tindakan tanpa perubahan, mengarantina, memulihkan, melihat riwayat tindakan, atau menghapusnya secara permanen.",
@@ -365,7 +547,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Jadwal pembersihan tidak dapat disimpan. Timer yang ada mungkin masih aktif.",
     "Preview cleanup": "Pratinjau pembersihan",
     "Docker path mappings": "Pemetaan jalur Docker",
-    "Review Docker path mappings": "Periksa pemetaan jalur Docker"
+    "Review Docker path mappings": "Periksa pemetaan jalur Docker",
+    "Timer expires in {count} days": "Pengatur waktu berakhir dalam {count} hari",
+    "Timer expires in {count} hours": "Pengatur waktu berakhir dalam {count} jam",
+    "Timer expires in {count} minutes": "Pengatur waktu berakhir dalam {count} menit",
+    "Timer expires in under one minute": "Pengatur waktu berakhir dalam kurang dari satu menit",
+    "Due for daily purge": "Menunggu penghapusan harian",
+    "Purge timer expires at {date}.": "Pengatur waktu penghapusan berakhir pada {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Pemulihan mengembalikan folder yang dikarantina tanpa menimpa tujuan yang sudah ada. Konflik dapat dilewati atau dipulihkan dengan nama lain.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Setelah pengatur waktu berakhir, tugas harian memeriksa apakah folder dapat dihapus secara permanen.",
+    "Automatic purge is inactive": "Penghapusan otomatis tidak aktif",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Tanggal penghapusan telah disimpan, tetapi tugas penghapusan harian tidak dapat dipasang. Atur kembali tanggal penghapusan atau pasang ulang plugin untuk mencoba lagi."
   },
   "it_IT": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus cerca cartelle Docker appdata inutilizzate e set di dati ZFS candidati con corrispondenza esatta. Dal pannello di pulizia è possibile esaminarli, simulare le azioni senza modifiche, metterli in quarantena, ripristinarli, consultare la cronologia o eliminarli definitivamente.",
@@ -380,7 +572,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Impossibile salvare le pianificazioni di eliminazione. I timer esistenti potrebbero essere ancora attivi.",
     "Preview cleanup": "Anteprima della pulizia",
     "Docker path mappings": "Mappature dei percorsi Docker",
-    "Review Docker path mappings": "Controlla le mappature dei percorsi Docker"
+    "Review Docker path mappings": "Controlla le mappature dei percorsi Docker",
+    "Timer expires in {count} days": "Il timer scade tra {count} giorni",
+    "Timer expires in {count} hours": "Il timer scade tra {count} ore",
+    "Timer expires in {count} minutes": "Il timer scade tra {count} minuti",
+    "Timer expires in under one minute": "Il timer scade tra meno di un minuto",
+    "Due for daily purge": "In attesa dell’eliminazione giornaliera",
+    "Purge timer expires at {date}.": "Il timer di eliminazione scade il {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Il ripristino restituisce le cartelle in quarantena senza sovrascrivere una destinazione esistente. I conflitti possono essere saltati o ripristinati con un altro nome.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Alla scadenza del timer, l’attività giornaliera verifica se è possibile eliminare definitivamente le cartelle.",
+    "Automatic purge is inactive": "L'eliminazione automatica non è attiva",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Le date di eliminazione sono state salvate, ma non è stato possibile installare l'attività giornaliera di eliminazione. Imposta di nuovo una data di eliminazione o reinstalla il plugin per riprovare."
   },
   "ja_JA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus は、未使用の Docker appdata フォルダーと、完全一致する ZFS データセットの候補を検出します。クリーンアップ画面で内容を確認し、変更を加えずに操作を試行したり、隔離、復元、操作履歴の確認、完全削除を行ったりできます。",
@@ -395,7 +597,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} パージ スケジュールを保存できませんでした。既存のタイマーはまだアクティブである可能性があります。",
     "Preview cleanup": "クリーンアップのプレビュー",
     "Docker path mappings": "Docker パスのマッピング",
-    "Review Docker path mappings": "Docker パスのマッピングを確認"
+    "Review Docker path mappings": "Docker パスのマッピングを確認",
+    "Timer expires in {count} days": "あと{count}日でタイマーが切れます",
+    "Timer expires in {count} hours": "あと{count}時間でタイマーが切れます",
+    "Timer expires in {count} minutes": "あと{count}分でタイマーが切れます",
+    "Timer expires in under one minute": "1分以内にタイマーが切れます",
+    "Due for daily purge": "毎日の削除処理待ち",
+    "Purge timer expires at {date}.": "削除タイマーの期限は{date}です。",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "復元では、既存の宛先を上書きせずに、隔離されたフォルダーが返されます。競合はスキップしたり、別の名前で復元したりできます。",
+    "The daily job checks folders for permanent deletion after their timers expire.": "タイマーの期限が過ぎたフォルダーを完全に削除できるか、毎日のジョブで確認します。",
+    "Automatic purge is inactive": "自動削除は無効です",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "削除日時は保存されましたが、毎日の削除ジョブをインストールできませんでした。再試行するには、削除日時をもう一度設定するか、プラグインを再インストールしてください。"
   },
   "ko_KO": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus는 사용하지 않는 Docker appdata 폴더와 정확히 일치하는 ZFS 데이터 세트 후보를 찾습니다. 정리 대시보드에서 항목을 검토하고, 변경 없이 작업을 시뮬레이션하고, 격리하거나 복원하고, 작업 기록을 확인하거나 영구 삭제할 수 있습니다.",
@@ -410,7 +622,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} 삭제 일정을 저장할 수 없습니다. 기존 타이머가 계속 활성 상태일 수 있습니다.",
     "Preview cleanup": "정리 미리보기",
     "Docker path mappings": "Docker 경로 매핑",
-    "Review Docker path mappings": "Docker 경로 매핑 확인"
+    "Review Docker path mappings": "Docker 경로 매핑 확인",
+    "Timer expires in {count} days": "{count}일 후 타이머 만료",
+    "Timer expires in {count} hours": "{count}시간 후 타이머 만료",
+    "Timer expires in {count} minutes": "{count}분 후 타이머 만료",
+    "Timer expires in under one minute": "1분 이내에 타이머 만료",
+    "Due for daily purge": "일일 삭제 대기 중",
+    "Purge timer expires at {date}.": "삭제 타이머 만료 시각은 {date}입니다.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "복원은 기존 대상을 덮어쓰지 않고 격리된 폴더를 반환합니다. 충돌을 건너뛰거나 다른 이름으로 복원할 수 있습니다.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "매일 실행되는 작업에서 타이머가 만료된 폴더를 영구적으로 삭제할 수 있는지 확인합니다.",
+    "Automatic purge is inactive": "자동 삭제가 비활성 상태입니다",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "삭제 날짜는 저장되었지만 일일 삭제 작업을 설치하지 못했습니다. 다시 시도하려면 삭제 날짜를 다시 설정하거나 플러그인을 다시 설치하세요."
   },
   "lv_LV": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus atrod neizmantotas Docker appdata mapes un precīzi atbilstošas ZFS datu kopas kā tīrīšanas kandidātus. Tīrīšanas panelī varat tās pārskatīt, simulēt darbības bez izmaiņām, ievietot karantīnā, atjaunot, apskatīt darbību vēsturi vai neatgriezeniski dzēst.",
@@ -427,7 +649,17 @@
     "Preview cleanup": "Tīrīšanas priekšskatījums",
     "Docker path mappings": "Docker ceļu kartējumi",
     "Review Docker path mappings": "Pārbaudīt Docker ceļu kartējumus",
-    "PREVIEW": "PRIEKŠSKATĪJUMS"
+    "PREVIEW": "PRIEKŠSKATĪJUMS",
+    "Timer expires in {count} days": "Taimeris beigsies pēc {count} dienām",
+    "Timer expires in {count} hours": "Taimeris beigsies pēc {count} stundām",
+    "Timer expires in {count} minutes": "Taimeris beigsies pēc {count} minūtēm",
+    "Timer expires in under one minute": "Taimeris beigsies pēc nepilnas minūtes",
+    "Due for daily purge": "Gaida ikdienas dzēšanu",
+    "Purge timer expires at {date}.": "Dzēšanas taimera beigu laiks: {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Restore atgriež karantīnā esošās mapes, nepārrakstot esošu galamērķi. Konfliktus var izlaist vai atjaunot ar citu nosaukumu.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Kad beidzies taimera laiks, ikdienas uzdevums pārbauda, vai mapes var neatgriezeniski dzēst.",
+    "Automatic purge is inactive": "Automātiskā dzēšana nav aktīva",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Dzēšanas datumi tika saglabāti, bet ikdienas dzēšanas uzdevumu neizdevās instalēt. Lai mēģinātu vēlreiz, iestatiet dzēšanas datumu no jauna vai pārinstalējiet spraudni."
   },
   "nl_NL": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus zoekt ongebruikte Docker appdata-mappen en exact overeenkomende ZFS-datasets als kandidaten voor opschoning. Via het opschoningsdashboard kunt u ze beoordelen, acties zonder wijzigingen simuleren, in quarantaine plaatsen, herstellen, de actiegeschiedenis bekijken of permanent verwijderen.",
@@ -444,7 +676,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Opschoonschema's kunnen niet worden opgeslagen. Bestaande timers kunnen nog steeds actief zijn.",
     "Preview cleanup": "Opschoning vooraf bekijken",
     "Docker path mappings": "Docker-padtoewijzingen",
-    "Review Docker path mappings": "Docker-padtoewijzingen controleren"
+    "Review Docker path mappings": "Docker-padtoewijzingen controleren",
+    "Timer expires in {count} days": "Timer loopt over {count} dagen af",
+    "Timer expires in {count} hours": "Timer loopt over {count} uur af",
+    "Timer expires in {count} minutes": "Timer loopt over {count} minuten af",
+    "Timer expires in under one minute": "Timer loopt over minder dan een minuut af",
+    "Due for daily purge": "Wacht op dagelijkse verwijdering",
+    "Purge timer expires at {date}.": "De verwijdertimer loopt af op {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Met Herstellen worden in quarantaine geplaatste mappen geretourneerd zonder een bestaande bestemming te overschrijven. Conflicten kunnen worden overgeslagen of hersteld met een andere naam.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Zodra de timer is afgelopen, controleert de dagelijkse taak of de mappen definitief kunnen worden verwijderd.",
+    "Automatic purge is inactive": "Automatisch verwijderen is inactief",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "De verwijderdatums zijn opgeslagen, maar de dagelijkse verwijdertaak kon niet worden geïnstalleerd. Stel opnieuw een verwijderdatum in of installeer de plug-in opnieuw om het nog eens te proberen."
   },
   "no_NO": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus finner ubrukte Docker appdata-mapper og nøyaktig samsvarende ZFS-datasett som kandidater for opprydding. Fra oppryddingspanelet kan du gjennomgå dem, simulere handlinger uten endringer, sette dem i karantene, gjenopprette dem, se historikken eller slette dem permanent.",
@@ -459,7 +701,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Tømmeplaner kunne ikke lagres. Eksisterende tidtakere kan fortsatt være aktive.",
     "Preview cleanup": "Forhåndsvis opprydding",
     "Docker path mappings": "Stitilordninger i Docker",
-    "Review Docker path mappings": "Se gjennom stitilordninger i Docker"
+    "Review Docker path mappings": "Se gjennom stitilordninger i Docker",
+    "Timer expires in {count} days": "Tidsuret utløper om {count} dager",
+    "Timer expires in {count} hours": "Tidsuret utløper om {count} timer",
+    "Timer expires in {count} minutes": "Tidsuret utløper om {count} minutter",
+    "Timer expires in under one minute": "Tidsuret utløper om under ett minutt",
+    "Due for daily purge": "Venter på daglig sletting",
+    "Purge timer expires at {date}.": "Tidsuret for sletting utløper {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Restore returnerer mapper i karantene uten å overskrive en eksisterende destinasjon. Konflikter kan hoppes over eller gjenopprettes med et annet navn.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Når tidsuret har utløpt, sjekker den daglige jobben om mappene kan slettes permanent.",
+    "Automatic purge is inactive": "Automatisk sletting er inaktiv",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Slettedatoene ble lagret, men den daglige slettejobben kunne ikke installeres. Angi en slettedato på nytt, eller installer programtillegget på nytt for å prøve igjen."
   },
   "pl_PL": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus wyszukuje nieużywane foldery Docker appdata i dokładnie dopasowane zbiory danych ZFS jako kandydatów do czyszczenia. Panel czyszczenia umożliwia ich przeglądanie, symulowanie działań bez zmian, przenoszenie do kwarantanny, przywracanie, sprawdzanie historii lub trwałe usuwanie.",
@@ -475,7 +727,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Nie można zapisać harmonogramów usuwania. Istniejące timery mogą być nadal aktywne.",
     "Preview cleanup": "Podgląd czyszczenia",
     "Docker path mappings": "Mapowania ścieżek w Dockerze",
-    "Review Docker path mappings": "Sprawdź mapowania ścieżek w Dockerze"
+    "Review Docker path mappings": "Sprawdź mapowania ścieżek w Dockerze",
+    "Timer expires in {count} days": "Odliczanie zakończy się za {count} dnia",
+    "Timer expires in {count} hours": "Odliczanie zakończy się za {count} godziny",
+    "Timer expires in {count} minutes": "Odliczanie zakończy się za {count} minuty",
+    "Timer expires in under one minute": "Odliczanie zakończy się za mniej niż minutę",
+    "Due for daily purge": "Czeka na codzienne usuwanie",
+    "Purge timer expires at {date}.": "Koniec odliczania do usunięcia: {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Przywróć przywraca foldery poddane kwarantannie bez zastąpienia istniejącego miejsca docelowego. Konflikty można pominąć lub przywrócić pod inną nazwą.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Po zakończeniu odliczania codzienne zadanie sprawdza, czy foldery można trwale usunąć.",
+    "Automatic purge is inactive": "Automatyczne usuwanie jest nieaktywne",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Daty usunięcia zostały zapisane, ale nie udało się zainstalować codziennego zadania usuwania. Ustaw datę usunięcia ponownie lub zainstaluj wtyczkę ponownie, aby spróbować jeszcze raz."
   },
   "pt_BR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus encontra pastas Docker appdata sem uso e conjuntos de dados ZFS candidatos com correspondência exata. No painel de limpeza, você pode revisá-los, simular ações sem fazer alterações, colocá-los em quarentena, restaurá-los, consultar o histórico ou excluí-los permanentemente.",
@@ -490,7 +752,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Não foi possível salvar as programações de limpeza. Os temporizadores existentes ainda podem estar ativos.",
     "Preview cleanup": "Visualizar a limpeza",
     "Docker path mappings": "Mapeamentos de caminhos do Docker",
-    "Review Docker path mappings": "Revisar mapeamentos de caminhos do Docker"
+    "Review Docker path mappings": "Revisar mapeamentos de caminhos do Docker",
+    "Timer expires in {count} days": "O temporizador expira em {count} dias",
+    "Timer expires in {count} hours": "O temporizador expira em {count} horas",
+    "Timer expires in {count} minutes": "O temporizador expira em {count} minutos",
+    "Timer expires in under one minute": "O temporizador expira em menos de um minuto",
+    "Due for daily purge": "Aguardando exclusão diária",
+    "Purge timer expires at {date}.": "O temporizador de exclusão expira em {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "A restauração retorna pastas em quarentena sem substituir um destino existente. Os conflitos podem ser ignorados ou restaurados com outro nome.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Após o fim do temporizador, a tarefa diária verifica se as pastas podem ser excluídas permanentemente.",
+    "Automatic purge is inactive": "A exclusão automática está inativa",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "As datas de exclusão foram salvas, mas não foi possível instalar a tarefa diária de exclusão. Defina uma data de exclusão novamente ou reinstale o plugin para tentar de novo."
   },
   "pt_PT": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus encontra pastas Docker appdata sem utilização e conjuntos de dados ZFS candidatos com correspondência exata. No painel de limpeza, pode revê-los, simular ações sem efetuar alterações, colocá-los em quarentena, restaurá-los, consultar o histórico ou eliminá-los permanentemente.",
@@ -505,7 +777,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Não foi possível guardar as programações de limpeza. Os temporizadores existentes podem ainda estar ativos.",
     "Preview cleanup": "Pré-visualizar a limpeza",
     "Docker path mappings": "Mapeamentos de caminhos do Docker",
-    "Review Docker path mappings": "Rever mapeamentos de caminhos do Docker"
+    "Review Docker path mappings": "Rever mapeamentos de caminhos do Docker",
+    "Timer expires in {count} days": "O temporizador expira dentro de {count} dias",
+    "Timer expires in {count} hours": "O temporizador expira dentro de {count} horas",
+    "Timer expires in {count} minutes": "O temporizador expira dentro de {count} minutos",
+    "Timer expires in under one minute": "O temporizador expira em menos de um minuto",
+    "Due for daily purge": "A aguardar a eliminação diária",
+    "Purge timer expires at {date}.": "O temporizador de eliminação expira a {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "A restauração devolve pastas em quarentena sem substituir um destino existente. Os conflitos podem ser ignorados ou restaurados com outro nome.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Após o fim do temporizador, a tarefa diária verifica se as pastas podem ser eliminadas permanentemente.",
+    "Automatic purge is inactive": "A eliminação automática está inativa",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "As datas de eliminação foram guardadas, mas não foi possível instalar a tarefa diária de eliminação. Defina novamente uma data de eliminação ou reinstale o plugin para tentar de novo."
   },
   "ro_RO": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus găsește dosare Docker appdata neutilizate și seturi de date ZFS candidate cu potrivire exactă. Din panoul de curățare le puteți verifica, simula acțiuni fără modificări, pune în carantină, restaura, consulta istoricul sau șterge definitiv.",
@@ -520,7 +802,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Programele de curățare nu au putut fi salvate. Temporizatoarele existente pot fi încă active.",
     "Preview cleanup": "Previzualizare curățare",
     "Docker path mappings": "Mapări ale căilor Docker",
-    "Review Docker path mappings": "Verificați mapările căilor Docker"
+    "Review Docker path mappings": "Verificați mapările căilor Docker",
+    "Timer expires in {count} days": "Temporizatorul expiră în {count} de zile",
+    "Timer expires in {count} hours": "Temporizatorul expiră în {count} de ore",
+    "Timer expires in {count} minutes": "Temporizatorul expiră în {count} de minute",
+    "Timer expires in under one minute": "Temporizatorul expiră în mai puțin de un minut",
+    "Due for daily purge": "În așteptarea ștergerii zilnice",
+    "Purge timer expires at {date}.": "Temporizatorul de ștergere expiră la {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Restaurare returnează folderele puse în carantină fără a suprascrie o destinație existentă. Conflictele pot fi ignorate sau restaurate cu un alt nume.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "După expirarea temporizatorului, sarcina zilnică verifică dacă folderele pot fi șterse definitiv.",
+    "Automatic purge is inactive": "Ștergerea automată este inactivă",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Datele de ștergere au fost salvate, dar sarcina zilnică de ștergere nu a putut fi instalată. Setați din nou o dată de ștergere sau reinstalați pluginul pentru a reîncerca."
   },
   "ru_RU": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus находит неиспользуемые папки Docker appdata и точно сопоставленные наборы данных ZFS как кандидатов на очистку. На панели очистки можно проверить их, смоделировать действия без изменений, поместить в карантин, восстановить, посмотреть историю действий или удалить навсегда.",
@@ -535,7 +827,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Не удалось сохранить графики очистки. Существующие таймеры могут оставаться активными.",
     "Preview cleanup": "Предпросмотр очистки",
     "Docker path mappings": "Сопоставления путей Docker",
-    "Review Docker path mappings": "Проверить сопоставления путей Docker"
+    "Review Docker path mappings": "Проверить сопоставления путей Docker",
+    "Timer expires in {count} days": "Таймер истечёт через {count} дня",
+    "Timer expires in {count} hours": "Таймер истечёт через {count} часа",
+    "Timer expires in {count} minutes": "Таймер истечёт через {count} минуты",
+    "Timer expires in under one minute": "Таймер истечёт менее чем через минуту",
+    "Due for daily purge": "Ожидает ежедневного удаления",
+    "Purge timer expires at {date}.": "Таймер удаления истечёт {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Восстановление возвращает папки, помещенные в карантин, не перезаписывая существующее место назначения. Конфликты можно пропустить или восстановить под другим именем.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "После истечения таймера ежедневное задание проверяет, можно ли удалить папки безвозвратно.",
+    "Automatic purge is inactive": "Автоматическое удаление неактивно",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Даты удаления сохранены, но ежедневное задание удаления установить не удалось. Чтобы повторить попытку, снова задайте дату удаления или переустановите плагин."
   },
   "sk_SK": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus vyhľadáva nepoužívané priečinky Docker appdata a presne zodpovedajúce množiny údajov ZFS ako kandidátov na čistenie. Na paneli čistenia ich môžete skontrolovať, simulovať akcie bez zmien, presunúť do karantény, obnoviť, zobraziť históriu alebo natrvalo odstrániť.",
@@ -550,7 +852,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Plány čistenia sa nepodarilo uložiť. Existujúce časovače môžu byť stále aktívne.",
     "Preview cleanup": "Náhľad čistenia",
     "Docker path mappings": "Mapovania ciest v Dockeri",
-    "Review Docker path mappings": "Skontrolovať mapovania ciest v Dockeri"
+    "Review Docker path mappings": "Skontrolovať mapovania ciest v Dockeri",
+    "Timer expires in {count} days": "Časovač vyprší o {count} dní",
+    "Timer expires in {count} hours": "Časovač vyprší o {count} hodín",
+    "Timer expires in {count} minutes": "Časovač vyprší o {count} minút",
+    "Timer expires in under one minute": "Časovač vyprší za menej ako minútu",
+    "Due for daily purge": "Čaká na denné mazanie",
+    "Purge timer expires at {date}.": "Časovač odstránenia vyprší {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Obnoviť vráti priečinky v karanténe bez prepísania existujúceho cieľa. Konflikty je možné preskočiť alebo obnoviť pod iným názvom.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Po vypršaní časovača denná úloha overí, či možno priečinky natrvalo odstrániť.",
+    "Automatic purge is inactive": "Automatické mazanie nie je aktívne",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Dátumy odstránenia boli uložené, ale dennú úlohu mazania sa nepodarilo nainštalovať. Nastavte dátum odstránenia znova alebo preinštalujte plugin a skúste to znova."
   },
   "sl_SI": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus poišče neuporabljene mape Docker appdata in natančno ujemajoče se podatkovne zbirke ZFS kot kandidate za čiščenje. Na nadzorni plošči jih lahko pregledate, simulirate dejanja brez sprememb, postavite v karanteno, obnovite, pregledate zgodovino ali trajno izbrišete.",
@@ -567,7 +879,17 @@
     "Preview cleanup": "Predogled čiščenja",
     "Docker path mappings": "Preslikave poti Docker",
     "Review Docker path mappings": "Preglej preslikave poti Docker",
-    "PREVIEW": "PREDOGLED"
+    "PREVIEW": "PREDOGLED",
+    "Timer expires in {count} days": "Časovnik poteče čez {count} dni",
+    "Timer expires in {count} hours": "Časovnik poteče čez {count} ur",
+    "Timer expires in {count} minutes": "Časovnik poteče čez {count} minut",
+    "Timer expires in under one minute": "Časovnik poteče čez manj kot minuto",
+    "Due for daily purge": "Čaka na dnevno brisanje",
+    "Purge timer expires at {date}.": "Časovnik za brisanje poteče {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Obnovi vrne mape v karanteni, ne da bi prepisal obstoječo destinacijo. Konflikte je mogoče preskočiti ali obnoviti z drugim imenom.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Po izteku časovnika dnevno opravilo preveri, ali je mogoče mape trajno izbrisati.",
+    "Automatic purge is inactive": "Samodejno brisanje ni aktivno",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Datumi brisanja so shranjeni, vendar dnevnega opravila brisanja ni bilo mogoče namestiti. Za ponovni poskus znova nastavite datum brisanja ali znova namestite vtičnik."
   },
   "sr_RS": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus проналази некоришћене фасцикле Docker appdata и тачно подударне скупове података ZFS као кандидате за чишћење. На контролној табли можете их прегледати, симулирати радње без измена, ставити у карантин, вратити их, прегледати историју радњи или их трајно избрисати.",
@@ -582,7 +904,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Распоред чишћења није могао да се сачува. Постојећи тајмери ​​могу и даље бити активни.",
     "Preview cleanup": "Преглед чишћења",
     "Docker path mappings": "Мапирања путања у систему Docker",
-    "Review Docker path mappings": "Прегледај мапирања путања у систему Docker"
+    "Review Docker path mappings": "Прегледај мапирања путања у систему Docker",
+    "Timer expires in {count} days": "Тајмер истиче за {count} дана",
+    "Timer expires in {count} hours": "Тајмер истиче за {count} сати",
+    "Timer expires in {count} minutes": "Тајмер истиче за {count} минута",
+    "Timer expires in under one minute": "Тајмер истиче за мање од једног минута",
+    "Due for daily purge": "Чека дневно брисање",
+    "Purge timer expires at {date}.": "Тајмер за брисање истиче {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Ресторе враћа фасцикле у карантину без преписивања постојећег одредишта. Конфликти се могу прескочити или вратити другим именом.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "По истеку тајмера дневни задатак проверава да ли фасцикле могу трајно да се избришу.",
+    "Automatic purge is inactive": "Аутоматско брисање није активно",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Датуми брисања су сачувани, али дневни задатак брисања није могао да се инсталира. Поново поставите датум брисања или поново инсталирајте додатак да бисте покушали поново."
   },
   "sv_SE": {
     "Runtime information": "Information om körmiljön",
@@ -599,7 +931,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Rensningsscheman kunde inte sparas. Befintliga timer kan fortfarande vara aktiva.",
     "Preview cleanup": "Förhandsgranska rensning",
     "Docker path mappings": "Sökvägsmappningar i Docker",
-    "Review Docker path mappings": "Granska sökvägsmappningar i Docker"
+    "Review Docker path mappings": "Granska sökvägsmappningar i Docker",
+    "Timer expires in {count} days": "Timern löper ut om {count} dagar",
+    "Timer expires in {count} hours": "Timern löper ut om {count} timmar",
+    "Timer expires in {count} minutes": "Timern löper ut om {count} minuter",
+    "Timer expires in under one minute": "Timern löper ut om mindre än en minut",
+    "Due for daily purge": "Väntar på daglig borttagning",
+    "Purge timer expires at {date}.": "Timern för borttagning löper ut {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Återställ returnerar mappar i karantän utan att skriva över en befintlig destination. Konflikter kan hoppas över eller återställas med ett annat namn.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "När timern har löpt ut kontrollerar det dagliga jobbet om mapparna kan tas bort permanent.",
+    "Automatic purge is inactive": "Automatisk borttagning är inaktiv",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Borttagningsdatumen sparades, men det dagliga borttagningsjobbet kunde inte installeras. Ange ett borttagningsdatum igen eller installera om insticksprogrammet för att försöka igen."
   },
   "th_TH": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus ค้นหาโฟลเดอร์ Docker appdata ที่ไม่ได้ใช้งานและชุดข้อมูล ZFS ที่ตรงกันอย่างแม่นยำซึ่งเป็นรายการที่อาจทำความสะอาดได้ จากแดชบอร์ด คุณสามารถตรวจสอบรายการ จำลองการทำงานโดยไม่เปลี่ยนแปลงข้อมูล กักกัน กู้คืน ดูประวัติการทำงาน หรือลบอย่างถาวรได้",
@@ -617,7 +959,17 @@
     "Preview cleanup": "ดูตัวอย่างการล้างข้อมูล",
     "Docker path mappings": "การแมปเส้นทาง Docker",
     "Review Docker path mappings": "ตรวจสอบการแมปเส้นทาง Docker",
-    "tracked container paths": "เส้นทางคอนเทนเนอร์ที่บันทึกไว้"
+    "tracked container paths": "เส้นทางคอนเทนเนอร์ที่บันทึกไว้",
+    "Timer expires in {count} days": "ตัวจับเวลาจะหมดในอีก {count} วัน",
+    "Timer expires in {count} hours": "ตัวจับเวลาจะหมดในอีก {count} ชั่วโมง",
+    "Timer expires in {count} minutes": "ตัวจับเวลาจะหมดในอีก {count} นาที",
+    "Timer expires in under one minute": "ตัวจับเวลาจะหมดในอีกไม่ถึงหนึ่งนาที",
+    "Due for daily purge": "รอการลบประจำวัน",
+    "Purge timer expires at {date}.": "ตัวจับเวลาการลบจะหมดเวลาเมื่อ {date}",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "การคืนค่าจะส่งคืนโฟลเดอร์ที่ถูกกักกันโดยไม่ต้องเขียนทับปลายทางที่มีอยู่ ข้อขัดแย้งสามารถข้ามหรือกู้คืนได้โดยใช้ชื่ออื่น",
+    "The daily job checks folders for permanent deletion after their timers expire.": "งานประจำวันจะตรวจสอบว่าสามารถลบโฟลเดอร์อย่างถาวรได้หรือไม่หลังจากตัวจับเวลาหมดลง",
+    "Automatic purge is inactive": "การลบอัตโนมัติไม่ทำงาน",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "บันทึกวันที่ลบแล้ว แต่ไม่สามารถติดตั้งงานลบรายวันได้ ตั้งวันที่ลบอีกครั้งหรือติดตั้งปลั๊กอินใหม่เพื่อลองอีกครั้ง"
   },
   "tr_TR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus, kullanılmayan Docker appdata klasörlerini ve tam eşleşen ZFS veri kümesi adaylarını bulur. Temizleme panelinden bunları inceleyebilir, değişiklik yapmadan işlemleri simüle edebilir, karantinaya alabilir, geri yükleyebilir, işlem geçmişini görüntüleyebilir veya kalıcı olarak silebilirsiniz.",
@@ -633,7 +985,17 @@
     "tracked container paths": "izlenen kapsayıcı yolları",
     "Preview cleanup": "Temizlemeyi önizle",
     "Docker path mappings": "Docker yol eşlemeleri",
-    "Review Docker path mappings": "Docker yol eşlemelerini incele"
+    "Review Docker path mappings": "Docker yol eşlemelerini incele",
+    "Timer expires in {count} days": "Zamanlayıcı {count} gün sonra sona erecek",
+    "Timer expires in {count} hours": "Zamanlayıcı {count} saat sonra sona erecek",
+    "Timer expires in {count} minutes": "Zamanlayıcı {count} dakika sonra sona erecek",
+    "Timer expires in under one minute": "Zamanlayıcı bir dakikadan kısa süre içinde sona erecek",
+    "Due for daily purge": "Günlük silme işlemi bekleniyor",
+    "Purge timer expires at {date}.": "Silme zamanlayıcısının bitişi: {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Geri yükleme, mevcut bir hedefin üzerine yazmadan karantinaya alınan klasörleri döndürür. Çatışmalar atlanabilir veya başka bir adla geri yüklenebilir.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Günlük görev, zamanlayıcısı sona eren klasörlerin kalıcı olarak silinip silinemeyeceğini kontrol eder.",
+    "Automatic purge is inactive": "Otomatik silme etkin değil",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Silme tarihleri kaydedildi ancak günlük silme görevi yüklenemedi. Yeniden denemek için silme tarihini tekrar ayarlayın veya eklentiyi yeniden yükleyin."
   },
   "uk_UA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus знаходить невикористовувані папки Docker appdata і точно зіставлені набори даних ZFS як кандидати на очищення. На панелі очищення можна їх переглянути, змоделювати дії без змін, помістити в карантин, відновити, переглянути історію дій або видалити назавжди.",
@@ -648,7 +1010,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Не вдалося зберегти графіки очищення. Існуючі таймери можуть бути ще активними.",
     "Preview cleanup": "Попередній перегляд очищення",
     "Docker path mappings": "Зіставлення шляхів Docker",
-    "Review Docker path mappings": "Перевірити зіставлення шляхів Docker"
+    "Review Docker path mappings": "Перевірити зіставлення шляхів Docker",
+    "Timer expires in {count} days": "Таймер спливе через {count} дня",
+    "Timer expires in {count} hours": "Таймер спливе через {count} години",
+    "Timer expires in {count} minutes": "Таймер спливе через {count} хвилини",
+    "Timer expires in under one minute": "Таймер спливе менш ніж за хвилину",
+    "Due for daily purge": "Очікує щоденного видалення",
+    "Purge timer expires at {date}.": "Таймер видалення спливе {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Відновлення повертає папки в карантині без перезапису існуючого призначення. Конфлікти можна пропустити або відновити з іншим ім'ям.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Після завершення таймера щоденне завдання перевіряє, чи можна остаточно видалити папки.",
+    "Automatic purge is inactive": "Автоматичне видалення неактивне",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Дати видалення збережено, але щоденне завдання видалення не вдалося встановити. Щоб повторити спробу, знову встановіть дату видалення або перевстановіть плагін."
   },
   "vi_VN": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus tìm các thư mục Docker appdata không sử dụng và các tập dữ liệu ZFS ứng viên khớp chính xác. Từ bảng điều khiển dọn dẹp, bạn có thể xem xét, mô phỏng thao tác mà không thay đổi dữ liệu, cách ly, khôi phục, xem lịch sử thao tác hoặc xóa vĩnh viễn.",
@@ -663,7 +1035,17 @@
     "{message} Purge schedules could not be saved. Existing timers may still be active.": "{message} Không thể lưu lịch thanh lọc. Bộ hẹn giờ hiện tại có thể vẫn hoạt động.",
     "Preview cleanup": "Xem trước thao tác dọn dẹp",
     "Docker path mappings": "Ánh xạ đường dẫn Docker",
-    "Review Docker path mappings": "Kiểm tra ánh xạ đường dẫn Docker"
+    "Review Docker path mappings": "Kiểm tra ánh xạ đường dẫn Docker",
+    "Timer expires in {count} days": "Bộ hẹn giờ hết hạn sau {count} ngày",
+    "Timer expires in {count} hours": "Bộ hẹn giờ hết hạn sau {count} giờ",
+    "Timer expires in {count} minutes": "Bộ hẹn giờ hết hạn sau {count} phút",
+    "Timer expires in under one minute": "Bộ hẹn giờ hết hạn sau chưa đầy một phút",
+    "Due for daily purge": "Chờ xóa hằng ngày",
+    "Purge timer expires at {date}.": "Bộ hẹn giờ xóa hết hạn lúc {date}.",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "Khôi phục trả về các thư mục đã cách ly mà không ghi đè đích hiện có. Xung đột có thể được bỏ qua hoặc khôi phục bằng tên khác.",
+    "The daily job checks folders for permanent deletion after their timers expire.": "Tác vụ hằng ngày kiểm tra xem có thể xóa vĩnh viễn các thư mục đã hết thời gian chờ hay không.",
+    "Automatic purge is inactive": "Tự động xóa không hoạt động",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Ngày xóa đã được lưu nhưng không thể cài đặt tác vụ xóa hằng ngày. Hãy đặt lại ngày xóa hoặc cài đặt lại plugin để thử lại."
   },
   "zh_CN": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus 查找未使用的 Docker appdata 文件夹和精确匹配的 ZFS 数据集候选项。您可以在清理面板中查看这些项目、模拟操作而不更改数据、隔离、恢复、查看操作历史或永久删除。",
@@ -802,7 +1184,6 @@
     "Download a redacted troubleshooting bundle for support.": "下载已脱敏的故障排查信息包，以便寻求技术支持。",
     "Download diagnostics": "下载诊断信息",
     "Downloads a structured troubleshooting bundle with health checks, state-file validity and permissions, runtime locks, PHP limits, scan timing, quarantine health, current UI state, and bounded support-log excerpts.": "下载结构化的故障排查信息包，包含健康检查、状态文件有效性及权限、运行时锁、PHP 限制、扫描耗时、隔离区状态、当前界面状态，以及限定范围的技术支持日志摘录。",
-    "Due now": "已到期",
     "Each ZFS path mapping must use two absolute roots in the form '/mnt/user/appdata => /mnt/pool/appdata'.": "每条 ZFS 路径映射必须包含两个绝对根路径，格式为“/mnt/user/appdata => /mnt/pool/appdata”。",
     "Earlier events omitted": "已省略较早的事件",
     "Edited restore name": "修改后的恢复名称",
@@ -951,10 +1332,6 @@
     "Purge timer update failed": "定时删除更新失败",
     "Purged": "已永久删除",
     "Purges in under 1m": "将在不到 1 分钟后永久删除",
-    "Purges in under one minute": "将在不到一分钟后永久删除",
-    "Purges in {count} days": "将在 {count} 天后永久删除",
-    "Purges in {count} hours": "将在 {count} 小时后永久删除",
-    "Purges in {count} minutes": "将在 {count} 分钟后永久删除",
     "Purges in {count}d": "将在 {count} 天后永久删除",
     "Purges in {count}h": "将在 {count} 小时后永久删除",
     "Purges in {count}m": "将在 {count} 分钟后永久删除",
@@ -1002,7 +1379,6 @@
     "Restore conflicts found": "发现恢复路径冲突",
     "Restore moves folders back. Purge permanently deletes them. Quarantine normally does not free space.": "“恢复”会将文件夹移回原处，“永久删除”会彻底移除隔离数据。隔离本身通常不会释放空间。",
     "Restore parent": "恢复目标的父目录",
-    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name. Purge permanently deletes quarantined data, including when a scheduled timer expires.": "“恢复”会移回隔离的文件夹，不会覆盖现有目标。如有冲突，可跳过或换个名称恢复。“永久删除”会彻底移除隔离数据，定时删除到期时也会执行此操作。",
     "Restored to the original location.": "已恢复到原始位置。",
     "Result states": "结果状态",
     "Results are based only on saved Docker templates. Review every path before acting on anything.": "结果仅依据已保存的 Docker 模板生成。执行任何操作前，请逐一检查路径。",
@@ -1273,7 +1649,17 @@
     "The ZFS delete scope changed or the review expired. Review the deletion again.": "ZFS 删除范围已变化或审核已过期。请重新审核删除操作。",
     "The quarantine registry is unavailable. Check Diagnostics in Tools.": "隔离区登记信息不可用。请在“工具”中查看“诊断”。",
     "ZFS backing could not be verified because the dataset inventory was unavailable.": "无法获取数据集清单，因此无法验证 ZFS 底层存储。",
-    "no datasets available": "没有可用的数据集"
+    "no datasets available": "没有可用的数据集",
+    "Timer expires in {count} days": "计时器将在 {count} 天后到期",
+    "Timer expires in {count} hours": "计时器将在 {count} 小时后到期",
+    "Timer expires in {count} minutes": "计时器将在 {count} 分钟后到期",
+    "Timer expires in under one minute": "计时器将在不到一分钟后到期",
+    "Due for daily purge": "等待每日永久删除任务",
+    "Purge timer expires at {date}.": "永久删除计时器将于 {date} 到期。",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "“恢复”会移回隔离的文件夹，不会覆盖现有目标。如有冲突，可跳过或换个名称恢复。",
+    "The daily job checks folders for permanent deletion after their timers expire.": "每日任务会检查计时器已到期的文件夹能否永久删除。",
+    "Automatic purge is inactive": "自动删除未启用",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "删除日期已保存，但无法安装每日删除任务。请重新设置删除日期或重新安装插件以重试。"
   },
   "zh_TW": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus 尋找未使用的 Docker appdata 資料夾和精確比對的 ZFS 資料集候選項。您可以在清理面板中檢視這些項目、模擬操作而不變更資料、隔離、還原、檢視操作歷程或永久刪除。",
@@ -1290,10 +1676,6 @@
     "Configured appdata source '{path}' found this folder, and no saved Docker template or installed container currently references it.": "已設定的 appdata 來源「{path}」找到此資料夾。目前沒有已儲存的 Docker 範本或已安裝的容器參照它。",
     "Configured appdata source '{path}' found this folder, but Docker is offline, so active container mappings could not be verified.": "已設定的 appdata 來源「{path}」找到此資料夾。Docker 目前離線，因此無法驗證使用中的容器路徑對應。",
     "Filesystem discovery reached the safety limit of {count} direct appdata candidates. Partial results are shown; narrow Appdata sources and rescan if expected folders are missing.": "檔案系統掃描已達 {count} 個直屬 appdata 候選項目的安全上限，目前顯示部分結果。如果缺少預期的資料夾，請縮小 Appdata 來源的範圍並重新掃描。",
-    "Purges in under one minute": "不到一分鐘後將永久刪除",
-    "Purges in {count} days": "{count} 天後永久刪除",
-    "Purges in {count} hours": "{count} 小時後永久刪除",
-    "Purges in {count} minutes": "{count} 分鐘後永久刪除",
     "Purges in under 1m": "不到一分鐘後將永久刪除",
     "Purges in {count}d": "{count} 天後永久刪除",
     "Purges in {count}h": "{count} 小時後永久刪除",
@@ -1316,6 +1698,16 @@
     "Restore selected folders": "還原選取的資料夾",
     "Restore with these names": "以這些名稱還原",
     "Move the selected folders to quarantine?": "要將選取的資料夾移至隔離區嗎？",
-    "Folders and datasets found": "找到的資料夾和資料集"
+    "Folders and datasets found": "找到的資料夾和資料集",
+    "Timer expires in {count} days": "計時器將在 {count} 天後到期",
+    "Timer expires in {count} hours": "計時器將在 {count} 小時後到期",
+    "Timer expires in {count} minutes": "計時器將在 {count} 分鐘後到期",
+    "Timer expires in under one minute": "計時器將在不到一分鐘後到期",
+    "Due for daily purge": "等待每日永久刪除工作",
+    "Purge timer expires at {date}.": "永久刪除計時器將於 {date} 到期。",
+    "Restore returns quarantined folders without overwriting an existing destination. Conflicts can be skipped or restored with another name.": "復原會傳回隔離的資料夾，而不覆蓋現有目標。可以跳過衝突或使用其他名稱恢復。",
+    "The daily job checks folders for permanent deletion after their timers expire.": "每日工作會檢查計時器已到期的資料夾能否永久刪除。",
+    "Automatic purge is inactive": "自動刪除未啟用",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "刪除日期已儲存，但無法安裝每日刪除工作。請重新設定刪除日期或重新安裝外掛程式以重試。"
   }
 }

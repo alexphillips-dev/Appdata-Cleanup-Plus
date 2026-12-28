@@ -30,6 +30,18 @@ try {
     $idx++;
   }
   if ($install === null || $prune === null || $install >= $prune) throw new RuntimeException('Prune only after installation.');
+  $scripts = $manifest->xpath('//FILE/INLINE');
+  $all = implode("\n", array_map('strval', $scripts));
+  $setup = implode("\n", array_map('strval', $manifest->xpath('//FILE[not(@Method="remove")]/INLINE')));
+  if (strpos($setup, 'scheduled-purge.php --install-job') === false) throw new RuntimeException('The installer must restore the daily purge job.');
+  preg_match('~^/usr/bin/php (\S+/scheduled-purge\.php --install-job.*)$~m', $setup, $jobLine);
+  foreach (array('false' => true, 'true' => false) as $result => $warns) {
+    $jobOutput = array();
+    exec('bash -eu -c ' . escapeshellarg($result . ' ' . $jobLine[1]), $jobOutput, $status);
+    if ($status || (strpos(implode('', $jobOutput), 'WARNING: The daily purge job could not be installed.') === 0) !== $warns) throw new RuntimeException('The installer must warn, and go on, only when the daily purge job is missing.');
+  }
+  if (!preg_match('~^rm -f /etc/cron\.d/appdata\.cleanup\.plus$~m', $all) || preg_match('~>\s*/etc/cron\.d/~', $all)) throw new RuntimeException('The hourly job of earlier versions must go.');
+  if (!preg_match('~^rm -f .*/etc/cron\.daily/appdata\.cleanup\.plus(\s|$)~m', (string)$manifest->xpath('//FILE[@Method="remove"]/INLINE')[0])) throw new RuntimeException('Removal must delete the daily purge job.');
   touch($root . '/' . $old);
   touch($root . '/' . $outside);
   exec('bash -eu -c ' . escapeshellarg($script), $output, $status);

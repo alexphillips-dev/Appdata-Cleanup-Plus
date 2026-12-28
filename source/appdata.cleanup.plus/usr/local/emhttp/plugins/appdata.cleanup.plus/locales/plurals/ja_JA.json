@@ -92,6 +92,15 @@
   "Purges in {count} minutes": {
     "other": "{count}分でパージ"
   },
+  "Timer expires in {count} days": {
+    "other": "あと{count}日でタイマーが切れます"
+  },
+  "Timer expires in {count} hours": {
+    "other": "あと{count}時間でタイマーが切れます"
+  },
+  "Timer expires in {count} minutes": {
+    "other": "あと{count}分でタイマーが切れます"
+  },
   "{count} child datasets": {
     "other": "{count} つの子データセット"
   },

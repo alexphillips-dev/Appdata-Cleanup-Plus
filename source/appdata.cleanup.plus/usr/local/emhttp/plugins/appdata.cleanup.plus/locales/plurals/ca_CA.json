@@ -154,6 +154,21 @@
     "many": "Purga en {count} minuts",
     "other": "Purga en {count} minuts"
   },
+  "Timer expires in {count} days": {
+    "one": "El temporitzador venç d’aquí a {count} dia",
+    "many": "El temporitzador venç d’aquí a {count} dies",
+    "other": "El temporitzador venç d’aquí a {count} dies"
+  },
+  "Timer expires in {count} hours": {
+    "one": "El temporitzador venç d’aquí a {count} hora",
+    "many": "El temporitzador venç d’aquí a {count} hores",
+    "other": "El temporitzador venç d’aquí a {count} hores"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "El temporitzador venç d’aquí a {count} minut",
+    "many": "El temporitzador venç d’aquí a {count} minuts",
+    "other": "El temporitzador venç d’aquí a {count} minuts"
+  },
   "{count} child datasets": {
     "one": "{count} conjunt de dades secundari",
     "many": "{count} conjunts de dades infantils",

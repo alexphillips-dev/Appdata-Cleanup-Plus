@@ -185,6 +185,24 @@
     "few": "Očisti v {count} minutah",
     "other": "Očisti v {count} minutah"
   },
+  "Timer expires in {count} days": {
+    "one": "Časovnik poteče čez {count} dan",
+    "two": "Časovnik poteče čez {count} dneva",
+    "few": "Časovnik poteče čez {count} dni",
+    "other": "Časovnik poteče čez {count} dni"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Časovnik poteče čez {count} uro",
+    "two": "Časovnik poteče čez {count} uri",
+    "few": "Časovnik poteče čez {count} ure",
+    "other": "Časovnik poteče čez {count} ur"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Časovnik poteče čez {count} minuto",
+    "two": "Časovnik poteče čez {count} minuti",
+    "few": "Časovnik poteče čez {count} minute",
+    "other": "Časovnik poteče čez {count} minut"
+  },
   "{count} child datasets": {
     "one": "{count} podrejeni nabor podatkov",
     "two": "{count} podrejeni nizi podatkov",

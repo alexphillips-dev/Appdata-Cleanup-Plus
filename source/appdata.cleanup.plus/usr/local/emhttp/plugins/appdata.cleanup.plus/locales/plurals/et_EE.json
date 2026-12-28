@@ -123,6 +123,18 @@
     "one": "Puhastamine {count} minutiga",
     "other": "Puhastab {count} minutiga"
   },
+  "Timer expires in {count} days": {
+    "one": "Taimer lõpeb {count} päeva pärast",
+    "other": "Taimer lõpeb {count} päeva pärast"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Taimer lõpeb {count} tunni pärast",
+    "other": "Taimer lõpeb {count} tunni pärast"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Taimer lõpeb {count} minuti pärast",
+    "other": "Taimer lõpeb {count} minuti pärast"
+  },
   "{count} child datasets": {
     "one": "{count} lapse andmestik",
     "other": "{count} alamandmestikku"

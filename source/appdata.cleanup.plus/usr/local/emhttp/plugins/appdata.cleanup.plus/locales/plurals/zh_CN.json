@@ -92,6 +92,15 @@
   "Purges in {count} minutes": {
     "other": "将在 {count} 分钟后永久删除"
   },
+  "Timer expires in {count} days": {
+    "other": "计时器将在 {count} 天后到期"
+  },
+  "Timer expires in {count} hours": {
+    "other": "计时器将在 {count} 小时后到期"
+  },
+  "Timer expires in {count} minutes": {
+    "other": "计时器将在 {count} 分钟后到期"
+  },
   "{count} child datasets": {
     "other": "{count} 个子数据集"
   },

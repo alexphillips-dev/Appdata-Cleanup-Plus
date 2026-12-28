@@ -154,6 +154,21 @@
     "few": "Čišćenje za {count} minute",
     "other": "Čišćenje za {count} minuta"
   },
+  "Timer expires in {count} days": {
+    "one": "Tajmer ističe za {count} dan",
+    "few": "Tajmer ističe za {count} dana",
+    "other": "Tajmer ističe za {count} dana"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Tajmer ističe za {count} sat",
+    "few": "Tajmer ističe za {count} sata",
+    "other": "Tajmer ističe za {count} sati"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Tajmer ističe za {count} minutu",
+    "few": "Tajmer ističe za {count} minute",
+    "other": "Tajmer ističe za {count} minuta"
+  },
   "{count} child datasets": {
     "one": "{count} dječji skup podataka",
     "few": "{count} dječja skupa podataka",

@@ -92,6 +92,15 @@
   "Purges in {count} minutes": {
     "other": "Membersihkan dalam {count} menit"
   },
+  "Timer expires in {count} days": {
+    "other": "Pengatur waktu berakhir dalam {count} hari"
+  },
+  "Timer expires in {count} hours": {
+    "other": "Pengatur waktu berakhir dalam {count} jam"
+  },
+  "Timer expires in {count} minutes": {
+    "other": "Pengatur waktu berakhir dalam {count} menit"
+  },
   "{count} child datasets": {
     "other": "{count} kumpulan data anak"
   },

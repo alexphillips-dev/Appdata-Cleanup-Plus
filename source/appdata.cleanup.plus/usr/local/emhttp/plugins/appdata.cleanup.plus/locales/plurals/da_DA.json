@@ -123,6 +123,18 @@
     "one": "Renser på {count} minut",
     "other": "Renser på {count} minutter"
   },
+  "Timer expires in {count} days": {
+    "one": "Timeren udløber om {count} dag",
+    "other": "Timeren udløber om {count} dage"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Timeren udløber om {count} time",
+    "other": "Timeren udløber om {count} timer"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Timeren udløber om {count} minut",
+    "other": "Timeren udløber om {count} minutter"
+  },
   "{count} child datasets": {
     "one": "{count} børnedatasæt",
     "other": "{count} børnedatasæt"

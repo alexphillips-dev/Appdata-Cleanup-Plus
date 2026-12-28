@@ -167,14 +167,10 @@ function syncTrackedQuarantineEntriesToDefaultPurgeSchedule($settings, $previous
 function formatAppdataCleanupPlusFutureIntervalLabel($secondsRemaining) {
   $seconds = max(0, (int)$secondsRemaining);
   $units = array(
-    array("seconds" => 86400, "message" => "Purges in {count} days"),
-    array("seconds" => 3600, "message" => "Purges in {count} hours"),
-    array("seconds" => 60, "message" => "Purges in {count} minutes")
+    array("seconds" => 86400, "message" => "Timer expires in {count} days"),
+    array("seconds" => 3600, "message" => "Timer expires in {count} hours"),
+    array("seconds" => 60, "message" => "Timer expires in {count} minutes")
   );
-
-  if ( $seconds < 60 ) {
-    return "Purges in under one minute";
-  }
 
   foreach ( $units as $unit ) {
     if ( $seconds >= $unit["seconds"] ) {
@@ -183,7 +179,7 @@ function formatAppdataCleanupPlusFutureIntervalLabel($secondsRemaining) {
     }
   }
 
-  return "Purges in under one minute";
+  return "Timer expires in under one minute";
 }
 
 function buildAppdataCleanupPlusScheduledPurgeMeta($purgeAt) {
@@ -205,7 +201,7 @@ function buildAppdataCleanupPlusScheduledPurgeMeta($purgeAt) {
   }
 
   if ( $secondsRemaining <= 0 ) {
-    $badgeLabel = "Due now";
+    $badgeLabel = "Due for daily purge";
     $tone = "is-blocked";
   } else {
     $badgeLabel = formatAppdataCleanupPlusFutureIntervalLabel($secondsRemaining);
@@ -281,6 +277,12 @@ function normalizeAppdataCleanupPlusQuarantineRecord($record) {
   if ($normalized["purgeScheduleSource"] === "disabled") $normalized["purgeAt"] = "";
 
   return $normalized;
+}
+
+// The one rule for "has a purge timer", for the worker and for its daily job.
+function appdataCleanupPlusQuarantinePurgeTimestamp($record) {
+  $purgeAt = normalizeAppdataCleanupPlusQuarantineRecord($record)["purgeAt"];
+  return $purgeAt !== "" ? (int)strtotime($purgeAt) : 0;
 }
 
 function appdataCleanupPlusQuarantineEntryMarkerFile($destination) {
@@ -819,7 +821,7 @@ function updateTrackedQuarantinePurgeSchedule($entries, $mode, $purgeAfterDays=0
       $results[] = array_merge($result, array(
         "status" => "scheduled",
         "message" => $scheduledPurgeAt !== ""
-          ? acpMessage("Scheduled to purge on {date}.", array("date" => formatDateTimeLabel(strtotime($scheduledPurgeAt))))
+          ? acpMessage("Purge timer expires at {date}.", array("date" => formatDateTimeLabel(strtotime($scheduledPurgeAt))))
           : ($effectiveDays === 1 ? acpMessage("Scheduled to purge in {count} day.", array("count" => $effectiveDays)) : acpMessage("Scheduled to purge in {count} days.", array("count" => $effectiveDays))),
         "purgeAt" => $scheduledPurgeAt
       ));
@@ -849,7 +851,8 @@ function updateTrackedQuarantinePurgeSchedule($entries, $mode, $purgeAfterDays=0
   return array(
     "action" => $normalizedMode === "set" ? "schedule-purge" : "clear-purge-schedule",
     "results" => $results,
-    "summary" => buildQuarantinePurgeScheduleSummary($results)
+    "summary" => buildQuarantinePurgeScheduleSummary($results),
+    "warnings" => $saved ? appdataCleanupPlusScheduledPurgeWarnings() : array()
   );
 }
 
@@ -1705,7 +1708,7 @@ function executeQuarantineManagerAction($entries, $action, $options=array()) {
 function sweepExpiredAppdataCleanupPlusQuarantineEntries() {
   $dueEntries = array();
   getAppdataCleanupPlusSafetySettings();
-  $registry = pruneMissingAppdataCleanupPlusQuarantineRecords(getAppdataCleanupPlusQuarantineRegistry());
+  $registry = getAppdataCleanupPlusQuarantineRegistry();
   $nowTimestamp = time();
   $execution = array(
     "action" => "scheduled-purge",
@@ -1714,13 +1717,15 @@ function sweepExpiredAppdataCleanupPlusQuarantineEntries() {
   );
 
   foreach ( $registry as $record ) {
-    $normalized = normalizeAppdataCleanupPlusQuarantineRecord($record);
-    $purgeTimestamp = $normalized["purgeAt"] !== "" ? strtotime($normalized["purgeAt"]) : 0;
+    $purgeTimestamp = appdataCleanupPlusQuarantinePurgeTimestamp($record);
 
     if ( $purgeTimestamp && $purgeTimestamp <= $nowTimestamp ) {
-      $dueEntries[] = $normalized;
+      $dueEntries[] = normalizeAppdataCleanupPlusQuarantineRecord($record);
     }
   }
+
+  // Look at the disks only for entries that are due.
+  $dueEntries = array_values(pruneMissingAppdataCleanupPlusQuarantineRecords($dueEntries));
 
   if ( empty($dueEntries) ) {
     return $execution;

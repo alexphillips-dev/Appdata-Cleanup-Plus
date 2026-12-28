@@ -123,6 +123,18 @@
     "one": "در {count} دقیقه پاک می شود",
     "other": "در {count} دقیقه پاک می شود"
   },
+  "Timer expires in {count} days": {
+    "one": "زمان‌سنج تا {count} روز دیگر پایان می‌یابد",
+    "other": "زمان‌سنج تا {count} روز دیگر پایان می‌یابد"
+  },
+  "Timer expires in {count} hours": {
+    "one": "زمان‌سنج تا {count} ساعت دیگر پایان می‌یابد",
+    "other": "زمان‌سنج تا {count} ساعت دیگر پایان می‌یابد"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "زمان‌سنج تا {count} دقیقه دیگر پایان می‌یابد",
+    "other": "زمان‌سنج تا {count} دقیقه دیگر پایان می‌یابد"
+  },
   "{count} child datasets": {
     "one": "{count} مجموعه داده فرزند",
     "other": "{count} مجموعه داده کودک"

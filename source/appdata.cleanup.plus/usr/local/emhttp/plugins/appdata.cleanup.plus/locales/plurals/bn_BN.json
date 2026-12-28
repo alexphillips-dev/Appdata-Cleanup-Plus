@@ -123,6 +123,18 @@
     "one": "{count} মিনিটের মধ্যে পরিষ্কার করে",
     "other": "{count} মিনিটের মধ্যে পরিষ্কার করে"
   },
+  "Timer expires in {count} days": {
+    "one": "{count} দিন পরে টাইমার শেষ হবে",
+    "other": "{count} দিন পরে টাইমার শেষ হবে"
+  },
+  "Timer expires in {count} hours": {
+    "one": "{count} ঘণ্টা পরে টাইমার শেষ হবে",
+    "other": "{count} ঘণ্টা পরে টাইমার শেষ হবে"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "{count} মিনিট পরে টাইমার শেষ হবে",
+    "other": "{count} মিনিট পরে টাইমার শেষ হবে"
+  },
   "{count} child datasets": {
     "one": "{count} চাইল্ড ডেটাসেট",
     "other": "{count} শিশু ডেটাসেট"

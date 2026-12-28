@@ -226,24 +226,30 @@ for (const [locale, definition] of Object.entries(locales)) {
     assert.ok(!payload.history.message.includes('folders were deleted') && !payload.history.message.includes('items were submitted'));
     assert.ok(!fixture.legacyImpact.includes('Recursive destroy'));
     assert.equal(fixture.oldImpact, fixture.legacyImpact, 'Legacy stored impact uses current complete messages');
-    for (const timer of fixture.purgeTimers) assert.ok(!timer.includes('Purges in'), `${locale}: purge countdown`);
+    for (const timer of fixture.purgeTimers) assert.ok(!/Purges in|Timer expires in/.test(timer), `${locale}: purge countdown`);
   }
+  assert.deepEqual(fixture.purgeTimers, [
+    ACP.tr('Timer expires in under one minute'),
+    ACP.plural('Timer expires in {count} minutes',1), ACP.plural('Timer expires in {count} minutes',2),
+    ACP.plural('Timer expires in {count} hours',1), ACP.plural('Timer expires in {count} hours',2),
+    ACP.plural('Timer expires in {count} days',1), ACP.plural('Timer expires in {count} days',21)
+  ], `${locale}: PHP and browser timer labels must agree`);
   if (locale === 'pl_PL') assert.equal(flow.buildActionConfirmButtonText(flow.buildOperationContext('delete',[{storageKind:'filesystem'}]),1),'Usuń 1 folder');
   if (locale === 'de_DE') assert.equal(flow.buildActionConfirmButtonText(flow.buildOperationContext('quarantine',[exampleFolder]),1),'1 Ordner in die Quarantäne verschieben');
   if (locale === 'ja_JA') assert.equal(ACP.plural('Delete {count} folders',2),'2 個のフォルダーを削除');
   if (locale === 'ar_AR') assert.equal(ACP.plural('{count} snapshots',2),'لقطتان');
   assert.equal(fixture.snapshotImpact, ACP.plural('Destroy will also remove {count} snapshots.',2));
   if (locale === 'ar_AR') {
-    assert.equal(fixture.purgeTimers[2],'الحذف النهائي خلال دقيقتين');
-    assert.equal(fixture.purgeTimers[4],'الحذف النهائي خلال ساعتين');
+    assert.equal(fixture.purgeTimers[2],'ينتهي المؤقت بعد دقيقتين');
+    assert.equal(fixture.purgeTimers[4],'ينتهي المؤقت بعد ساعتين');
   }
   if (locale === 'ga_IE') {
     assert.ok(fixture.purgeTimers.every(timer=>!timer.includes('Purges')));
     assert.equal(fixture.snapshotImpact,'Bainfear na seatanna ZFS freisin. Líon na seatanna: 2.');
   }
   if (locale === 'zh_TW') {
-    assert.equal(fixture.purgeTimers[2],'2 分鐘後永久刪除');
-    assert.equal(fixture.purgeTimers[4],'2 小時後永久刪除');
+    assert.equal(fixture.purgeTimers[2],'計時器將在 2 分鐘後到期');
+    assert.equal(fixture.purgeTimers[4],'計時器將在 2 小時後到期');
     assert.ok(payload.scanWarningMessage.includes('顯示部分結果'));
     assert.ok(!/[显缩应项钟时]/u.test(payload.scanWarningMessage));
   }

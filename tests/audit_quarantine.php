@@ -300,6 +300,15 @@ SH
   $response = aqFinish(aqStart(array(PHP_BINARY, __DIR__ . "/audit_quarantine_worker.php", $root, "settings", "100")));
   $payload = json_decode($response[1], true);
   aqCheck(is_array($payload) && $payload["ok"] && $payload["settings"]["defaultQuarantinePurgeDays"] === 100 && getAppdataCleanupPlusQuarantineRegistry()["fault"]["purgeAt"] === buildAppdataCleanupPlusDefaultPurgeAtForTimestamp(array("defaultQuarantinePurgeDays" => 100), strtotime($fault["quarantinedAt"])), "Valid100-day retention must persist and schedule the full100days.");
+  aqCheck($payload["warnings"] === array(), "A saved default without a job problem must not warn.");
+  putenv("APPDATA_CLEANUP_PLUS_PURGE_JOB_FILE=" . $root . "/missing/daily-job");
+  $blockedEntry = aqEntry($root, "blocked-job", array("purgeScheduleSource" => "manual"));
+  foreach (array(array("settings", "100"), array("schedule", $blockedEntry["id"])) as $arguments) {
+    $response = aqFinish(aqStart(array_merge(array(PHP_BINARY, __DIR__ . "/audit_quarantine_worker.php", $root), $arguments)));
+    $payload = json_decode($response[1], true);
+    aqCheck(is_array($payload) && $payload["ok"] && count($payload["warnings"]) === 1, "The API must report a missing daily purge job while timers remain: " . $arguments[0]);
+  }
+  putenv("APPDATA_CLEANUP_PLUS_PURGE_JOB_FILE");
   aqCheck(getAppdataCleanupPlusQuarantineRegistry()["legacy-fault"]["purgeAt"] === "" && getAppdataCleanupPlusQuarantineRegistry()["manual"]["purgeAt"] === $manual["purgeAt"], "A later global default must not arm paused legacy data or change explicit manual consent.");
   $journalSource = $root . "/source/journal-fault";
   mkdir($journalSource); file_put_contents($journalSource . "/keep.txt", "recoverable-journal-data");

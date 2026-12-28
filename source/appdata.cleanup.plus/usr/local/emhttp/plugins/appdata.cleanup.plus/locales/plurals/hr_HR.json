@@ -154,6 +154,21 @@
     "few": "Čisti za {count} minute",
     "other": "Čisti za {count} minuta"
   },
+  "Timer expires in {count} days": {
+    "one": "Odbrojavanje završava za {count} dan",
+    "few": "Odbrojavanje završava za {count} dana",
+    "other": "Odbrojavanje završava za {count} dana"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Odbrojavanje završava za {count} sat",
+    "few": "Odbrojavanje završava za {count} sata",
+    "other": "Odbrojavanje završava za {count} sati"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Odbrojavanje završava za {count} minutu",
+    "few": "Odbrojavanje završava za {count} minute",
+    "other": "Odbrojavanje završava za {count} minuta"
+  },
   "{count} child datasets": {
     "one": "{count} podređeni skup podataka",
     "few": "{count} podređena skupa podataka",

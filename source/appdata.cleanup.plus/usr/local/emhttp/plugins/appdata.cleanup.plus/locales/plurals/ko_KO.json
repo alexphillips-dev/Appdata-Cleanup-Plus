@@ -92,6 +92,15 @@
   "Purges in {count} minutes": {
     "other": "{count}분 안에 퍼지"
   },
+  "Timer expires in {count} days": {
+    "other": "{count}일 후 타이머 만료"
+  },
+  "Timer expires in {count} hours": {
+    "other": "{count}시간 후 타이머 만료"
+  },
+  "Timer expires in {count} minutes": {
+    "other": "{count}분 후 타이머 만료"
+  },
   "{count} child datasets": {
     "other": "하위 데이터 세트 {count}개"
   },

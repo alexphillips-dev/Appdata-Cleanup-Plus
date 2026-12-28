@@ -3,7 +3,7 @@
   "glossary": {
     "quarantine": "Move a folder into recoverable storage. This normally does not reclaim disk space.",
     "permanent delete": "Irreversible removal of an appdata folder or an exact ZFS dataset after explicit confirmation.",
-    "purge": "Permanently remove a quarantined folder; also applies when its scheduled purge time arrives.",
+    "purge": "Permanently remove a quarantined folder. A timer makes a folder eligible for the daily purge when it expires.",
     "restore": "Recover a quarantined folder or saved template without silently replacing an existing destination.",
     "Safe Mode": "Quarantine-first mode for movable folders. It is not a promise that all operations are reversible.",
     "cleanup preview": "Show the proposed action before any filesystem changes.",

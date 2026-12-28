@@ -123,6 +123,18 @@
     "one": "{count} dakikada temizlenir",
     "other": "{count} dakikada temizlenir"
   },
+  "Timer expires in {count} days": {
+    "one": "Zamanlayıcı {count} gün sonra sona erecek",
+    "other": "Zamanlayıcı {count} gün sonra sona erecek"
+  },
+  "Timer expires in {count} hours": {
+    "one": "Zamanlayıcı {count} saat sonra sona erecek",
+    "other": "Zamanlayıcı {count} saat sonra sona erecek"
+  },
+  "Timer expires in {count} minutes": {
+    "one": "Zamanlayıcı {count} dakika sonra sona erecek",
+    "other": "Zamanlayıcı {count} dakika sonra sona erecek"
+  },
   "{count} child datasets": {
     "one": "{count} alt veri kümesi",
     "other": "{count} alt veri kümesi"
