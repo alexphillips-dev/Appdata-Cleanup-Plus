@@ -914,7 +914,7 @@ putenv("APPDATA_CLEANUP_PLUS_PURGE_JOB_FILE=" . $purgeJobFile);
 $purgeJobEntry = array("id" => "purge-job", "name" => "purge-job", "sourcePath" => $stateRoot . "/purge-job-source", "destination" => $stateRoot . "/purge-job-offline", "quarantineRoot" => $stateRoot, "quarantinedAt" => "2026-03-30T12:30:00+00:00", "purgeAt" => "", "purgeScheduleSource" => "disabled");
 behaviorSmokeAssertTrue(setAppdataCleanupPlusQuarantineRegistry(array("purge-job" => $purgeJobEntry)) && ! file_exists($purgeJobFile), "Quarantined folders without a purge date need no daily job.");
 $purgeJobSetDate = function($date) {
-  return mutateAppdataCleanupPlusQuarantineRegistry(function($registry) use ($date) { $registry["purge-job"]["purgeAt"] = $date; return $registry; });
+  return mutateAppdataCleanupPlusQuarantineRegistry(function($registry) use ($date) { $registry["purge-job"]["purgeAt"] = $date; $registry["purge-job"]["purgeScheduleSource"] = $date === "" ? "disabled" : "manual"; return $registry; });
 };
 behaviorSmokeAssertTrue($purgeJobSetDate("2099-01-01T00:00:00+00:00") && is_file($purgeJobFile), "The first purge date should install the daily job.");
 @unlink($purgeJobFile);
@@ -929,10 +929,61 @@ file_put_contents(appdataCleanupPlusQuarantineRegistryFile(), "{invalid");
 behaviorSmokeAssertTrue(syncAppdataCleanupPlusScheduledPurgeJob() && is_file($purgeJobFile), "An unreadable registry must not remove the daily job.");
 file_put_contents(appdataCleanupPlusQuarantineRegistryFile(), $purgeJobSaved);
 behaviorSmokeAssertTrue($purgeJobSetDate("") && ! file_exists($purgeJobFile), "Clearing the last purge date should remove the daily job.");
-// A due entry on storage that is offline stays tracked, and is not purged.
-behaviorSmokeAssertTrue($purgeJobSetDate("2000-01-01T00:00:00+00:00"), "Offline due entry should be saved.");
+foreach ( array(array("2099-01-01T00:00:00+00:00", "disabled"), array("not a date", "manual"), array("not a date", "")) as $purgeJobStale ) {
+  setAppdataCleanupPlusQuarantineRegistry(array("purge-job" => array_merge($purgeJobEntry, array("purgeAt" => $purgeJobStale[0], "purgeScheduleSource" => $purgeJobStale[1]))));
+  behaviorSmokeAssertSame(false, file_exists($purgeJobFile), "A date the worker ignores needs no daily job: " . implode(" / ", $purgeJobStale));
+}
+
+// Destinations on this wrapper count every look at the disk, and are never there.
+class BehaviorSmokeOfflineDisk {
+  public static $checked = array();
+  public $context;
+  public function url_stat($path, $flags) { self::$checked[$path] = true; return false; }
+}
+stream_wrapper_register("acp-offline", "BehaviorSmokeOfflineDisk");
+$purgeJobSchedule = function($id, $date, $source) use ($purgeJobEntry) {
+  return array_merge($purgeJobEntry, array("id" => $id, "destination" => "acp-offline://" . $id, "purgeAt" => $date, "purgeScheduleSource" => $source));
+};
+$purgeJobEntries = array(
+  "due" => $purgeJobSchedule("due", "2000-01-01T00:00:00+00:00", "manual"),
+  "future" => $purgeJobSchedule("future", "2099-01-01T00:00:00+00:00", "manual"),
+  "unscheduled" => $purgeJobSchedule("unscheduled", "", "disabled")
+);
+setAppdataCleanupPlusQuarantineRegistry($purgeJobEntries);
+BehaviorSmokeOfflineDisk::$checked = array();
 $purgeJobExecution = sweepExpiredAppdataCleanupPlusQuarantineEntries();
-behaviorSmokeAssertTrue(empty($purgeJobExecution["results"]) && isset(getAppdataCleanupPlusQuarantineRegistry()["purge-job"]) && is_file($purgeJobFile), "A due entry on offline storage should wait for the next night.");
+behaviorSmokeAssertSame(array("acp-offline://due"), array_keys(BehaviorSmokeOfflineDisk::$checked), "Only the due destination should be looked up on disk.");
+behaviorSmokeAssertTrue(empty($purgeJobExecution["results"]) && getAppdataCleanupPlusQuarantineRegistry() === $purgeJobEntries && is_file($purgeJobFile), "A due entry on offline storage should keep its record and the job for the next night.");
+stream_wrapper_unregister("acp-offline");
+
+// Real folders: a failed job write, one timer of two cleared, and the last purge.
+$purgeJobEntries = array();
+foreach ( array("first", "second") as $purgeJobName ) {
+  $purgeJobDestination = $purgeJobRoot . "/quarantine/20260330-123000/mnt/user/appdata/" . $purgeJobName;
+  behaviorSmokeAssertTrue(ensureAppdataCleanupPlusDirectory($purgeJobDestination), "Purge job quarantine fixture should be created.");
+  $purgeJobEntries[$purgeJobName] = array_merge($purgeJobEntry, array("id" => $purgeJobName, "sourcePath" => "/mnt/user/appdata/" . $purgeJobName, "destination" => $purgeJobDestination, "quarantineRoot" => $purgeJobRoot . "/quarantine"));
+  writeAppdataCleanupPlusQuarantineEntryMarker($purgeJobEntries[$purgeJobName]);
+}
+setAppdataCleanupPlusQuarantineRegistry($purgeJobEntries);
+$purgeJobBlockedFile = $purgeJobRoot . "/missing/appdata.cleanup.plus";
+putenv("APPDATA_CLEANUP_PLUS_PURGE_JOB_FILE=" . $purgeJobBlockedFile);
+$purgeJobErrorLog = ini_set("error_log", $purgeJobRoot . "/error.log");
+$purgeJobUpdate = updateTrackedQuarantinePurgeSchedule($purgeJobEntries, "set", 0, "2099-01-01T00:00:00+00:00");
+$purgeJobOutput = array();
+exec(escapeshellarg(PHP_BINARY) . " " . escapeshellarg($purgeJobWorker) . " --install-job 2>&1", $purgeJobOutput, $purgeJobExitCode);
+ini_set("error_log", (string)$purgeJobErrorLog);
+behaviorSmokeAssertSame(1, $purgeJobExitCode, "The installer should see that the daily job could not be written.");
+behaviorSmokeAssertSame(array(2, 0), array($purgeJobUpdate["summary"]["scheduled"], $purgeJobUpdate["summary"]["errors"]), "A failed job write should not report the saved dates as lost.");
+behaviorSmokeAssertContains("could not be installed", implode(" ", $purgeJobUpdate["warnings"]), "A failed job write should be reported with the saved dates.");
+behaviorSmokeAssertTrue(getAppdataCleanupPlusQuarantineRegistry()["first"]["purgeAt"] !== "" && ! file_exists($purgeJobBlockedFile), "The date should be kept without a job.");
+mkdir($purgeJobRoot . "/missing");
+$purgeJobUpdate = updateTrackedQuarantinePurgeSchedule($purgeJobEntries, "set", 0, "2099-01-01T00:00:00+00:00");
+behaviorSmokeAssertTrue($purgeJobUpdate["warnings"] === array() && is_file($purgeJobBlockedFile), "Setting the same date again should install the job and end the warning.");
+$purgeJobUpdate = updateTrackedQuarantinePurgeSchedule(array($purgeJobEntries["second"]), "clear");
+behaviorSmokeAssertTrue($purgeJobUpdate["summary"]["cleared"] === 1 && is_file($purgeJobBlockedFile), "Clearing one of two timers should keep the job.");
+updateTrackedQuarantinePurgeSchedule(array($purgeJobEntries["first"]), "set", 0, "2000-01-01T00:00:00+00:00");
+$purgeJobExecution = sweepExpiredAppdataCleanupPlusQuarantineEntries();
+behaviorSmokeAssertTrue($purgeJobExecution["summary"]["purged"] === 1 && array_keys(getAppdataCleanupPlusQuarantineRegistry()) === array("second") && ! file_exists($purgeJobBlockedFile), "Purging the last scheduled folder should remove the job and keep the other folder.");
 putenv("APPDATA_CLEANUP_PLUS_PURGE_JOB_FILE");
 setAppdataCleanupPlusQuarantineRegistry($purgeJobRegistry);
 

@@ -2055,11 +2055,32 @@ function appdataCleanupPlusScheduledPurgeJobFile() {
   return appdataCleanupPlusConfiguredStateRoot() === "" ? "/etc/cron.daily/appdata.cleanup.plus" : "";
 }
 
-function appdataCleanupPlusHasPurgeDate($registry) {
-  foreach ( is_array($registry) ? $registry : array() as $record ) {
-    if ( is_array($record) && isset($record["purgeAt"]) && trim((string)$record["purgeAt"]) !== "" ) return true;
+function appdataCleanupPlusScheduledPurgeJobNeeded() {
+  try {
+    foreach ( getAppdataCleanupPlusQuarantineRegistry() as $record ) {
+      if ( appdataCleanupPlusQuarantinePurgeTimestamp($record) ) return true;
+    }
+    return false;
+  } catch ( AppdataCleanupPlusStateReadException $exception ) {
+    // Unreadable is not empty: keep the job, it reports the damage.
+    return true;
   }
-  return false;
+}
+
+function appdataCleanupPlusScheduledPurgeJob() {
+  return "#!/bin/sh\n/usr/bin/php " . escapeshellarg(dirname(__DIR__) . "/scripts/scheduled-purge.php") . " 2>&1 >/dev/null | /usr/bin/logger -t appdata.cleanup.plus-scheduled-purge\n";
+}
+
+function appdataCleanupPlusScheduledPurgeJobInstalled($jobFile) {
+  return is_file($jobFile) && is_executable($jobFile) && @file_get_contents($jobFile) === appdataCleanupPlusScheduledPurgeJob();
+}
+
+// A saved purge date does nothing without the job, so callers show this to the user.
+function appdataCleanupPlusScheduledPurgeWarnings() {
+  $jobFile = appdataCleanupPlusScheduledPurgeJobFile();
+  clearstatcache();
+  if ( $jobFile === "" || ! appdataCleanupPlusScheduledPurgeJobNeeded() || appdataCleanupPlusScheduledPurgeJobInstalled($jobFile) ) return array();
+  return array("Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.");
 }
 
 // The daily job exists only while an entry has a purge date.
@@ -2071,17 +2092,10 @@ function syncAppdataCleanupPlusScheduledPurgeJob() {
   if ( ! is_resource($lock) ) return false;
 
   try {
-    try {
-      $needed = appdataCleanupPlusHasPurgeDate(getAppdataCleanupPlusQuarantineRegistry());
-    } catch ( AppdataCleanupPlusStateReadException $exception ) {
-      // Unreadable is not empty: keep the job, it reports the damage.
-      $needed = true;
-    }
+    if ( ! appdataCleanupPlusScheduledPurgeJobNeeded() ) return ! file_exists($jobFile) || @unlink($jobFile);
 
-    if ( ! $needed ) return ! file_exists($jobFile) || @unlink($jobFile);
-
-    $job = "#!/bin/sh\n/usr/bin/php " . escapeshellarg(dirname(__DIR__) . "/scripts/scheduled-purge.php") . " 2>&1 >/dev/null | /usr/bin/logger -t appdata.cleanup.plus-scheduled-purge\n";
-    if ( @file_get_contents($jobFile) === $job && is_executable($jobFile) ) return true;
+    if ( appdataCleanupPlusScheduledPurgeJobInstalled($jobFile) ) return true;
+    $job = appdataCleanupPlusScheduledPurgeJob();
     $newFile = $jobFile . ".new"; // run-parts skips .new files
     if ( @file_put_contents($newFile, $job) === strlen($job) && @chmod($newFile, 0755) && @rename($newFile, $jobFile) ) return true;
     @unlink($newFile);

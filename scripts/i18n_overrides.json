@@ -14,7 +14,9 @@
     "Preview cleanup": "Voorskou skoonmaak",
     "Docker path mappings": "Docker-padkoppelings",
     "Review Docker path mappings": "Gaan Docker-padkoppelings na",
-    "Folders are deleted in the first nightly run after this time.": "Vouers word verwyder tydens die eerste nagtelike lopie ná hierdie tyd."
+    "Folders are deleted in the first nightly run after this time.": "Vouers word verwyder tydens die eerste nagtelike lopie ná hierdie tyd.",
+    "Automatic purge is inactive": "Outomatiese verwydering is onaktief",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Verwyderingsdatums is gestoor, maar die daaglikse verwyderingstaak kon nie geïnstalleer word nie. Stel weer 'n verwyderingsdatum of herinstalleer die inprop om weer te probeer."
   },
   "ar_AR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "يبحث Appdata Cleanup Plus عن مجلدات Docker appdata غير المستخدمة ومرشحي مجموعات بيانات ZFS المطابقة بدقة. تتيح لك لوحة التنظيف مراجعة العناصر ومحاكاة الإجراءات دون تغيير البيانات ووضعها في الحجر واستعادتها وعرض سجل التدقيق أو حذفها نهائيًا.",
@@ -39,7 +41,9 @@
     "Preview cleanup": "معاينة التنظيف",
     "Docker path mappings": "تعيينات مسارات Docker",
     "Review Docker path mappings": "مراجعة تعيينات مسارات Docker",
-    "Folders are deleted in the first nightly run after this time.": "تُحذف المجلدات في أول تشغيل ليلي بعد هذا الوقت."
+    "Folders are deleted in the first nightly run after this time.": "تُحذف المجلدات في أول تشغيل ليلي بعد هذا الوقت.",
+    "Automatic purge is inactive": "الحذف التلقائي غير نشط",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "تم حفظ تواريخ الحذف، لكن تعذر تثبيت مهمة الحذف اليومية. عيّن تاريخ الحذف مرة أخرى أو أعد تثبيت الإضافة لإعادة المحاولة."
   },
   "bn_BN": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus অব্যবহৃত Docker appdata ফোল্ডার এবং সুনির্দিষ্ট ZFS ডেটাসেটের সম্ভাব্য প্রার্থী খুঁজে বের করে। ক্লিনআপ ড্যাশবোর্ড থেকে আপনি এগুলি পর্যালোচনা, কোনো পরিবর্তন না করে কাজের ফলাফল পরীক্ষা, কোয়ারেন্টাইন, পুনরুদ্ধার, কার্যকলাপের ইতিহাস দেখা বা স্থায়ীভাবে মুছে ফেলতে পারেন।",
@@ -55,7 +59,9 @@
     "Preview cleanup": "ক্লিনআপের পূর্বরূপ",
     "Docker path mappings": "Docker পাথ ম্যাপিং",
     "Review Docker path mappings": "Docker পাথ ম্যাপিং দেখুন",
-    "Folders are deleted in the first nightly run after this time.": "এই সময়ের পরে প্রথম রাতের রানে ফোল্ডারগুলি মুছে ফেলা হয়।"
+    "Folders are deleted in the first nightly run after this time.": "এই সময়ের পরে প্রথম রাতের রানে ফোল্ডারগুলি মুছে ফেলা হয়।",
+    "Automatic purge is inactive": "স্বয়ংক্রিয় মুছে ফেলা নিষ্ক্রিয়",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "মুছে ফেলার তারিখ সংরক্ষিত হয়েছে, কিন্তু দৈনিক মুছে ফেলার কাজটি ইনস্টল করা যায়নি। আবার চেষ্টা করতে মুছে ফেলার তারিখ পুনরায় সেট করুন বা প্লাগইনটি পুনরায় ইনস্টল করুন।"
   },
   "bs_BA": {
     "Runtime locks": "Zaključavanja tokom rada",
@@ -102,7 +108,9 @@
     "Review Docker path mappings": "Pregledajte mapiranja putanja u Dockeru",
     "PREVIEW": "PREGLED",
     "tracked container paths": "zabilježene putanje kontejnera",
-    "Folders are deleted in the first nightly run after this time.": "Fascikle se brišu pri prvom noćnom pokretanju nakon ovog vremena."
+    "Folders are deleted in the first nightly run after this time.": "Fascikle se brišu pri prvom noćnom pokretanju nakon ovog vremena.",
+    "Automatic purge is inactive": "Automatsko brisanje nije aktivno",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Datumi brisanja su sačuvani, ali dnevni zadatak brisanja nije mogao biti instaliran. Ponovo postavite datum brisanja ili ponovo instalirajte dodatak da pokušate opet."
   },
   "ca_CA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus cerca carpetes Docker appdata sense ús i candidats de conjunts de dades ZFS amb coincidència exacta. El tauler de neteja permet revisar elements, simular accions sense fer canvis, posar-los en quarantena, restaurar-los, consultar l'historial o suprimir-los definitivament.",
@@ -118,7 +126,9 @@
     "Preview cleanup": "Vista prèvia de la neteja",
     "Docker path mappings": "Assignacions de rutes de Docker",
     "Review Docker path mappings": "Revisa les assignacions de rutes de Docker",
-    "Folders are deleted in the first nightly run after this time.": "Les carpetes se suprimeixen en la primera execució nocturna després d'aquesta hora."
+    "Folders are deleted in the first nightly run after this time.": "Les carpetes se suprimeixen en la primera execució nocturna després d'aquesta hora.",
+    "Automatic purge is inactive": "La purga automàtica està inactiva",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Les dates de purga s'han desat, però no s'ha pogut instal·lar la tasca diària de purga. Torneu a definir una data de purga o reinstal·leu el connector per tornar-ho a provar."
   },
   "cs_CZ": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus vyhledává nepoužívané složky Docker appdata a přesně odpovídající datové sady ZFS vhodné k posouzení. Panel čištění umožňuje položky zkontrolovat, simulovat akce bez změn, přesunout je do karantény, obnovit je, zobrazit historii nebo je trvale odstranit.",
@@ -134,7 +144,9 @@
     "Preview cleanup": "Náhled čištění",
     "Docker path mappings": "Mapování cest v Dockeru",
     "Review Docker path mappings": "Zkontrolovat mapování cest v Dockeru",
-    "Folders are deleted in the first nightly run after this time.": "Složky se smažou při prvním nočním spuštění po tomto čase."
+    "Folders are deleted in the first nightly run after this time.": "Složky se smažou při prvním nočním spuštění po tomto čase.",
+    "Automatic purge is inactive": "Automatické mazání není aktivní",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Data smazání byla uložena, ale denní úlohu mazání se nepodařilo nainstalovat. Nastavte datum smazání znovu nebo přeinstalujte plugin a zkuste to znovu."
   },
   "da_DA": {
     "Browser version": "Browserversion",
@@ -155,7 +167,9 @@
     "Preview cleanup": "Forhåndsvis oprydning",
     "Docker path mappings": "Stitilknytninger i Docker",
     "Review Docker path mappings": "Gennemgå stitilknytninger i Docker",
-    "Folders are deleted in the first nightly run after this time.": "Mapper slettes ved den første natlige kørsel efter dette tidspunkt."
+    "Folders are deleted in the first nightly run after this time.": "Mapper slettes ved den første natlige kørsel efter dette tidspunkt.",
+    "Automatic purge is inactive": "Automatisk sletning er inaktiv",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Sletningsdatoerne blev gemt, men det daglige sletningsjob kunne ikke installeres. Angiv en sletningsdato igen, eller geninstaller pluginet for at prøve igen."
   },
   "de_DE": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus findet ungenutzte Docker appdata-Ordner und exakt zugeordnete ZFS-Datensätze als Bereinigungskandidaten. Im Bereinigungs-Dashboard können Sie diese prüfen, Aktionen ohne Änderungen simulieren, Ordner in Quarantäne verschieben, wiederherstellen, den Verlauf einsehen oder dauerhaft löschen.",
@@ -174,7 +188,9 @@
     "Marked this scan": "In diesem Scan ausgewählt",
     "Docker path mappings": "Docker-Pfadzuordnungen",
     "Review Docker path mappings": "Docker-Pfadzuordnungen prüfen",
-    "Folders are deleted in the first nightly run after this time.": "Ordner werden beim ersten nächtlichen Lauf nach diesem Zeitpunkt gelöscht."
+    "Folders are deleted in the first nightly run after this time.": "Ordner werden beim ersten nächtlichen Lauf nach diesem Zeitpunkt gelöscht.",
+    "Automatic purge is inactive": "Automatisches Löschen ist inaktiv",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Die Löschtermine wurden gespeichert, aber der tägliche Löschauftrag konnte nicht installiert werden. Legen Sie erneut einen Löschtermin fest oder installieren Sie das Plugin neu, um es erneut zu versuchen."
   },
   "el_GR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Το Appdata Cleanup Plus εντοπίζει αχρησιμοποίητους φακέλους Docker appdata και υποψήφια σύνολα δεδομένων ZFS με ακριβή αντιστοίχιση. Από τον πίνακα καθαρισμού μπορείτε να τα εξετάσετε, να προσομοιώσετε ενέργειες χωρίς αλλαγές, να τα θέσετε σε καραντίνα, να τα επαναφέρετε, να δείτε το ιστορικό ή να τα διαγράψετε οριστικά.",
@@ -191,7 +207,9 @@
     "Docker path mappings": "Αντιστοιχίσεις διαδρομών Docker",
     "Review Docker path mappings": "Ελέγξτε τις αντιστοιχίσεις διαδρομών Docker",
     "tracked container paths": "καταγεγραμμένες διαδρομές κοντέινερ",
-    "Folders are deleted in the first nightly run after this time.": "Οι φάκελοι διαγράφονται στην πρώτη νυχτερινή εκτέλεση μετά από αυτήν την ώρα."
+    "Folders are deleted in the first nightly run after this time.": "Οι φάκελοι διαγράφονται στην πρώτη νυχτερινή εκτέλεση μετά από αυτήν την ώρα.",
+    "Automatic purge is inactive": "Η αυτόματη διαγραφή είναι ανενεργή",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Οι ημερομηνίες διαγραφής αποθηκεύτηκαν, αλλά δεν ήταν δυνατή η εγκατάσταση της ημερήσιας εργασίας διαγραφής. Ορίστε ξανά ημερομηνία διαγραφής ή επανεγκαταστήστε το πρόσθετο για να δοκιμάσετε ξανά."
   },
   "es_ES": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus busca carpetas Docker appdata sin uso y conjuntos de datos ZFS candidatos con coincidencia exacta. Desde el panel de limpieza puede revisarlos, simular acciones sin hacer cambios, ponerlos en cuarentena, restaurarlos, consultar el historial o eliminarlos permanentemente.",
@@ -207,7 +225,9 @@
     "Preview cleanup": "Vista previa de la limpieza",
     "Docker path mappings": "Asignaciones de rutas de Docker",
     "Review Docker path mappings": "Revisar las asignaciones de rutas de Docker",
-    "Folders are deleted in the first nightly run after this time.": "Las carpetas se eliminan en la primera ejecución nocturna después de esta hora."
+    "Folders are deleted in the first nightly run after this time.": "Las carpetas se eliminan en la primera ejecución nocturna después de esta hora.",
+    "Automatic purge is inactive": "La purga automática está inactiva",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Las fechas de purga se guardaron, pero no se pudo instalar la tarea diaria de purga. Vuelva a establecer una fecha de purga o reinstale el complemento para reintentarlo."
   },
   "et_EE": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus leiab kasutamata Docker appdata kaustad ja täpselt vastavad ZFS andmekogumid puhastamise kandidaatideks. Puhastuspaneelil saab neid üle vaadata, toiminguid muudatusteta proovida, karantiini panna, taastada, toimingute ajalugu vaadata või jäädavalt kustutada.",
@@ -223,7 +243,9 @@
     "Preview cleanup": "Puhastuse eelvaade",
     "Docker path mappings": "Dockeri teede vastendused",
     "Review Docker path mappings": "Vaata Dockeri teede vastendusi",
-    "Folders are deleted in the first nightly run after this time.": "Kaustad kustutatakse esimesel öisel käivitusel pärast seda aega."
+    "Folders are deleted in the first nightly run after this time.": "Kaustad kustutatakse esimesel öisel käivitusel pärast seda aega.",
+    "Automatic purge is inactive": "Automaatne kustutamine ei ole aktiivne",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Kustutamiskuupäevad salvestati, kuid igapäevast kustutamistööd ei saanud paigaldada. Uuesti proovimiseks määrake kustutamiskuupäev uuesti või paigaldage plugin uuesti."
   },
   "fa_FA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus پوشه‌های بلااستفادهٔ Docker appdata و نامزدهای مجموعه‌دادهٔ ZFS با تطبیق دقیق را پیدا می‌کند. در داشبورد پاکسازی می‌توانید موارد را بررسی کنید، عملیات را بدون ایجاد تغییر شبیه‌سازی کنید، آن‌ها را قرنطینه یا بازیابی کنید، سابقهٔ عملیات را ببینید یا آن‌ها را برای همیشه حذف کنید.",
@@ -240,7 +262,9 @@
     "Docker path mappings": "نگاشت مسیرهای Docker",
     "Review Docker path mappings": "بررسی نگاشت مسیرهای Docker",
     "PREVIEW": "پیش‌نمایش",
-    "Folders are deleted in the first nightly run after this time.": "پوشه‌ها در اولین اجرای شبانه پس از این زمان حذف می‌شوند."
+    "Folders are deleted in the first nightly run after this time.": "پوشه‌ها در اولین اجرای شبانه پس از این زمان حذف می‌شوند.",
+    "Automatic purge is inactive": "حذف خودکار غیرفعال است",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "تاریخ‌های حذف ذخیره شدند، اما کار حذف روزانه نصب نشد. برای تلاش دوباره، تاریخ حذف را دوباره تنظیم کنید یا افزونه را دوباره نصب کنید."
   },
   "fi_FI": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus etsii käyttämättömiä Docker appdata-kansioita ja täsmällisesti vastaavia ZFS-tietojoukkoja puhdistusehdokkaiksi. Puhdistusnäkymässä voit tarkistaa ne, simuloida toimintoja ilman muutoksia, siirtää ne karanteeniin, palauttaa ne, tarkastella historiaa tai poistaa ne pysyvästi.",
@@ -256,7 +280,9 @@
     "Preview cleanup": "Esikatsele puhdistusta",
     "Docker path mappings": "Dockerin polkumääritykset",
     "Review Docker path mappings": "Tarkista Dockerin polkumääritykset",
-    "Folders are deleted in the first nightly run after this time.": "Kansiot poistetaan ensimmäisessä yöajossa tämän ajan jälkeen."
+    "Folders are deleted in the first nightly run after this time.": "Kansiot poistetaan ensimmäisessä yöajossa tämän ajan jälkeen.",
+    "Automatic purge is inactive": "Automaattinen poisto ei ole käytössä",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Poistopäivät tallennettiin, mutta päivittäistä poistotehtävää ei voitu asentaa. Yritä uudelleen asettamalla poistopäivä uudelleen tai asentamalla lisäosa uudelleen."
   },
   "fr_FR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus recherche les dossiers Docker appdata inutilisés et les jeux de données ZFS candidats avec une correspondance exacte. Le tableau de nettoyage permet de les examiner, de simuler les actions sans modification, de les mettre en quarantaine, de les restaurer, de consulter l'historique ou de les supprimer définitivement.",
@@ -272,7 +298,9 @@
     "Preview cleanup": "Aperçu du nettoyage",
     "Docker path mappings": "Mappages de chemins Docker",
     "Review Docker path mappings": "Vérifier les mappages de chemins Docker",
-    "Folders are deleted in the first nightly run after this time.": "Les dossiers sont supprimés lors de la première exécution nocturne après cette heure."
+    "Folders are deleted in the first nightly run after this time.": "Les dossiers sont supprimés lors de la première exécution nocturne après cette heure.",
+    "Automatic purge is inactive": "La purge automatique est inactive",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Les dates de purge ont été enregistrées, mais la tâche de purge quotidienne n'a pas pu être installée. Définissez à nouveau une date de purge ou réinstallez le plugin pour réessayer."
   },
   "ga_IE": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Aimsíonn Appdata Cleanup Plus fillteáin Docker appdata nach bhfuil in úsáid agus tacair sonraí ZFS a mheaitseálann go beacht mar iarrthóirí glantacháin. Ón deais is féidir iad a athbhreithniú, gníomhartha a insamhladh gan athruithe, iad a chur i gcoraintín, iad a athchóiriú, an stair a fheiceáil nó iad a scriosadh go buan.",
@@ -298,7 +326,9 @@
     "Review Docker path mappings": "Seiceáil mapálacha cosán Docker",
     "PREVIEW": "RÉAMHAMHARC",
     "Move selected folders to quarantine": "Cuir na fillteáin roghnaithe i gcoraintín",
-    "Folders are deleted in the first nightly run after this time.": "Scriostar fillteáin sa chéad rith oíche tar éis an ama seo."
+    "Folders are deleted in the first nightly run after this time.": "Scriostar fillteáin sa chéad rith oíche tar éis an ama seo.",
+    "Automatic purge is inactive": "Tá an glanadh uathoibríoch neamhghníomhach",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Sábháladh na dátaí glanta, ach níorbh fhéidir an tasc glanta laethúil a shuiteáil. Socraigh dáta glanta arís nó athshuiteáil an breiseán chun triail eile a bhaint as."
   },
   "he_IL": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus מאתר תיקיות Docker appdata שאינן בשימוש ומועמדים של מערכי נתונים ZFS עם התאמה מדויקת. מלוח הניקוי אפשר לבדוק אותם, לדמות פעולות ללא שינויים, להעביר להסגר, לשחזר, לעיין בהיסטוריית הפעולות או למחוק לצמיתות.",
@@ -314,7 +344,9 @@
     "Preview cleanup": "תצוגה מקדימה של הניקוי",
     "Docker path mappings": "מיפויי נתיבים של Docker",
     "Review Docker path mappings": "בדוק את מיפויי הנתיבים של Docker",
-    "Folders are deleted in the first nightly run after this time.": "התיקיות נמחקות בהרצה הלילית הראשונה לאחר מועד זה."
+    "Folders are deleted in the first nightly run after this time.": "התיקיות נמחקות בהרצה הלילית הראשונה לאחר מועד זה.",
+    "Automatic purge is inactive": "המחיקה האוטומטית אינה פעילה",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "תאריכי המחיקה נשמרו, אך לא ניתן היה להתקין את משימת המחיקה היומית. הגדר שוב תאריך מחיקה או התקן מחדש את התוסף כדי לנסות שוב."
   },
   "hi_IN": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus अप्रयुक्त Docker appdata फ़ोल्डर और सटीक मिलान वाले संभावित ZFS डेटासेट खोजता है। क्लीनअप डैशबोर्ड से आप इन्हें जाँच सकते हैं, बिना बदलाव किए कार्रवाइयों का पूर्वाभ्यास कर सकते हैं, अलग रख सकते हैं, पुनर्स्थापित कर सकते हैं, गतिविधियों का इतिहास देख सकते हैं या स्थायी रूप से हटा सकते हैं।",
@@ -330,7 +362,9 @@
     "Preview cleanup": "सफ़ाई का पूर्वावलोकन करें",
     "Docker path mappings": "Docker पथ मैपिंग",
     "Review Docker path mappings": "Docker पथ मैपिंग जाँचें",
-    "Folders are deleted in the first nightly run after this time.": "इस समय के बाद की पहली रात्रिकालीन प्रक्रिया में फ़ोल्डर हटाए जाते हैं।"
+    "Folders are deleted in the first nightly run after this time.": "इस समय के बाद की पहली रात्रिकालीन प्रक्रिया में फ़ोल्डर हटाए जाते हैं।",
+    "Automatic purge is inactive": "स्वचालित विलोपन निष्क्रिय है",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "हटाने की तिथियां सहेजी गईं, लेकिन दैनिक विलोपन कार्य स्थापित नहीं हो सका। पुनः प्रयास करने के लिए हटाने की तिथि फिर से सेट करें या प्लगइन पुनः स्थापित करें।"
   },
   "hr_HR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus pronalazi nekorištene Docker appdata mape i točno podudarne ZFS skupove podataka koji su kandidati za čišćenje. Na nadzornoj ploči možete ih pregledati, simulirati radnje bez izmjena, staviti ih u karantenu, vratiti ih, pregledati povijest radnji ili ih trajno izbrisati.",
@@ -346,7 +380,9 @@
     "Preview cleanup": "Pregled čišćenja",
     "Docker path mappings": "Preslikavanja putanja u Dockeru",
     "Review Docker path mappings": "Pregledaj preslikavanja putanja u Dockeru",
-    "Folders are deleted in the first nightly run after this time.": "Mape se brišu pri prvom noćnom pokretanju nakon ovog vremena."
+    "Folders are deleted in the first nightly run after this time.": "Mape se brišu pri prvom noćnom pokretanju nakon ovog vremena.",
+    "Automatic purge is inactive": "Automatsko brisanje nije aktivno",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Datumi brisanja su spremljeni, ali dnevni zadatak brisanja nije bilo moguće instalirati. Ponovno postavite datum brisanja ili ponovno instalirajte dodatak za novi pokušaj."
   },
   "hu_HU": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Az Appdata Cleanup Plus megkeresi a nem használt Docker appdata-mappákat és a pontosan megfeleltetett ZFS-adatkészleteket mint tisztítási jelölteket. A tisztítási felületen áttekintheti őket, változtatások nélkül szimulálhatja a műveleteket, karanténba helyezheti vagy visszaállíthatja őket, megtekintheti az előzményeket, vagy véglegesen törölheti őket.",
@@ -369,7 +405,9 @@
     "Preview cleanup": "A tisztítás előnézete",
     "Docker path mappings": "Docker-útvonalak leképezése",
     "Review Docker path mappings": "Docker-útvonalak leképezésének ellenőrzése",
-    "Folders are deleted in the first nightly run after this time.": "A mappák az időpont utáni első éjszakai futáskor törlődnek."
+    "Folders are deleted in the first nightly run after this time.": "A mappák az időpont utáni első éjszakai futáskor törlődnek.",
+    "Automatic purge is inactive": "Az automatikus törlés inaktív",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "A törlési dátumok mentése megtörtént, de a napi törlési feladatot nem sikerült telepíteni. Az újrapróbáláshoz adjon meg újra egy törlési dátumot, vagy telepítse újra a bővítményt."
   },
   "id_ID": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus mencari folder Docker appdata yang tidak digunakan dan kandidat kumpulan data ZFS dengan kecocokan tepat. Dari dasbor pembersihan, Anda dapat meninjaunya, menyimulasikan tindakan tanpa perubahan, mengarantina, memulihkan, melihat riwayat tindakan, atau menghapusnya secara permanen.",
@@ -385,7 +423,9 @@
     "Preview cleanup": "Pratinjau pembersihan",
     "Docker path mappings": "Pemetaan jalur Docker",
     "Review Docker path mappings": "Periksa pemetaan jalur Docker",
-    "Folders are deleted in the first nightly run after this time.": "Folder dihapus pada proses malam pertama setelah waktu ini."
+    "Folders are deleted in the first nightly run after this time.": "Folder dihapus pada proses malam pertama setelah waktu ini.",
+    "Automatic purge is inactive": "Penghapusan otomatis tidak aktif",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Tanggal penghapusan telah disimpan, tetapi tugas penghapusan harian tidak dapat dipasang. Atur kembali tanggal penghapusan atau pasang ulang plugin untuk mencoba lagi."
   },
   "it_IT": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus cerca cartelle Docker appdata inutilizzate e set di dati ZFS candidati con corrispondenza esatta. Dal pannello di pulizia è possibile esaminarli, simulare le azioni senza modifiche, metterli in quarantena, ripristinarli, consultare la cronologia o eliminarli definitivamente.",
@@ -401,7 +441,9 @@
     "Preview cleanup": "Anteprima della pulizia",
     "Docker path mappings": "Mappature dei percorsi Docker",
     "Review Docker path mappings": "Controlla le mappature dei percorsi Docker",
-    "Folders are deleted in the first nightly run after this time.": "Le cartelle vengono eliminate nella prima esecuzione notturna dopo quest'ora."
+    "Folders are deleted in the first nightly run after this time.": "Le cartelle vengono eliminate nella prima esecuzione notturna dopo quest'ora.",
+    "Automatic purge is inactive": "L'eliminazione automatica non è attiva",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Le date di eliminazione sono state salvate, ma non è stato possibile installare l'attività giornaliera di eliminazione. Imposta di nuovo una data di eliminazione o reinstalla il plugin per riprovare."
   },
   "ja_JA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus は、未使用の Docker appdata フォルダーと、完全一致する ZFS データセットの候補を検出します。クリーンアップ画面で内容を確認し、変更を加えずに操作を試行したり、隔離、復元、操作履歴の確認、完全削除を行ったりできます。",
@@ -417,7 +459,9 @@
     "Preview cleanup": "クリーンアップのプレビュー",
     "Docker path mappings": "Docker パスのマッピング",
     "Review Docker path mappings": "Docker パスのマッピングを確認",
-    "Folders are deleted in the first nightly run after this time.": "フォルダーは、この時刻の後の最初の夜間処理で削除されます。"
+    "Folders are deleted in the first nightly run after this time.": "フォルダーは、この時刻の後の最初の夜間処理で削除されます。",
+    "Automatic purge is inactive": "自動削除は無効です",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "削除日時は保存されましたが、毎日の削除ジョブをインストールできませんでした。再試行するには、削除日時をもう一度設定するか、プラグインを再インストールしてください。"
   },
   "ko_KO": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus는 사용하지 않는 Docker appdata 폴더와 정확히 일치하는 ZFS 데이터 세트 후보를 찾습니다. 정리 대시보드에서 항목을 검토하고, 변경 없이 작업을 시뮬레이션하고, 격리하거나 복원하고, 작업 기록을 확인하거나 영구 삭제할 수 있습니다.",
@@ -433,7 +477,9 @@
     "Preview cleanup": "정리 미리보기",
     "Docker path mappings": "Docker 경로 매핑",
     "Review Docker path mappings": "Docker 경로 매핑 확인",
-    "Folders are deleted in the first nightly run after this time.": "폴더는 이 시간 이후 첫 야간 실행에서 삭제됩니다."
+    "Folders are deleted in the first nightly run after this time.": "폴더는 이 시간 이후 첫 야간 실행에서 삭제됩니다.",
+    "Automatic purge is inactive": "자동 삭제가 비활성 상태입니다",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "삭제 날짜는 저장되었지만 일일 삭제 작업을 설치하지 못했습니다. 다시 시도하려면 삭제 날짜를 다시 설정하거나 플러그인을 다시 설치하세요."
   },
   "lv_LV": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus atrod neizmantotas Docker appdata mapes un precīzi atbilstošas ZFS datu kopas kā tīrīšanas kandidātus. Tīrīšanas panelī varat tās pārskatīt, simulēt darbības bez izmaiņām, ievietot karantīnā, atjaunot, apskatīt darbību vēsturi vai neatgriezeniski dzēst.",
@@ -451,7 +497,9 @@
     "Docker path mappings": "Docker ceļu kartējumi",
     "Review Docker path mappings": "Pārbaudīt Docker ceļu kartējumus",
     "PREVIEW": "PRIEKŠSKATĪJUMS",
-    "Folders are deleted in the first nightly run after this time.": "Mapes tiek dzēstas pirmajā nakts izpildē pēc šī laika."
+    "Folders are deleted in the first nightly run after this time.": "Mapes tiek dzēstas pirmajā nakts izpildē pēc šī laika.",
+    "Automatic purge is inactive": "Automātiskā dzēšana nav aktīva",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Dzēšanas datumi tika saglabāti, bet ikdienas dzēšanas uzdevumu neizdevās instalēt. Lai mēģinātu vēlreiz, iestatiet dzēšanas datumu no jauna vai pārinstalējiet spraudni."
   },
   "nl_NL": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus zoekt ongebruikte Docker appdata-mappen en exact overeenkomende ZFS-datasets als kandidaten voor opschoning. Via het opschoningsdashboard kunt u ze beoordelen, acties zonder wijzigingen simuleren, in quarantaine plaatsen, herstellen, de actiegeschiedenis bekijken of permanent verwijderen.",
@@ -469,7 +517,9 @@
     "Preview cleanup": "Opschoning vooraf bekijken",
     "Docker path mappings": "Docker-padtoewijzingen",
     "Review Docker path mappings": "Docker-padtoewijzingen controleren",
-    "Folders are deleted in the first nightly run after this time.": "Mappen worden verwijderd bij de eerste nachtelijke uitvoering na dit tijdstip."
+    "Folders are deleted in the first nightly run after this time.": "Mappen worden verwijderd bij de eerste nachtelijke uitvoering na dit tijdstip.",
+    "Automatic purge is inactive": "Automatisch verwijderen is inactief",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "De verwijderdatums zijn opgeslagen, maar de dagelijkse verwijdertaak kon niet worden geïnstalleerd. Stel opnieuw een verwijderdatum in of installeer de plug-in opnieuw om het nog eens te proberen."
   },
   "no_NO": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus finner ubrukte Docker appdata-mapper og nøyaktig samsvarende ZFS-datasett som kandidater for opprydding. Fra oppryddingspanelet kan du gjennomgå dem, simulere handlinger uten endringer, sette dem i karantene, gjenopprette dem, se historikken eller slette dem permanent.",
@@ -485,7 +535,9 @@
     "Preview cleanup": "Forhåndsvis opprydding",
     "Docker path mappings": "Stitilordninger i Docker",
     "Review Docker path mappings": "Se gjennom stitilordninger i Docker",
-    "Folders are deleted in the first nightly run after this time.": "Mapper slettes ved den første nattlige kjøringen etter dette tidspunktet."
+    "Folders are deleted in the first nightly run after this time.": "Mapper slettes ved den første nattlige kjøringen etter dette tidspunktet.",
+    "Automatic purge is inactive": "Automatisk sletting er inaktiv",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Slettedatoene ble lagret, men den daglige slettejobben kunne ikke installeres. Angi en slettedato på nytt, eller installer programtillegget på nytt for å prøve igjen."
   },
   "pl_PL": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus wyszukuje nieużywane foldery Docker appdata i dokładnie dopasowane zbiory danych ZFS jako kandydatów do czyszczenia. Panel czyszczenia umożliwia ich przeglądanie, symulowanie działań bez zmian, przenoszenie do kwarantanny, przywracanie, sprawdzanie historii lub trwałe usuwanie.",
@@ -502,7 +554,9 @@
     "Preview cleanup": "Podgląd czyszczenia",
     "Docker path mappings": "Mapowania ścieżek w Dockerze",
     "Review Docker path mappings": "Sprawdź mapowania ścieżek w Dockerze",
-    "Folders are deleted in the first nightly run after this time.": "Foldery są usuwane podczas pierwszego nocnego uruchomienia po tym czasie."
+    "Folders are deleted in the first nightly run after this time.": "Foldery są usuwane podczas pierwszego nocnego uruchomienia po tym czasie.",
+    "Automatic purge is inactive": "Automatyczne usuwanie jest nieaktywne",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Daty usunięcia zostały zapisane, ale nie udało się zainstalować codziennego zadania usuwania. Ustaw datę usunięcia ponownie lub zainstaluj wtyczkę ponownie, aby spróbować jeszcze raz."
   },
   "pt_BR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus encontra pastas Docker appdata sem uso e conjuntos de dados ZFS candidatos com correspondência exata. No painel de limpeza, você pode revisá-los, simular ações sem fazer alterações, colocá-los em quarentena, restaurá-los, consultar o histórico ou excluí-los permanentemente.",
@@ -518,7 +572,9 @@
     "Preview cleanup": "Visualizar a limpeza",
     "Docker path mappings": "Mapeamentos de caminhos do Docker",
     "Review Docker path mappings": "Revisar mapeamentos de caminhos do Docker",
-    "Folders are deleted in the first nightly run after this time.": "As pastas são excluídas na primeira execução noturna após este horário."
+    "Folders are deleted in the first nightly run after this time.": "As pastas são excluídas na primeira execução noturna após este horário.",
+    "Automatic purge is inactive": "A exclusão automática está inativa",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "As datas de exclusão foram salvas, mas não foi possível instalar a tarefa diária de exclusão. Defina uma data de exclusão novamente ou reinstale o plugin para tentar de novo."
   },
   "pt_PT": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus encontra pastas Docker appdata sem utilização e conjuntos de dados ZFS candidatos com correspondência exata. No painel de limpeza, pode revê-los, simular ações sem efetuar alterações, colocá-los em quarentena, restaurá-los, consultar o histórico ou eliminá-los permanentemente.",
@@ -534,7 +590,9 @@
     "Preview cleanup": "Pré-visualizar a limpeza",
     "Docker path mappings": "Mapeamentos de caminhos do Docker",
     "Review Docker path mappings": "Rever mapeamentos de caminhos do Docker",
-    "Folders are deleted in the first nightly run after this time.": "As pastas são eliminadas na primeira execução noturna após esta hora."
+    "Folders are deleted in the first nightly run after this time.": "As pastas são eliminadas na primeira execução noturna após esta hora.",
+    "Automatic purge is inactive": "A eliminação automática está inativa",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "As datas de eliminação foram guardadas, mas não foi possível instalar a tarefa diária de eliminação. Defina novamente uma data de eliminação ou reinstale o plugin para tentar de novo."
   },
   "ro_RO": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus găsește dosare Docker appdata neutilizate și seturi de date ZFS candidate cu potrivire exactă. Din panoul de curățare le puteți verifica, simula acțiuni fără modificări, pune în carantină, restaura, consulta istoricul sau șterge definitiv.",
@@ -550,7 +608,9 @@
     "Preview cleanup": "Previzualizare curățare",
     "Docker path mappings": "Mapări ale căilor Docker",
     "Review Docker path mappings": "Verificați mapările căilor Docker",
-    "Folders are deleted in the first nightly run after this time.": "Folderele sunt șterse la prima rulare nocturnă după această oră."
+    "Folders are deleted in the first nightly run after this time.": "Folderele sunt șterse la prima rulare nocturnă după această oră.",
+    "Automatic purge is inactive": "Ștergerea automată este inactivă",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Datele de ștergere au fost salvate, dar sarcina zilnică de ștergere nu a putut fi instalată. Setați din nou o dată de ștergere sau reinstalați pluginul pentru a reîncerca."
   },
   "ru_RU": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus находит неиспользуемые папки Docker appdata и точно сопоставленные наборы данных ZFS как кандидатов на очистку. На панели очистки можно проверить их, смоделировать действия без изменений, поместить в карантин, восстановить, посмотреть историю действий или удалить навсегда.",
@@ -566,7 +626,9 @@
     "Preview cleanup": "Предпросмотр очистки",
     "Docker path mappings": "Сопоставления путей Docker",
     "Review Docker path mappings": "Проверить сопоставления путей Docker",
-    "Folders are deleted in the first nightly run after this time.": "Папки удаляются при первом ночном запуске после этого времени."
+    "Folders are deleted in the first nightly run after this time.": "Папки удаляются при первом ночном запуске после этого времени.",
+    "Automatic purge is inactive": "Автоматическое удаление неактивно",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Даты удаления сохранены, но ежедневное задание удаления установить не удалось. Чтобы повторить попытку, снова задайте дату удаления или переустановите плагин."
   },
   "sk_SK": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus vyhľadáva nepoužívané priečinky Docker appdata a presne zodpovedajúce množiny údajov ZFS ako kandidátov na čistenie. Na paneli čistenia ich môžete skontrolovať, simulovať akcie bez zmien, presunúť do karantény, obnoviť, zobraziť históriu alebo natrvalo odstrániť.",
@@ -582,7 +644,9 @@
     "Preview cleanup": "Náhľad čistenia",
     "Docker path mappings": "Mapovania ciest v Dockeri",
     "Review Docker path mappings": "Skontrolovať mapovania ciest v Dockeri",
-    "Folders are deleted in the first nightly run after this time.": "Priečinky sa odstránia pri prvom nočnom spustení po tomto čase."
+    "Folders are deleted in the first nightly run after this time.": "Priečinky sa odstránia pri prvom nočnom spustení po tomto čase.",
+    "Automatic purge is inactive": "Automatické mazanie nie je aktívne",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Dátumy odstránenia boli uložené, ale dennú úlohu mazania sa nepodarilo nainštalovať. Nastavte dátum odstránenia znova alebo preinštalujte plugin a skúste to znova."
   },
   "sl_SI": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus poišče neuporabljene mape Docker appdata in natančno ujemajoče se podatkovne zbirke ZFS kot kandidate za čiščenje. Na nadzorni plošči jih lahko pregledate, simulirate dejanja brez sprememb, postavite v karanteno, obnovite, pregledate zgodovino ali trajno izbrišete.",
@@ -600,7 +664,9 @@
     "Docker path mappings": "Preslikave poti Docker",
     "Review Docker path mappings": "Preglej preslikave poti Docker",
     "PREVIEW": "PREDOGLED",
-    "Folders are deleted in the first nightly run after this time.": "Mape se izbrišejo ob prvem nočnem zagonu po tem času."
+    "Folders are deleted in the first nightly run after this time.": "Mape se izbrišejo ob prvem nočnem zagonu po tem času.",
+    "Automatic purge is inactive": "Samodejno brisanje ni aktivno",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Datumi brisanja so shranjeni, vendar dnevnega opravila brisanja ni bilo mogoče namestiti. Za ponovni poskus znova nastavite datum brisanja ali znova namestite vtičnik."
   },
   "sr_RS": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus проналази некоришћене фасцикле Docker appdata и тачно подударне скупове података ZFS као кандидате за чишћење. На контролној табли можете их прегледати, симулирати радње без измена, ставити у карантин, вратити их, прегледати историју радњи или их трајно избрисати.",
@@ -616,7 +682,9 @@
     "Preview cleanup": "Преглед чишћења",
     "Docker path mappings": "Мапирања путања у систему Docker",
     "Review Docker path mappings": "Прегледај мапирања путања у систему Docker",
-    "Folders are deleted in the first nightly run after this time.": "Фасцикле се бришу при првом ноћном покретању након овог времена."
+    "Folders are deleted in the first nightly run after this time.": "Фасцикле се бришу при првом ноћном покретању након овог времена.",
+    "Automatic purge is inactive": "Аутоматско брисање није активно",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Датуми брисања су сачувани, али дневни задатак брисања није могао да се инсталира. Поново поставите датум брисања или поново инсталирајте додатак да бисте покушали поново."
   },
   "sv_SE": {
     "Runtime information": "Information om körmiljön",
@@ -634,7 +702,9 @@
     "Preview cleanup": "Förhandsgranska rensning",
     "Docker path mappings": "Sökvägsmappningar i Docker",
     "Review Docker path mappings": "Granska sökvägsmappningar i Docker",
-    "Folders are deleted in the first nightly run after this time.": "Mappar tas bort vid den första nattliga körningen efter den här tiden."
+    "Folders are deleted in the first nightly run after this time.": "Mappar tas bort vid den första nattliga körningen efter den här tiden.",
+    "Automatic purge is inactive": "Automatisk borttagning är inaktiv",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Borttagningsdatumen sparades, men det dagliga borttagningsjobbet kunde inte installeras. Ange ett borttagningsdatum igen eller installera om insticksprogrammet för att försöka igen."
   },
   "th_TH": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus ค้นหาโฟลเดอร์ Docker appdata ที่ไม่ได้ใช้งานและชุดข้อมูล ZFS ที่ตรงกันอย่างแม่นยำซึ่งเป็นรายการที่อาจทำความสะอาดได้ จากแดชบอร์ด คุณสามารถตรวจสอบรายการ จำลองการทำงานโดยไม่เปลี่ยนแปลงข้อมูล กักกัน กู้คืน ดูประวัติการทำงาน หรือลบอย่างถาวรได้",
@@ -653,7 +723,9 @@
     "Docker path mappings": "การแมปเส้นทาง Docker",
     "Review Docker path mappings": "ตรวจสอบการแมปเส้นทาง Docker",
     "tracked container paths": "เส้นทางคอนเทนเนอร์ที่บันทึกไว้",
-    "Folders are deleted in the first nightly run after this time.": "โฟลเดอร์จะถูกลบในการทำงานรอบกลางคืนครั้งแรกหลังจากเวลานี้"
+    "Folders are deleted in the first nightly run after this time.": "โฟลเดอร์จะถูกลบในการทำงานรอบกลางคืนครั้งแรกหลังจากเวลานี้",
+    "Automatic purge is inactive": "การลบอัตโนมัติไม่ทำงาน",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "บันทึกวันที่ลบแล้ว แต่ไม่สามารถติดตั้งงานลบรายวันได้ ตั้งวันที่ลบอีกครั้งหรือติดตั้งปลั๊กอินใหม่เพื่อลองอีกครั้ง"
   },
   "tr_TR": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus, kullanılmayan Docker appdata klasörlerini ve tam eşleşen ZFS veri kümesi adaylarını bulur. Temizleme panelinden bunları inceleyebilir, değişiklik yapmadan işlemleri simüle edebilir, karantinaya alabilir, geri yükleyebilir, işlem geçmişini görüntüleyebilir veya kalıcı olarak silebilirsiniz.",
@@ -670,7 +742,9 @@
     "Preview cleanup": "Temizlemeyi önizle",
     "Docker path mappings": "Docker yol eşlemeleri",
     "Review Docker path mappings": "Docker yol eşlemelerini incele",
-    "Folders are deleted in the first nightly run after this time.": "Klasörler bu saatten sonraki ilk gece çalıştırmasında silinir."
+    "Folders are deleted in the first nightly run after this time.": "Klasörler bu saatten sonraki ilk gece çalıştırmasında silinir.",
+    "Automatic purge is inactive": "Otomatik silme etkin değil",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Silme tarihleri kaydedildi ancak günlük silme görevi yüklenemedi. Yeniden denemek için silme tarihini tekrar ayarlayın veya eklentiyi yeniden yükleyin."
   },
   "uk_UA": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus знаходить невикористовувані папки Docker appdata і точно зіставлені набори даних ZFS як кандидати на очищення. На панелі очищення можна їх переглянути, змоделювати дії без змін, помістити в карантин, відновити, переглянути історію дій або видалити назавжди.",
@@ -686,7 +760,9 @@
     "Preview cleanup": "Попередній перегляд очищення",
     "Docker path mappings": "Зіставлення шляхів Docker",
     "Review Docker path mappings": "Перевірити зіставлення шляхів Docker",
-    "Folders are deleted in the first nightly run after this time.": "Папки видаляються під час першого нічного запуску після цього часу."
+    "Folders are deleted in the first nightly run after this time.": "Папки видаляються під час першого нічного запуску після цього часу.",
+    "Automatic purge is inactive": "Автоматичне видалення неактивне",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Дати видалення збережено, але щоденне завдання видалення не вдалося встановити. Щоб повторити спробу, знову встановіть дату видалення або перевстановіть плагін."
   },
   "vi_VN": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus tìm các thư mục Docker appdata không sử dụng và các tập dữ liệu ZFS ứng viên khớp chính xác. Từ bảng điều khiển dọn dẹp, bạn có thể xem xét, mô phỏng thao tác mà không thay đổi dữ liệu, cách ly, khôi phục, xem lịch sử thao tác hoặc xóa vĩnh viễn.",
@@ -702,7 +778,9 @@
     "Preview cleanup": "Xem trước thao tác dọn dẹp",
     "Docker path mappings": "Ánh xạ đường dẫn Docker",
     "Review Docker path mappings": "Kiểm tra ánh xạ đường dẫn Docker",
-    "Folders are deleted in the first nightly run after this time.": "Các thư mục bị xóa trong lần chạy ban đêm đầu tiên sau thời điểm này."
+    "Folders are deleted in the first nightly run after this time.": "Các thư mục bị xóa trong lần chạy ban đêm đầu tiên sau thời điểm này.",
+    "Automatic purge is inactive": "Tự động xóa không hoạt động",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "Ngày xóa đã được lưu nhưng không thể cài đặt tác vụ xóa hằng ngày. Hãy đặt lại ngày xóa hoặc cài đặt lại plugin để thử lại."
   },
   "zh_CN": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus 查找未使用的 Docker appdata 文件夹和精确匹配的 ZFS 数据集候选项。您可以在清理面板中查看这些项目、模拟操作而不更改数据、隔离、恢复、查看操作历史或永久删除。",
@@ -1313,7 +1391,9 @@
     "The quarantine registry is unavailable. Check Diagnostics in Tools.": "隔离区登记信息不可用。请在“工具”中查看“诊断”。",
     "ZFS backing could not be verified because the dataset inventory was unavailable.": "无法获取数据集清单，因此无法验证 ZFS 底层存储。",
     "no datasets available": "没有可用的数据集",
-    "Folders are deleted in the first nightly run after this time.": "文件夹会在此时间之后的首次夜间运行时删除。"
+    "Folders are deleted in the first nightly run after this time.": "文件夹会在此时间之后的首次夜间运行时删除。",
+    "Automatic purge is inactive": "自动删除未启用",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "删除日期已保存，但无法安装每日删除任务。请重新设置删除日期或重新安装插件以重试。"
   },
   "zh_TW": {
     "Appdata Cleanup Plus scans for unused Docker appdata folders and exact ZFS dataset candidates, then lets you review, dry run, quarantine, restore, audit, or permanently delete them from a guided cleanup dashboard.": "Appdata Cleanup Plus 尋找未使用的 Docker appdata 資料夾和精確比對的 ZFS 資料集候選項。您可以在清理面板中檢視這些項目、模擬操作而不變更資料、隔離、還原、檢視操作歷程或永久刪除。",
@@ -1357,6 +1437,8 @@
     "Restore with these names": "以這些名稱還原",
     "Move the selected folders to quarantine?": "要將選取的資料夾移至隔離區嗎？",
     "Folders and datasets found": "找到的資料夾和資料集",
-    "Folders are deleted in the first nightly run after this time.": "資料夾會在此時間之後的首次夜間執行時刪除。"
+    "Folders are deleted in the first nightly run after this time.": "資料夾會在此時間之後的首次夜間執行時刪除。",
+    "Automatic purge is inactive": "自動刪除未啟用",
+    "Purge dates were saved, but the daily purge job could not be installed. Set a purge date again or reinstall the plugin to retry.": "刪除日期已儲存，但無法安裝每日刪除工作。請重新設定刪除日期或重新安裝外掛程式以重試。"
   }
 }

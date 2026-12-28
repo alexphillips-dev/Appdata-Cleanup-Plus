@@ -283,6 +283,12 @@ function normalizeAppdataCleanupPlusQuarantineRecord($record) {
   return $normalized;
 }
 
+// The one rule for "has a purge timer", for the worker and for its daily job.
+function appdataCleanupPlusQuarantinePurgeTimestamp($record) {
+  $purgeAt = normalizeAppdataCleanupPlusQuarantineRecord($record)["purgeAt"];
+  return $purgeAt !== "" ? (int)strtotime($purgeAt) : 0;
+}
+
 function appdataCleanupPlusQuarantineEntryMarkerFile($destination) {
   $normalizedDestination = rtrim(trim((string)$destination), "/");
 
@@ -849,7 +855,8 @@ function updateTrackedQuarantinePurgeSchedule($entries, $mode, $purgeAfterDays=0
   return array(
     "action" => $normalizedMode === "set" ? "schedule-purge" : "clear-purge-schedule",
     "results" => $results,
-    "summary" => buildQuarantinePurgeScheduleSummary($results)
+    "summary" => buildQuarantinePurgeScheduleSummary($results),
+    "warnings" => $saved ? appdataCleanupPlusScheduledPurgeWarnings() : array()
   );
 }
 
@@ -1714,11 +1721,10 @@ function sweepExpiredAppdataCleanupPlusQuarantineEntries() {
   );
 
   foreach ( $registry as $record ) {
-    $normalized = normalizeAppdataCleanupPlusQuarantineRecord($record);
-    $purgeTimestamp = $normalized["purgeAt"] !== "" ? strtotime($normalized["purgeAt"]) : 0;
+    $purgeTimestamp = appdataCleanupPlusQuarantinePurgeTimestamp($record);
 
     if ( $purgeTimestamp && $purgeTimestamp <= $nowTimestamp ) {
-      $dueEntries[] = $normalized;
+      $dueEntries[] = normalizeAppdataCleanupPlusQuarantineRecord($record);
     }
   }
 

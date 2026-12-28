@@ -153,6 +153,44 @@ async function scheduling(page) {
   }
 }
 
+async function missingPurgeJob(page) {
+  const warning='Synthetic warning: the daily purge job is missing.';
+  const alertText=()=>page.locator('.sweet-alert:visible').innerText();
+  await page.evaluate(()=>{
+    window.quarantineResponse={entries:[{id:'quarantined-one',name:'Synthetic',originalPath:'/synthetic/appdata/one'}],summary:{count:1,sizeLabel:'0 B'}};
+    client.state.quarantine.loaded=true;
+    client.state.quarantine.entries=quarantineResponse.entries;
+    client.state.quarantine.selected={'quarantined-one':true};
+    client.openQuarantineManagerModal(false);
+  });
+  for(const warnings of [[warning],[]]) {
+    await page.locator('.acp-quarantine-schedule-at-input').evaluate(node=>{node.closest('details').open=true;});
+    await page.locator('.acp-quarantine-schedule-at-input').fill('2035-06-01T12:00');
+    await page.locator('[data-action="set-quarantine-purge-schedule"]').click();
+    await page.evaluate(warnings=>pending('updateQuarantinePurgeSchedule').deferred.resolve({ok:true,warnings,quarantine:quarantineResponse}),warnings);
+    assert.equal((await alertText()).includes(warning),warnings.length>0,'A saved timer without its daily job is reported, a working one is not');
+    if(warnings.length) {
+      await page.waitForSelector('.sweet-alert.visible');
+      await page.locator('.sweet-alert button.confirm').click();
+      await page.waitForSelector('.acp-quarantine-schedule-at-input',{state:'attached'});
+      await page.waitForTimeout(500);
+    }
+  }
+  await close(page);
+  await page.evaluate(warning=>{
+    client.saveSafetySettings({defaultQuarantinePurgeDays:7});
+    pending('saveSafetySettings').deferred.resolve({ok:true,warnings:[warning],settings:{defaultQuarantinePurgeDays:7},quarantine:quarantineResponse});
+  },warning);
+  assert.ok((await alertText()).includes(warning),'A saved default without the daily job is reported');
+  await close(page);
+  await page.evaluate(()=>{ client.state.selected={one:true}; client.startPrimaryActionFlow(); });
+  await page.waitForSelector('.sweet-alert.visible');
+  await page.locator('.sweet-alert button.confirm').click();
+  await page.waitForFunction(()=>pending('executeCandidateAction')?.data.operation === 'quarantine');
+  await page.evaluate(warning=>pending('executeCandidateAction').deferred.resolve({ok:true,operation:'quarantine',warnings:[warning],summary:{quarantined:1},results:[row('one',{status:'quarantined'})]}),warning);
+  await page.waitForFunction(warning=>document.querySelector('.acp-delete-results-modal')?.innerText.includes(warning),warning);
+}
+
 async function refreshedPurgeTimers(page) {
   await page.evaluate(() => {
     window.staleQuarantine = {id:'entry',name:'Synthetic',sourcePath:'/synthetic/appdata/entry',purgeScheduled:true,purgeAt:'2040-01-01T00:00:00Z',purgeBadgeLabel:'Old countdown marker'};
@@ -382,6 +420,7 @@ async function colors(page) {
   try {
     await check(browser,'AUD-08/09 native schedule inputs, New York',scheduling);
     await check(browser,'AUD-08/09 native schedule inputs, Tokyo',scheduling,{timezoneId:'Asia/Tokyo',version:'7.0'});
+    await check(browser,'missing daily purge job',missingPurgeJob);
     await check(browser,'default retention refresh fences older responses',refreshedPurgeTimers);
     await check(browser,'ZFS confirmation submits the reviewed scan and scope',zfsReviewSubmission);
     await check(browser,'AUD-10 settings preservation and reload',settings);

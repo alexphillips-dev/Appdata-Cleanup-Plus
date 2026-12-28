@@ -1738,7 +1738,7 @@ rm -rf /usr/local/emhttp/plugins/ca.cleanup.appdata/caHelp.page
 rm -rf /usr/local/emhttp/plugins/ca.cleanup.appdata
 rm -f /etc/cron.d/appdata.cleanup.plus
 # The daily purge job is only there while an entry has a purge date.
-/usr/bin/php &plugdir;/scripts/scheduled-purge.php --install-job
+/usr/bin/php &plugdir;/scripts/scheduled-purge.php --install-job &#124;&#124; echo "WARNING: The daily purge job could not be installed. Folders with a purge date are not deleted automatically. Set a purge date again or reinstall the plugin to retry."
 echo ""
 echo "----------------------------------------------------"
 echo " &name; has been installed."
