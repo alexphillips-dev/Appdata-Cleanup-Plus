@@ -2,17 +2,28 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "appdata.cleanup.plus">
 <!ENTITY author    "alexphillips-dev">
-<!ENTITY version "2026.12.28.01">
-<!ENTITY md5 "a67cd1a9798ca555af23d8e02409ed46">
+<!ENTITY version "2026.12.28.02">
+<!ENTITY md5 "206128f331dca919552ff91daf1d910d">
 <!ENTITY launch    "Settings/AppdataCleanupPlus">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 <!ENTITY github    "alexphillips-dev/Appdata-Cleanup-Plus">
-<!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/dev/plugins/&name;.plg">
+<!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/plugins/&name;.plg">
 ]>
 
 <PLUGIN name="&name;" author="&author;" version="&version;" min="7.0.0" launch="&launch;" pluginURL="&pluginURL;" icon="appdata.cleanup.plus.png" support="https://forums.unraid.net/topic/197975-plugin-appdata-cleanup-plus/">
 
 <CHANGES>
+###2026.12.28.02
+Includes all changes since stable 2026.12.10.02.
+
+- Scheduled quarantine purges now run with Unraid's daily jobs instead of every hour. The plugin installs the job when a purge timer is active and removes it when the last timer is cleared or completed.
+- The daily job checks storage only for folders whose timers have expired. Folders on offline storage stay scheduled for a later run.
+- The countdown shows when the timer expires. Permanent deletion can take place during the next daily run after that time. Updated the timer labels and Help in all 42 languages.
+- If the daily job cannot be installed, purge dates stay saved and the plugin explains how to retry. Saving a purge date again repairs a missing job.
+- Corrected Simplified Chinese cleanup, quarantine, permanent deletion and empty scan messages.
+- Fixed translations for saved warnings when a failed scheduled purge could not be paused. Older recorded container path labels are also translated, with container names and paths preserved.
+- Improved release checks for pull requests targeting the stable and development channels.
+
 ###2026.12.28.01
 - Scheduled quarantine purges now run with Unraid’s daily jobs instead of every hour. The job is installed when a timer is active and removed when the last timer is cleared or completed.
 - The daily job checks storage only for folders whose timers have expired. Folders on offline storage stay scheduled for a later run.
@@ -1726,7 +1737,7 @@ Harden client error handling and complete CI security coverage.
 </FILE>
 
 <FILE Name="/boot/config/plugins/&name;/&name;-&version;-x86_64-1.txz" Run="upgradepkg --install-new --reinstall">
-<URL>https://raw.githubusercontent.com/&github;/dev/archive/&name;-&version;-x86_64-1.txz</URL>
+<URL>https://raw.githubusercontent.com/&github;/main/archive/&name;-&version;-x86_64-1.txz</URL>
 <MD5>&md5;</MD5>
 </FILE>
 
